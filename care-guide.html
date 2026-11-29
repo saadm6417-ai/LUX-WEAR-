@@ -46,4 +46,7 @@ function show(scroll=true){const code=$('careCode').value.trim().toUpperCase(),g
 }
 $('findCare').addEventListener('click',()=>show());$('careCode').addEventListener('keydown',e=>{if(e.key==='Enter')show()});$('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';renderLanguage()});renderLanguage();
 })();
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="./supabase-config.js?v=20261129"></script>
+<script src="./website-analytics.js?v=20261129"></script>
+</body></html>
