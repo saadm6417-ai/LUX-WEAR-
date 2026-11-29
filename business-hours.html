@@ -40,4 +40,7 @@ function renderLanguage(){document.documentElement.lang=lang;document.documentEl
 function updateStatus(){const now=new Date(),today=now.getDay(),minute=now.getHours()*60+now.getMinutes(),prev=(today+6)%7;let open=false,until=0;if(minute>=weeklyHours[today].open){open=true;until=1440-minute+weeklyHours[today].close}else if(minute<weeklyHours[prev].close){open=true;until=weeklyHours[prev].close-minute}
 cards.forEach(c=>{const isToday=Number(c.dataset.day)===today;c.classList.toggle('today',isToday);c.classList.toggle('closed-day',isToday&&!open);const b=c.querySelector('.status');b.className='status hidden-status';b.textContent='';if(!isToday)return;b.className='status';if(!open){b.classList.add('closed');b.textContent=words[lang].isClosed}else if(until<=60){b.classList.add('soon');b.textContent=`${words[lang].closing} ${formatTime(minute+until)}`}else b.textContent=words[lang].isOpen});mainStatus.classList.toggle('closed',!open);mainStatus.textContent=open?words[lang].open:words[lang].closed}
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';renderLanguage()});renderLanguage();setInterval(updateStatus,30000);
-})();</script></body></html>
+})();</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="./supabase-config.js?v=20261129"></script>
+<script src="./website-analytics.js?v=20261129"></script>
+</body></html>
