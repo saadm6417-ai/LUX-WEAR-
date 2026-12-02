@@ -46,8 +46,8 @@ if (session) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return ['—','—','—'];
     return [
-      new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(date),
-      new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date),
+      new Intl.DateTimeFormat('ar-EG',{weekday:'long',timeZone:'Africa/Cairo'}).format(date),
+      new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Cairo'}).format(date),
       new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(date)
     ];
   };
@@ -199,7 +199,7 @@ if (session) {
     const table = selected.length ? selected.slice().reverse().map(row => {
       const day = new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(row._date);
       const date = new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(row._date);
-      const time = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).format(row._date);
+      const time = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}).format(row._date);
       return '<tr><td>'+reportEsc(row.platform)+'</td><td>'+reportNumber(row._count)+'</td><td>'+((row._delta>0?'+':'')+reportNumber(row._delta))+'</td><td>'+reportEsc(day)+'</td><td>'+reportEsc(date)+'</td><td>'+reportEsc(time)+'</td></tr>';
     }).join('') : '<tr><td colspan="6">لا توجد لقطات في الفترة المحددة.</td></tr>';
     let output = followersSection?.querySelector('#followersSnapshotTable');
