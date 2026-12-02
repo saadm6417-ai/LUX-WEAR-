@@ -111,6 +111,164 @@ if (session) {
   search?.addEventListener('input', render);
   loadReviews();
 
+
+  // Followers reports: read-only snapshots collected by the scheduled Supabase sync.
+  const snapshotTable = 'followers_auto_snapshots';
+  const platformNames = ['Instagram', 'Facebook', 'TikTok', 'WhatsApp'];
+  let followerSnapshots = [];
+  const reportEsc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+  const reportNumber = value => Number(value || 0).toLocaleString('en-US');
+  const localDate = date => {
+    const d = new Date(date);
+    return Number.isNaN(d.getTime()) ? '' :
+      [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  };
+  const startOfMonth = localDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const todayDate = localDate(new Date());
+  function prepareDateFilters(sectionId, prefix) {
+    const section = document.getElementById(sectionId);
+    if (!section) return null;
+    const inputs = section.querySelectorAll('.filters input[type="date"]');
+    if (!inputs.length) return null;
+    const fromInput = inputs[0], toInput = inputs[1];
+    fromInput.id = prefix + 'From';
+    toInput.id = prefix + 'To';
+    fromInput.value ||= startOfMonth;
+    toInput.value ||= todayDate;
+    const button = section.querySelector('.filters button');
+    if (button) button.textContent = 'عرض التقرير';
+    return {section,fromInput,toInput,button};
+  }
+  const followersFilters = prepareDateFilters('followers','followers');
+  const unfollowsFilters = prepareDateFilters('unfollows','unfollows');
+  const followersSection = document.getElementById('followers');
+  const unfollowsSection = document.getElementById('unfollows');
+  const followersCards = followersSection ? [...followersSection.querySelectorAll('.socialbox')] : [];
+  const followersEmpty = followersSection?.querySelector('.empty');
+  const unfollowsEmpty = unfollowsSection?.querySelector('.empty');
+  const platformFilter = unfollowsSection?.querySelector('.filters select');
+  if (platformFilter) platformFilter.id = 'unfollowsPlatform';
+  if (followersEmpty) followersEmpty.id = 'followersNotice';
+  if (unfollowsEmpty) unfollowsEmpty.id = 'unfollowsNotice';
+
+  function rangeFor(filters) {
+    const from = filters?.fromInput.value ? new Date(filters.fromInput.value + 'T00:00:00') : null;
+    const to = filters?.toInput.value ? new Date(filters.toInput.value + 'T23:59:59.999') : null;
+    return {from,to};
+  }
+  function normalizedSnapshots() {
+    const previous = new Map();
+    return followerSnapshots.map(row => {
+      const platform = String(row.platform || '').toLowerCase();
+      const count = Number(row.follower_count);
+      const prior = previous.get(platform);
+      const delta = row.delta === null || row.delta === undefined
+        ? (prior === undefined ? 0 : count - prior)
+        : Number(row.delta);
+      previous.set(platform,count);
+      return {...row,_platform:platform,_count:count,_delta:Number.isFinite(delta)?delta:0,_date:new Date(row.captured_at)};
+    }).filter(row => Number.isFinite(row._count) && !Number.isNaN(row._date.getTime()));
+  }
+  function filteredRows(filters, platform) {
+    const {from,to} = rangeFor(filters);
+    return normalizedSnapshots().filter(row =>
+      (!platform || row._platform === platform.toLowerCase()) &&
+      (!from || row._date >= from) && (!to || row._date <= to)
+    );
+  }
+  function renderFollowerReports() {
+    const all = normalizedSnapshots();
+    const selected = filteredRows(followersFilters);
+    const byPlatform = name => selected.filter(row => row._platform === name.toLowerCase());
+    const names = ['Facebook','Instagram','TikTok','WhatsApp'];
+    followersCards.forEach((card,index) => {
+      const name = names[index];
+      const records = all.filter(row => row._platform === name.toLowerCase());
+      const period = byPlatform(name);
+      const latest = records[records.length-1];
+      const net = period.reduce((sum,row)=>sum+row._delta,0);
+      const strong = card.querySelector('strong');
+      const small = card.querySelector('small');
+      if (strong) strong.textContent = latest ? reportNumber(latest._count) : '—';
+      if (small) small.textContent = latest
+        ? 'صافي التغير بالفترة: ' + (net>0?'+':'') + reportNumber(net)
+        : 'لم يتم ربط المنصة بعد';
+    });
+    const table = selected.length ? selected.slice().reverse().map(row =>
+      '<tr><td>'+reportEsc(row.platform)+'</td><td>'+reportNumber(row._count)+'</td><td>'+((row._delta>0?'+':'')+reportNumber(row._delta))+'</td><td>'+reportEsc(new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(row._date))+'</td></tr>'
+    ).join('') : '<tr><td colspan="4">لا توجد لقطات في الفترة المحددة.</td></tr>';
+    let output = followersSection?.querySelector('#followersSnapshotTable');
+    if (!output && followersSection) {
+      output = document.createElement('div');
+      output.id = 'followersSnapshotTable';
+      output.className = 'survey-wrap';
+      followersSection.appendChild(output);
+    }
+    if (output) output.innerHTML = '<table class="survey-table"><thead><tr><th>المنصة</th><th>إجمالي المتابعين وقت الرصد</th><th>التغير المسجل</th><th>تاريخ الرصد</th></tr></thead><tbody>'+table+'</tbody></table>';
+    if (followersEmpty) followersEmpty.textContent = 'المصدر: لقطات followers_auto_snapshots. المنصات التي لا تظهر لها بيانات لم يتم ربطها أو لم تبدأ مزامنتها بعد.';
+    renderUnfollowsReport();
+    renderHomeFollowerSummary();
+  }
+  function renderUnfollowsReport() {
+    if (!unfollowsSection) return;
+    const selectedPlatform = platformFilter?.value || '';
+    const rows = filteredRows(unfollowsFilters, selectedPlatform);
+    const decreases = rows.filter(row=>row._delta<0);
+    const netLoss = decreases.reduce((sum,row)=>sum+Math.abs(row._delta),0);
+    let output = unfollowsSection.querySelector('#unfollowsSnapshotTable');
+    if (!output) {
+      output = document.createElement('div');
+      output.id = 'unfollowsSnapshotTable';
+      output.className = 'stats';
+      unfollowsSection.appendChild(output);
+    }
+    output.innerHTML = '<div class="card stat"><span class="label">إجمالي صافي الانخفاض المرصود</span><div class="num">'+reportNumber(netLoss)+'</div></div><div class="card stat"><span class="label">مرات رصد انخفاض</span><div class="num">'+reportNumber(decreases.length)+'</div></div><div class="card stat"><span class="label">صافي التغير بالفترة</span><div class="num">'+(rows.reduce((sum,row)=>sum+row._delta,0)>0?'+':'')+reportNumber(rows.reduce((sum,row)=>sum+row._delta,0))+'</div></div>';
+    if (unfollowsEmpty) unfollowsEmpty.textContent = 'تنبيه: اللقطات التاريخية تعرض صافي التغير بين مرات الرصد، ولا تكشف العدد الحقيقي لكل من ألغوا المتابعة إذا عوّضهم متابعون جدد بين اللقطات.';
+  }
+  function renderHomeFollowerSummary() {
+    const home = document.getElementById('home');
+    if (!home) return;
+    const cards = home.querySelectorAll('.stats .stat');
+    const monthRows = filteredRows(followersFilters);
+    const net = monthRows.reduce((sum,row)=>sum+row._delta,0);
+    const loss = monthRows.filter(row=>row._delta<0).reduce((sum,row)=>sum+Math.abs(row._delta),0);
+    if (cards[1]?.querySelector('.num')) cards[1].querySelector('.num').textContent = (net>0?'+':'')+reportNumber(net);
+    if (cards[2]?.querySelector('.num')) cards[2].querySelector('.num').textContent = reportNumber(loss);
+    if (cards[1]?.querySelector('.foot')) cards[1].querySelector('.foot').textContent = 'صافي التغير المرصود من اللقطات';
+    if (cards[2]?.querySelector('.foot')) cards[2].querySelector('.foot').textContent = 'صافي الانخفاض المرصود — وليس إجمالي الإلغاءات';
+    const social = home.querySelectorAll('.socialbox');
+    ['Facebook','Instagram','TikTok','WhatsApp'].forEach((name,index)=>{
+      const card=social[index], records=normalizedSnapshots().filter(row=>row._platform===name.toLowerCase());
+      if (!card) return;
+      const latest=records[records.length-1];
+      const strong=card.querySelector('strong');
+      const small=card.querySelector('small');
+      if (strong) strong.textContent=latest?reportNumber(latest._count):'—';
+      if (small) small.textContent=latest?'إجمالي المتابعين الحالي':'لم يتم ربط المنصة بعد';
+    });
+  }
+  async function loadFollowerSnapshots() {
+    if (followersEmpty) followersEmpty.textContent = 'جارٍ تحميل بيانات المتابعين...';
+    const {data,error} = await supabase.from(snapshotTable)
+      .select('platform,follower_count,delta,captured_at')
+      .order('captured_at',{ascending:true});
+    if (error) {
+      const message = 'تعذر تحميل بيانات المتابعين. تأكد من تشغيل سياسة القراءة للمشرفين على followers_auto_snapshots. ('+error.message+')';
+      if (followersEmpty) followersEmpty.textContent = message;
+      if (unfollowsEmpty) unfollowsEmpty.textContent = message;
+      console.error('LUX WEAR follower snapshots:',error);
+      return;
+    }
+    followerSnapshots = data || [];
+    renderFollowerReports();
+  }
+  followersFilters?.button?.addEventListener('click',renderFollowerReports);
+  unfollowsFilters?.button?.addEventListener('click',renderUnfollowsReport);
+  platformFilter?.addEventListener('change',renderUnfollowsReport);
+  loadFollowerSnapshots();
+
   // Keep authenticated admin session alive across page reloads.
   supabase.auth.onAuthStateChange((event, nextSession) => {
     if (event === 'SIGNED_OUT' || !nextSession) location.replace('admin-login.html');
