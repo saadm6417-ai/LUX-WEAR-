@@ -196,9 +196,12 @@ if (session) {
         ? 'صافي التغير بالفترة: ' + (net>0?'+':'') + reportNumber(net)
         : 'لم يتم ربط المنصة بعد';
     });
-    const table = selected.length ? selected.slice().reverse().map(row =>
-      '<tr><td>'+reportEsc(row.platform)+'</td><td>'+reportNumber(row._count)+'</td><td>'+((row._delta>0?'+':'')+reportNumber(row._delta))+'</td><td>'+reportEsc(new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(row._date))+'</td></tr>'
-    ).join('') : '<tr><td colspan="4">لا توجد لقطات في الفترة المحددة.</td></tr>';
+    const table = selected.length ? selected.slice().reverse().map(row => {
+      const day = new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(row._date);
+      const date = new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(row._date);
+      const time = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).format(row._date);
+      return '<tr><td>'+reportEsc(row.platform)+'</td><td>'+reportNumber(row._count)+'</td><td>'+((row._delta>0?'+':'')+reportNumber(row._delta))+'</td><td>'+reportEsc(day)+'</td><td>'+reportEsc(date)+'</td><td>'+reportEsc(time)+'</td></tr>';
+    }).join('') : '<tr><td colspan="6">لا توجد لقطات في الفترة المحددة.</td></tr>';
     let output = followersSection?.querySelector('#followersSnapshotTable');
     if (!output && followersSection) {
       output = document.createElement('div');
@@ -206,7 +209,7 @@ if (session) {
       output.className = 'survey-wrap';
       followersSection.appendChild(output);
     }
-    if (output) output.innerHTML = '<table class="survey-table"><thead><tr><th>المنصة</th><th>إجمالي المتابعين وقت الرصد</th><th>التغير المسجل</th><th>تاريخ الرصد</th></tr></thead><tbody>'+table+'</tbody></table>';
+    if (output) output.innerHTML = '<table class="survey-table"><thead><tr><th>المنصة</th><th>إجمالي المتابعين وقت الرصد</th><th>التغير المسجل بين القراءات</th><th>اليوم</th><th>التاريخ</th><th>الساعة</th></tr></thead><tbody>'+table+'</tbody></table>';
     if (followersEmpty) followersEmpty.textContent = 'المصدر: لقطات followers_auto_snapshots. المنصات التي لا تظهر لها بيانات لم يتم ربطها أو لم تبدأ مزامنتها بعد.';
     renderUnfollowsReport();
     renderHomeFollowerSummary();
@@ -268,6 +271,8 @@ if (session) {
   unfollowsFilters?.button?.addEventListener('click',renderUnfollowsReport);
   platformFilter?.addEventListener('change',renderUnfollowsReport);
   loadFollowerSnapshots();
+  // Refresh the report UI every minute; actual data freshness still depends on the server-side sync.
+  window.setInterval(loadFollowerSnapshots, 60_000);
 
   // Keep authenticated admin session alive across page reloads.
   supabase.auth.onAuthStateChange((event, nextSession) => {
