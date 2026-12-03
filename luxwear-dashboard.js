@@ -271,8 +271,8 @@ if (session) {
   unfollowsFilters?.button?.addEventListener('click',renderUnfollowsReport);
   platformFilter?.addEventListener('change',renderUnfollowsReport);
   loadFollowerSnapshots();
-  // Refresh the report UI every minute; actual data freshness still depends on the server-side sync.
-  window.setInterval(loadFollowerSnapshots, 60_000);
+  // Refresh the report UI every 15 seconds; server-side snapshots are collected every minute.
+  window.setInterval(loadFollowerSnapshots, 15_000);
 
   // Keep authenticated admin session alive across page reloads.
   supabase.auth.onAuthStateChange((event, nextSession) => {
