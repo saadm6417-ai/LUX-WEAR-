@@ -92,7 +92,7 @@ body{padding:0;display:flex;justify-content:center;align-items:flex-start}
 <div class="heart">♥</div>
 </div>
 <script>
-(()=>{const root=document.getElementById('policy');const button=document.getElementById('policy-lang');let language='ar';button.addEventListener('click',()=>{language=language==='ar'?'en':'ar';root.lang=language;root.dir=language==='ar'?'rtl':'ltr';button.textContent=language==='ar'?'English':'العربية';root.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=language==='ar'?el.dataset.ar:el.dataset.en);});})();
+(()=>{const root=document.getElementById('policy');const button=document.getElementById('policy-lang');let language=localStorage.getItem('luxwear_language')||'ar';function applyLanguage(){root.lang=language;root.dir=language==='ar'?'rtl':'ltr';button.textContent=language==='ar'?'English':'العربية';root.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=language==='ar'?el.dataset.ar:el.dataset.en);}button.addEventListener('click',()=>{language=language==='ar'?'en':'ar';localStorage.setItem('luxwear_language',language);applyLanguage();});applyLanguage();})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
