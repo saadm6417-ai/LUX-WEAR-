@@ -28,14 +28,15 @@ body{margin:0;background:#090807;color:var(--ivory);font-family:Tahoma,Arial,san
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px auto 0}
 .action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 19px;border:1px solid #795541;border-radius:10px;background:linear-gradient(135deg,#281d19,#17110f);color:#e0b59d;font-size:11px;text-decoration:none}
 .action.primary{background:linear-gradient(135deg,#e0b69d,#b47d63);color:#211510;border:0;font-weight:700}
-.language{position:absolute;right:3.1%;top:1.7%;z-index:2;border:1.4px solid var(--rose);border-radius:999px;background:#100d0cb8;color:var(--rose2);font-size:1.8cqw;font-weight:bold;padding:1.05cqw 2.2cqw;min-width:16%;cursor:pointer}
 .footer{text-align:center;margin:31px auto 0;padding-top:20px;border-top:1px solid #3a2b25;color:#b99a87}
 .footer p{font-size:10px;line-height:1.8;color:#9e897c;margin:8px 0 0}
 @media(max-width:480px){.page{padding:25px 15px 23px}.section{padding:15px}.section p,.section li{font-size:11px}}
 
 .logo{display:block;width:28.1%;height:auto;margin:0 auto 24px;filter:drop-shadow(0 0 8px #d99a7c35)}
-.language{position:absolute;right:3.1%;top:1.7%;z-index:2;border:1.4px solid var(--rose);border-radius:999px;background:#100d0cb8;color:var(--rose2);font-size:1.8cqw;font-weight:bold;padding:1.05cqw 2.2cqw;min-width:16%;cursor:pointer}
 
+.page .language{position:absolute;right:3.1%;top:1.7%;z-index:2;border:1.4px solid var(--rose);border-radius:999px;background:#100d0cb8;color:var(--rose2);font-size:1.8cqw;font-weight:bold;padding:1.05cqw 2.2cqw;min-width:16%;cursor:pointer}
+.page .language{padding:.8cqw 1.8cqw;min-width:14%;font-size:1.65cqw}
+.footer .copyright{display:block;width:100%;max-width:100%;box-sizing:border-box;text-align:center!important;direction:rtl;font-size:10px;line-height:1.9;color:#9e897c;margin:12px auto 0;padding:0;letter-spacing:.2px;clear:both}
 </style>
 </head>
 <body>
@@ -84,7 +85,7 @@ body{margin:0;background:#090807;color:var(--ivory);font-family:Tahoma,Arial,san
 <footer class="footer">
 
 <p data-ar="أسلوبك يستحق الأفضل" data-en="Your style deserves the best">أسلوبك يستحق الأفضل</p>
-</footer>
+<div class="copyright" data-ar="جميع الحقوق محفوظة © 2026 LUX WEAR" data-en="© 2026 LUX WEAR. All Rights Reserved.">جميع الحقوق محفوظة © 2026 LUX WEAR</div></footer>
 </main>
 <script>
 (()=>{const root=document.getElementById('legal');const button=document.getElementById('languageToggle');let language='ar';button.addEventListener('click',()=>{language=language==='ar'?'en':'ar';root.lang=language;root.dir=language==='ar'?'rtl':'ltr';document.title=language==='ar'?'LUX WEAR | سياسة الخصوصية':'LUX WEAR | Privacy Policy';root.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);button.textContent=language==='ar'?'English':'العربية';button.setAttribute('aria-label',language==='ar'?'Switch to English':'التبديل إلى العربية');});})();
