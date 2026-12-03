@@ -1265,7 +1265,7 @@ html[dir="ltr"] .grid > a.action-card.hours-card .hours-live small {
       </div>
     </section><footer class="footer"><div class="brand">LUX WEAR</div><p><span data-ar="شكراً لاختيارك" data-en="Thank you for choosing us">شكراً لاختيارك</span><span data-ar="نسعد بخدمتك دائماً" data-en="We are always happy to serve you">نسعد بخدمتك دائماً</span></p><nav class="legal-links" aria-label="Legal information"><a href="./terms.html" data-ar="شروط الاستخدام" data-en="Terms of Service">شروط الاستخدام</a><span aria-hidden="true">|</span><a href="./privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy Policy">سياسة الخصوصية</a></nav><div class="small">ELEGANCE IN EVERY DETAIL</div><div class="copyright" data-ar="جميع الحقوق محفوظة © 2026 LUX WEAR" data-en="© 2026 LUX WEAR. All Rights Reserved.">جميع الحقوق محفوظة © 2026 LUX WEAR</div></footer><script>(()=>{
 const root=document.documentElement,toggle=document.getElementById('languageToggle');
-let language=((navigator.language||'ar').toLowerCase().startsWith('ar'))?'ar':'en';
+let language=localStorage.getItem('luxwear_language')||(((navigator.language||'ar').toLowerCase().startsWith('ar'))?'ar':'en');
 const weeklyHours={0:{open:720,close:30},1:{open:720,close:30},2:{open:720,close:30},3:{open:720,close:30},4:{open:720,close:30},5:{open:780,close:90},6:{open:720,close:30}};
 const dayNames={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 const words={ar:{open:'مفتوح الآن',closed:'مغلق',closing:'يغلق عند الساعة',opening:'يفتح عند الساعة'},en:{open:'OPEN',closed:'CLOSED',closing:'Closes at',opening:'Opens at'}};
@@ -1282,7 +1282,7 @@ state.textContent=words[language][isOpen?'open':'closed'];
 if(isOpen){const closeMinute=closeAt%1440;next.textContent=`${words[language].closing} ${formatTime(closeMinute)}`;}
 else{next.textContent=`${words[language].opening} ${formatTime(weeklyHours[nextOpenDay].open)}`;}
 }
-function setLanguage(next){language=next;const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
+function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
 toggle.addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));setLanguage(language);updateHours();setInterval(updateHours,30000);
 })();</script></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
