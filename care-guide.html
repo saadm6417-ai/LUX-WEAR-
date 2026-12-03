@@ -13,7 +13,7 @@
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let lang='ar';
+let lang=localStorage.getItem('luxwear_language')||'ar';
 const words={
 ar:{title:'LUX WEAR | دليل العناية',eyebrow:'THE LUX WEAR EXPERIENCE',heading:'دليل العناية بقطعتك',subtitle:'لأن أناقة القطعة تستحق أن تدوم<br>اكتشف الطريقة المناسبة للعناية بها',searchlabel:'أدخل كود العناية بالقطعة',placeholder:'مثال: LW101',button:'عرض تعليمات العناية',hint:'CARE CODE · اكتب الكود كما هو مدوّن في الفاتورة',error:'لم نعثر على هذا الكود. تأكد من كتابته كما هو موجود في الفاتورة.',invoice:'ستجد الكود في الخانة المخصصة داخل فاتورتك باسم',fieldname:'كود العناية بالقطعة',invoice2:'أدخل هذا الكود هنا لعرض تعليمات العناية الخاصة بمنتجك.',section:'أكواد العناية',thanks:'شكراً لاختيارك',service:'نسعد بخدمتك دائماً',warning:'ملاحظة مهمة: '},
 en:{title:'LUX WEAR | Care Guide',eyebrow:'THE LUX WEAR EXPERIENCE',heading:'Care Guide for Your Item',subtitle:'Because your item deserves to stay elegant<br>Discover the proper way to care for it',searchlabel:'Enter the care code for your item',placeholder:'Example: LW101',button:'Show Care Instructions',hint:'CARE CODE · Enter the code exactly as shown on your invoice',error:'We could not find this code. Please check it against your invoice.',invoice:'You will find the code in the designated field on your invoice named',fieldname:'Item Care Code',invoice2:'Enter this code here to view the care instructions for your product.',section:'CARE CODES',thanks:'Thank you for choosing us',service:'We are always happy to serve you',warning:'Important note: '}
@@ -44,7 +44,7 @@ function renderLanguage(){
 function show(scroll=true){const code=$('careCode').value.trim().toUpperCase(),g=guides[code],result=$('careResult'),en=lang==='en';$('careError').style.display='none';result.classList.remove('show');if(!g){$('careError').style.display='block';return;}
  $('careName').textContent=g.name[en?1:0];$('careDesc').textContent=en?g.desc.replace('إرشادات عامة','General Guidelines'):g.desc.replace('General Guidelines','إرشادات عامة');$('careCodeTag').textContent=code;$('careWarning').textContent=words[lang].warning+g.warning[en?1:0];$('careGrid').innerHTML=g.items.map(x=>`<article class="tile"><div class="ico">${x[0]}</div><b>${x[1][en?1:0]}</b><p>${x[2][en?1:0]}</p></article>`).join('');result.classList.add('show');if(scroll)result.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-$('findCare').addEventListener('click',()=>show());$('careCode').addEventListener('keydown',e=>{if(e.key==='Enter')show()});$('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';renderLanguage()});renderLanguage();
+$('findCare').addEventListener('click',()=>show());$('careCode').addEventListener('keydown',e=>{if(e.key==='Enter')show()});$('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);renderLanguage()});renderLanguage();
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
