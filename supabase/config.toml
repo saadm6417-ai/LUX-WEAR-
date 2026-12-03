@@ -1,0 +1,3 @@
+[functions.luxwear-followers-sync]
+# The function validates its dedicated x-sync-secret header internally.
+verify_jwt = false
