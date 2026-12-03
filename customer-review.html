@@ -100,7 +100,7 @@ required:"Please complete the required fields.",sendError:"Something went wrong 
 unlinked:"This page has not been connected to Google Sheets yet. Add the Apps Script URL first."
 }
 };
-let language="ar";
+let language=localStorage.getItem('luxwear_language')||"ar";
 const root=document.getElementById('questions');
 const form=document.getElementById('reviewForm');
 const error=document.getElementById('errorMsg');
@@ -127,7 +127,7 @@ root.append(c)
 });
 }
 function setLanguage(next){
-language=next;const c=copy[language];
+language=next;localStorage.setItem('luxwear_language',language);const c=copy[language];
 document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
 document.querySelector('.brand-name').textContent=c.brand;
 document.querySelector('.kicker').textContent=c.kicker;
@@ -145,7 +145,7 @@ document.getElementById('homeButton').textContent=c.home;
 renderQuestions();
 }
 document.getElementById('languageSwitch').addEventListener('click',()=>setLanguage(language==="ar"?"en":"ar"));
-setLanguage("ar");
+setLanguage(language);
 form.addEventListener('submit',async e=>{
 e.preventDefault();
 const f=e.currentTarget,c=copy[language];
