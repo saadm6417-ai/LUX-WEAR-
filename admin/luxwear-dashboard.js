@@ -192,7 +192,9 @@ if (session) {
       if(notice)notice.textContent='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
       if($('visitorsChart'))$('visitorsChart').replaceChildren();
       if($('visitorsChartLabels'))$('visitorsChartLabels').replaceChildren();
+      const visitorErrorText='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
       if($('visitorsChartNotice'))$('visitorsChartNotice').textContent='لا توجد بيانات متاحة للرسم حتى ينجح الاتصال بجدول الزيارات.';
+      if($('homeVisitorsChartNotice'))$('homeVisitorsChartNotice').textContent=visitorErrorText;
     }
   }
   function initVisitorAnalytics() {
