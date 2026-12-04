@@ -122,7 +122,7 @@ if (session) {
   }
   function renderVisitorsChart(rows,range) {
     const chart=$('visitorsChart'),labels=$('visitorsChartLabels'),note=$('visitorsChartNotice');
-    if(!chart||!labels||!range)return;
+    if(!range)return;
     const days=new Date(range.end.getFullYear(),range.end.getMonth(),0).getDate();
     const counts=Array(days).fill(0);
     for(const row of rows){
@@ -136,17 +136,19 @@ if (session) {
     if(homeChart){homeChart.replaceChildren();homeChart.style.display='flex';homeChart.style.alignItems='flex-end';homeChart.style.height='180px';homeChart.style.gap='3px';counts.forEach((count,index)=>{const bar=document.createElement('div');bar.className='bar';bar.style.flex='1 1 0';bar.style.minWidth='0';bar.style.height=(count?Math.max(5,count/max*100):1)+'%';bar.title=(index+1)+' · '+count+' زيارة';homeChart.appendChild(bar);});}
     if(homeLabels){homeLabels.replaceChildren();for(let day=1;day<=days;day+=5){const label=document.createElement('span');label.textContent=String(day);homeLabels.appendChild(label);}if(days>1&&days%5!==1){const label=document.createElement('span');label.textContent=String(days);homeLabels.appendChild(label);}}
     if(homeNotice)homeNotice.textContent='الرسم يعرض الزيارات الفعلية المسجلة يوميًا.';
-    chart.replaceChildren();chart.style.display='flex';chart.style.alignItems='flex-end';chart.style.height='180px';chart.style.gap='3px';
-    counts.forEach((count,index)=>{
-      const bar=document.createElement('div');
-      bar.className='bar';bar.style.flex='1 1 0';bar.style.minWidth='0';bar.style.height=(count?Math.max(5,count/max*100):1)+'%';
-      bar.title=(index+1)+' · '+count+' مشاهدة';
-      chart.appendChild(bar);
-    });
-    labels.replaceChildren();
-    for(let day=1;day<=days;day+=5){const label=document.createElement('span');label.textContent=String(day);labels.appendChild(label);}
-    if(days>1&&days%5!==1){const label=document.createElement('span');label.textContent=String(days);labels.appendChild(label);}
-    if(note)note.textContent='مشاهدات الصفحات يوميًا خلال '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start)+'.';
+    if(chart&&labels){
+      chart.replaceChildren();chart.style.display='flex';chart.style.alignItems='flex-end';chart.style.height='180px';chart.style.gap='3px';
+      counts.forEach((count,index)=>{
+        const bar=document.createElement('div');
+        bar.className='bar';bar.style.flex='1 1 0';bar.style.minWidth='0';bar.style.height=(count?Math.max(5,count/max*100):1)+'%';
+        bar.title=(index+1)+' · '+count+' مشاهدة';
+        chart.appendChild(bar);
+      });
+      labels.replaceChildren();
+      for(let day=1;day<=days;day+=5){const label=document.createElement('span');label.textContent=String(day);labels.appendChild(label);}
+      if(days>1&&days%5!==1){const label=document.createElement('span');label.textContent=String(days);labels.appendChild(label);}
+      if(note)note.textContent='مشاهدات الصفحات يوميًا خلال '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start)+'.';
+    }
   }
   async function loadVisitorAnalytics(start,end) {
     const notice=$('visitorsNotice');
@@ -355,6 +357,21 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const available=platforms.map(p=>latestBy[p]).filter(Boolean);
       $('followersTotal').textContent=available.length?fmt(available.reduce((sum,r)=>sum+Number(r.follower_count||0),0)):'—';
       $('followersAdded').textContent=fmt(plus);$('followersLost').textContent=fmt(minus);$('followersNet').textContent=fmt(plus-minus);
+      const homeRange=currentMonthRange();
+      const homeRows=homeRange?autoRows.filter(r=>new Date(r.captured_at)>=homeRange.start&&new Date(r.captured_at)<homeRange.end):autoRows;
+      let homeNet=0,homeLost=0;
+      for(const p of platforms){
+        const platformRows=homeRows.filter(r=>r.platform===p);
+        const delta=platformRows.reduce((sum,r)=>sum+(Number(r.delta)||0),0);
+        homeNet+=delta;homeLost+=Math.max(0,-delta);
+        const homePlatform=$('homeFollower'+p.charAt(0).toUpperCase()+p.slice(1));
+        if(homePlatform)homePlatform.textContent=platformRows.length?(delta>0?'+':'')+fmt(delta):'—';
+      }
+      const homeNetEl=$('homeFollowersNet'),homeLostEl=$('homeFollowersLost');
+      if(homeNetEl)homeNetEl.textContent=fmt(homeNet);
+      if(homeLostEl)homeLostEl.textContent=fmt(homeLost);
+      const homeFollowerNotice=$('homeFollowersNotice');
+      if(homeFollowerNotice)homeFollowerNotice.textContent=homeRows.length?'صافي التغيّر محسوب من القراءات المسجلة خلال الشهر المحدد.':'لا توجد قراءات متابعة مسجلة خلال الشهر المحدد.';
       const tbody=$('followersHistory'),history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at)).slice(0,100);
       if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[r.platform]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
     }
