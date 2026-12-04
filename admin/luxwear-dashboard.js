@@ -370,10 +370,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         if(homePlatform)homePlatform.textContent=platformRows.length?(delta>0?'+':'')+fmt(delta):'—';
       }
       const homeNetEl=$('homeFollowersNet'),homeLostEl=$('homeFollowersLost');
-      if(homeNetEl)homeNetEl.textContent=fmt(homeNet);
+      const homeAvailable=platforms.map(p=>latestBy[p]).filter(Boolean);
+      const homeTotal=homeAvailable.reduce((sum,r)=>sum+Number(r.follower_count||0),0);
+      if(homeNetEl)homeNetEl.textContent=homeAvailable.length?fmt(homeTotal):'—';
       if(homeLostEl)homeLostEl.textContent=fmt(homeLost);
       const homeFollowerNotice=$('homeFollowersNotice');
-      if(homeFollowerNotice)homeFollowerNotice.textContent=homeRows.length?'صافي التغيّر محسوب من القراءات المسجلة خلال الشهر المحدد.':'لا توجد قراءات متابعة مسجلة خلال الشهر المحدد.';
+      const missingPlatforms=platforms.filter(p=>!latestBy[p]).map(p=>labels[p]);
+      if(homeFollowerNotice)homeFollowerNotice.textContent=homeAvailable.length
+        ?'الإجمالي هو مجموع آخر عدد متابعين مسجل لكل منصة.'+(missingPlatforms.length?' · لا توجد قراءة متاحة لـ '+missingPlatforms.join(' و ')+'.':'')
+        :'لا توجد قراءات متابعة مسجلة حتى الآن.';
       const tbody=$('followersHistory'),history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at)).slice(0,100);
       if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[r.platform]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
     }
