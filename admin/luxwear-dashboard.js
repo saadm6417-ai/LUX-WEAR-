@@ -178,7 +178,7 @@ if (session) {
       const avgSeconds=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
       const avgDuration=avgSeconds===null?'—':(avgSeconds>=60?Math.floor(avgSeconds/60)+' د '+(avgSeconds%60)+' ث':avgSeconds+' ث');
       setVisitorNumbers(String(visitors),String(sessions),String(rows.length),avgDuration);
-      const homeVisitorStat=$('home')?.querySelector('.stats .stat .num');if(homeVisitorStat)homeVisitorStat.textContent=String(visitors);
+      const homeVisitorStat=$('homeVisitorsTotal');if(homeVisitorStat)homeVisitorStat.textContent=String(visitors);
       const monthRange=currentMonthRange();
       if(monthRange&&start&&end&&start.getTime()===monthRange.start.getTime()&&end.getTime()===monthRange.end.getTime())
         renderVisitorsChart(rows,monthRange);
