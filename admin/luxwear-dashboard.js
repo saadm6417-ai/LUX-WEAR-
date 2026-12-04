@@ -383,15 +383,55 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const tbody=$('followersHistory'),history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at)).slice(0,100);
       if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[platformKey(r)]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
     }
+    let autoFollowersLoading=false;
     async function loadAutoFollowers(){
+      if(autoFollowersLoading)return;
+      autoFollowersLoading=true;
       if(notice)notice.textContent='جارٍ تحميل سجل المتابعين الآلي...';
-      const {data,error}=await supabase.from('followers_auto_snapshots').select('id,platform,follower_count,delta,captured_at').order('captured_at',{ascending:false}).limit(2000);
-      if(error){if(notice)notice.textContent='لم يتم تفعيل جدول السجل الآلي بعد. نفّذ ملف SQL المضاف في مستودع GitHub. '+error.message;console.warn('automatic follower snapshots',error);return;}
-      autoRows=data||[];renderAutoFollowers();
-      if(notice){const counts=platforms.map(p=>{const list=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));return labels[p]+': '+list.length+' سجل'+(list[0]?' · آخر قراءة '+fmt(list[0].follower_count)+' بتاريخ '+datefmt(list[0].captured_at):' · لا توجد قراءة');});const other=[...new Set(autoRows.map(r=>String(r.platform||'').trim()).filter(v=>v&&!platforms.includes(v.toLowerCase())))];notice.textContent='تم تحميل '+autoRows.length+' سجل آلي. '+counts.join(' | ')+(other.length?' | قيم منصات أخرى: '+other.join(', '):'');}
+      try{
+        const columns='id,platform,follower_count,delta,captured_at';
+        const latestResults=await Promise.all(platforms.map(p=>
+          supabase.from('followers_auto_snapshots').select(columns).eq('platform',p)
+            .order('captured_at',{ascending:false}).limit(1)
+        ));
+        for(let i=0;i<latestResults.length;i++){
+          if(latestResults[i].error)throw latestResults[i].error;
+        }
+        const rows=[];let offset=0;const pageSize=1000;const maxRows=50000;let truncated=false;
+        while(true){
+          const {data,error}=await supabase.from('followers_auto_snapshots')
+            .select(columns).order('captured_at',{ascending:false})
+            .range(offset,offset+pageSize-1);
+          if(error)throw error;
+          const batch=data||[];rows.push(...batch);
+          if(batch.length<pageSize)break;
+          offset+=pageSize;
+          if(rows.length>=maxRows){truncated=true;break;}
+        }
+        const byId=new Map(rows.map(r=>[String(r.id),r]));
+        for(const result of latestResults){
+          const latest=result.data?.[0];
+          if(latest)byId.set(String(latest.id),latest);
+        }
+        autoRows=[...byId.values()];
+        renderAutoFollowers();
+        if(notice){
+          const counts=platforms.map(p=>{
+            const list=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
+            return labels[p]+': '+list.length+' سجل'+(list[0]?' · آخر قراءة '+fmt(list[0].follower_count)+' بتاريخ '+datefmt(list[0].captured_at):' · لا توجد قراءة');
+          });
+          const other=[...new Set(autoRows.map(r=>String(r.platform||'').trim()).filter(v=>v&&!platforms.includes(v.toLowerCase())))];
+          notice.textContent='تم تحميل '+autoRows.length+' سجل آلي. '+counts.join(' | ')+(other.length?' | قيم منصات أخرى: '+other.join(', '):'')+(truncated?' · تم تحميل أحدث 50,000 سجل؛ آخر قراءة لكل منصة محمّلة بشكل مستقل.':'');
+        }
+      }catch(error){
+        console.error('automatic follower snapshots',error);
+        if(notice)notice.textContent='تعذر تحميل سجل المتابعين الآلي: '+(error?.message||'خطأ غير معروف');
+      }finally{
+        autoFollowersLoading=false;
+      }
     }
     $('followersApply')?.addEventListener('click',renderAutoFollowers);$('followersRefresh')?.addEventListener('click',loadAutoFollowers);
-    loadAutoFollowers();setInterval(()=>{if(followersView.classList.contains('active'))loadAutoFollowers();},300000);
+    loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
   }
 
 }
