@@ -341,6 +341,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const notice=$('followersNotice');
     const fmt=n=>Number(n||0).toLocaleString('en-US');
     const datefmt=v=>new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+    const platformKey=r=>String(r?.platform||'').trim().toLowerCase();
     function periodRows(){
       const a=$('followersFrom')?.value,b=$('followersTo')?.value;
       return autoRows.filter(r=>(!a||new Date(r.captured_at)>=new Date(a+'T00:00:00'))&&(!b||new Date(r.captured_at)<new Date(b+'T23:59:59.999')));
@@ -349,8 +350,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const rows=periodRows().sort((a,b)=>new Date(a.captured_at)-new Date(b.captured_at));
       let plus=0,minus=0;const latestBy={};
       for(const p of platforms){
-        const all=autoRows.filter(r=>r.platform===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
-        latestBy[p]=all[0]||null;const period=rows.filter(r=>r.platform===p);
+        const all=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
+        latestBy[p]=all[0]||null;const period=rows.filter(r=>platformKey(r)===p);
         const d=period.reduce((sum,r)=>sum+(Number(r.delta)||0),0);plus+=Math.max(0,d);minus+=Math.max(0,-d);
         const valueEl=$('f'+p.charAt(0).toUpperCase()+p.slice(1)),deltaEl=$('f'+p.charAt(0).toUpperCase()+p.slice(1)+'Delta');
         if(valueEl)valueEl.textContent=all[0]?fmt(all[0].follower_count):'—';
@@ -363,7 +364,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const homeRows=homeRange?autoRows.filter(r=>new Date(r.captured_at)>=homeRange.start&&new Date(r.captured_at)<homeRange.end):autoRows;
       let homeNet=0,homeLost=0;
       for(const p of platforms){
-        const platformRows=homeRows.filter(r=>r.platform===p);
+        const platformRows=homeRows.filter(r=>platformKey(r)===p);
         const delta=platformRows.reduce((sum,r)=>sum+(Number(r.delta)||0),0);
         homeNet+=delta;homeLost+=Math.max(0,-delta);
         const homePlatform=$('homeFollower'+p.charAt(0).toUpperCase()+p.slice(1));
@@ -380,14 +381,14 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         ?'الإجمالي هو مجموع آخر عدد متابعين مسجل لكل منصة.'+(missingPlatforms.length?' · لا توجد قراءة متاحة لـ '+missingPlatforms.join(' و ')+'.':'')
         :'لا توجد قراءات متابعة مسجلة حتى الآن.';
       const tbody=$('followersHistory'),history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at)).slice(0,100);
-      if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[r.platform]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
+      if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[platformKey(r)]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
     }
     async function loadAutoFollowers(){
       if(notice)notice.textContent='جارٍ تحميل سجل المتابعين الآلي...';
       const {data,error}=await supabase.from('followers_auto_snapshots').select('id,platform,follower_count,delta,captured_at').order('captured_at',{ascending:false}).limit(2000);
       if(error){if(notice)notice.textContent='لم يتم تفعيل جدول السجل الآلي بعد. نفّذ ملف SQL المضاف في مستودع GitHub. '+error.message;console.warn('automatic follower snapshots',error);return;}
       autoRows=data||[];renderAutoFollowers();
-      if(notice)notice.textContent='تم تحميل '+autoRows.length+' سجل آلي. البيانات تعرض عمليات السحب الناجحة فقط؛ لم يتم تأكيد الربط أو جدولة السحب بعد.';
+      if(notice){const counts=platforms.map(p=>{const list=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));return labels[p]+': '+list.length+' سجل'+(list[0]?' · آخر قراءة '+fmt(list[0].follower_count)+' بتاريخ '+datefmt(list[0].captured_at):' · لا توجد قراءة');});const other=[...new Set(autoRows.map(r=>String(r.platform||'').trim()).filter(v=>v&&!platforms.includes(v.toLowerCase())))];notice.textContent='تم تحميل '+autoRows.length+' سجل آلي. '+counts.join(' | ')+(other.length?' | قيم منصات أخرى: '+other.join(', '):'');}
     }
     $('followersApply')?.addEventListener('click',renderAutoFollowers);$('followersRefresh')?.addEventListener('click',loadAutoFollowers);
     loadAutoFollowers();setInterval(()=>{if(followersView.classList.contains('active'))loadAutoFollowers();},300000);
