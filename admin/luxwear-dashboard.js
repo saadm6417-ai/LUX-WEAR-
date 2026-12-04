@@ -367,7 +367,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const delta=platformRows.reduce((sum,r)=>sum+(Number(r.delta)||0),0);
         homeNet+=delta;homeLost+=Math.max(0,-delta);
         const homePlatform=$('homeFollower'+p.charAt(0).toUpperCase()+p.slice(1));
-        if(homePlatform)homePlatform.textContent=platformRows.length?(delta>0?'+':'')+fmt(delta):'—';
+        if(homePlatform)homePlatform.textContent=latestBy[p]?fmt(latestBy[p].follower_count):'—';
       }
       const homeNetEl=$('homeFollowersNet'),homeLostEl=$('homeFollowersLost');
       const homeAvailable=platforms.map(p=>latestBy[p]).filter(Boolean);
