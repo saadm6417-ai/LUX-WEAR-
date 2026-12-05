@@ -412,7 +412,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
         if(toggle){
           toggle.hidden=older.length===0;
-          toggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true">⌄</span>';
+          toggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
           toggle.setAttribute('aria-expanded','false');
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
