@@ -388,15 +388,22 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const latestRows=platforms.map(p=>latestInPeriod[p]).filter(Boolean);
       const platformCell=p=>'<span class="fh-platform"><i class="fh-dot '+esc(p)+'"></i>'+esc(labels[p]||p)+'</span>';
       const deltaCell=value=>value===null||value===undefined?'<span class="fh-delta flat">أول رصد</span>':value>0?'<span class="fh-delta up">+'+fmt(value)+'</span>':value<0?'<span class="fh-delta down">−'+fmt(Math.abs(value))+'</span>':'<span class="fh-delta flat">0</span>';
-      const rowHtml=r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td></tr>';
+      const statusCell=p=>{
+        if(p==='whatsapp')return '<span class="fh-status off">غير متصل</span>';
+        const status=platformStatus[p]||{kind:'warn',label:'بانتظار القراءة'};
+        return '<span class="fh-status '+status.kind+'">'+esc(status.label)+'</span>';
+      };
+      const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>';
+      const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?refreshCell():'—')+'</td></tr>';
       if(tbody){
-        const summary=latestRows.map(rowHtml);
-        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td><span class="fh-unavailable">غير متاح</span></td></tr>');
-        tbody.innerHTML=summary.join('')||'<tr><td colspan="4">لا توجد قراءات في الفترة المحددة.</td></tr>';
+        const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
+        if(!summary.length)summary.push('<tr><td colspan="6">لا توجد قراءات في الفترة المحددة.</td></tr>');
+        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td>—</td><td>'+statusCell('whatsapp')+'</td><td>'+(!latestRows.length?refreshCell():'—')+'</td></tr>');
+        tbody.innerHTML=summary.join('');
       }
       if(moreBody){
         const older=filteredHistory.filter(r=>!latestIds.has(String(r.id)));
-        moreBody.innerHTML=older.map(rowHtml).join('');
+        moreBody.innerHTML=older.map(r=>rowHtml(r,false)).join('');
         moreBody.hidden=true;
         const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
         if(toggle){
@@ -408,50 +415,59 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
     }
     let autoFollowersLoading=false;
+    let platformStatus={};
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
-      if(notice)notice.textContent='جارٍ تحميل سجل المتابعين الآلي...';
+      const refreshButton=document.querySelector('[data-followers-refresh]');
+      if(refreshButton){refreshButton.disabled=true;refreshButton.classList.add('is-loading');}
       try{
         const columns='id,platform,follower_count,delta,captured_at';
-        const latestResults=await Promise.all(platforms.map(p=>
-          supabase.from('followers_auto_snapshots').select(columns).eq('platform',p)
-            .order('captured_at',{ascending:false}).limit(1)
-        ));
-        for(let i=0;i<latestResults.length;i++){
-          if(latestResults[i].error)throw latestResults[i].error;
-        }
-        const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let truncated=false;
-        while(true){
-          const {data,error}=await supabase.from('followers_auto_snapshots')
-            .select(columns).order('captured_at',{ascending:false})
-            .range(offset,offset+pageSize-1);
-          if(error)throw error;
-          const batch=data||[];rows.push(...batch);
-          if(batch.length<pageSize)break;
-          offset+=pageSize;
-          if(rows.length>=maxRows){truncated=true;break;}
-        }
+        const latestResults=await Promise.all(platforms.map(async p=>{
+          try{
+            const result=await supabase.from('followers_auto_snapshots').select(columns).eq('platform',p)
+              .order('captured_at',{ascending:false}).limit(1);
+            if(result.error)throw result.error;
+            const latest=result.data?.[0]||null;
+            const age=latest?Date.now()-new Date(latest.captured_at).getTime():Infinity;
+            platformStatus[p]=!latest?{kind:'warn',label:'لا توجد قراءة'}:
+              age>5*60*1000?{kind:'warn',label:'التحديث متأخر'}:
+              {kind:'ok',label:'يعمل بشكل طبيعي'};
+            return {platform:p,latest,error:null};
+          }catch(error){
+            platformStatus[p]={kind:'error',label:'مشكلة في الاتصال'};
+            return {platform:p,latest:null,error};
+          }
+        }));
+        const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
+        try{
+          while(true){
+            const {data,error}=await supabase.from('followers_auto_snapshots')
+              .select(columns).order('captured_at',{ascending:false})
+              .range(offset,offset+pageSize-1);
+            if(error)throw error;
+            const batch=data||[];rows.push(...batch);
+            if(batch.length<pageSize)break;
+            offset+=pageSize;
+            if(rows.length>=maxRows)break;
+          }
+        }catch(error){historyError=error;}
         const byId=new Map(rows.map(r=>[String(r.id),r]));
-        for(const result of latestResults){
-          const latest=result.data?.[0];
-          if(latest)byId.set(String(latest.id),latest);
-        }
+        for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
         autoRows=[...byId.values()];
+        if(historyError)for(const p of platforms)if(platformStatus[p]?.kind!=='error')platformStatus[p]={kind:'warn',label:'تعذر تحميل السجل'};
         renderAutoFollowers();
-        if(notice){
-          const counts=platforms.map(p=>{
-            const list=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
-            return labels[p]+': '+list.length+' سجل'+(list[0]?' · آخر قراءة '+fmt(list[0].follower_count)+' بتاريخ '+datefmt(list[0].captured_at):' · لا توجد قراءة');
-          });
-          const other=[...new Set(autoRows.map(r=>String(r.platform||'').trim()).filter(v=>v&&!platforms.includes(v.toLowerCase())))];
-          notice.textContent='تم تحميل '+autoRows.length+' سجل آلي. '+counts.join(' | ')+(other.length?' | قيم منصات أخرى: '+other.join(', '):'')+(truncated?' · تم تحميل أحدث 5,000 سجل لتخفيف وقت التحميل؛ آخر قراءة لكل منصة محمّلة بشكل مستقل.':'');
-        }
+        if(notice)notice.hidden=true;
+        if(historyError)console.warn('Follower history could not be loaded; latest platform status is shown separately.');
       }catch(error){
         console.error('automatic follower snapshots',error);
-        if(notice)notice.textContent='تعذر تحميل سجل المتابعين الآلي: '+(error?.message||'خطأ غير معروف');
+        for(const p of platforms)platformStatus[p]={kind:'error',label:'تعذر تحميل البيانات'};
+        renderAutoFollowers();
+        if(notice)notice.hidden=true;
       }finally{
         autoFollowersLoading=false;
+        const currentButton=document.querySelector('[data-followers-refresh]');
+        if(currentButton){currentButton.disabled=false;currentButton.classList.remove('is-loading');}
       }
     }
     $('followersHistoryToggle')?.addEventListener('click',()=>{
@@ -462,23 +478,14 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       button.setAttribute('aria-expanded',String(expanded));
       button.innerHTML=expanded?'عرض أقل <span aria-hidden="true">⌃</span>':'عرض المزيد <span aria-hidden="true">⌄</span>';
     });
-    const applyButton=$('followersApply'),refreshButton=$('followersRefresh');
+    const applyButton=$('followersApply');
     applyButton?.addEventListener('click',()=>{
       const from=$('followersFrom')?.value,to=$('followersTo')?.value;
-      if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00')){
-        if(notice)notice.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';
-        return;
-      }
+      if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00'))return;
       renderAutoFollowers();
-      if(notice)notice.textContent='تم تطبيق الفترة المحددة على التقرير والجدول.';
     });
-    refreshButton?.addEventListener('click',async()=>{
-      if(refreshButton.disabled)return;
-      refreshButton.disabled=true;
-      const original=refreshButton.textContent;
-      refreshButton.textContent='جارٍ التحديث...';
-      try{await loadAutoFollowers();}
-      finally{refreshButton.disabled=false;refreshButton.textContent=original;}
+    $('followersHistory')?.addEventListener('click',event=>{
+      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers();
     });
     loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
   }
