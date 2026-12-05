@@ -261,24 +261,4 @@ const greeting=document.getElementById("welcomeGreeting");const hour=new Date().
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=followers-actions-compact-20261205g" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script><script>
-(function(){
- var n=document.getElementById('visitorsNotice');
- if(!n)return;
- window.addEventListener('error',function(e){
-  if(n&&(/اختبار مستقل:|لم يبدأ ملف|فشل الفحص/.test(n.textContent)))
-   n.textContent='خطأ JavaScript: '+(e.message||'خطأ غير واضح')+' | '+(e.filename||'')+':'+(e.lineno||'');
- });
- window.addEventListener('unhandledrejection',function(e){
-  if(n&&(/اختبار مستقل:|لم يبدأ ملف|فشل الفحص/.test(n.textContent)))
-   n.textContent='خطأ Promise/استيراد: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason));
- });
- setTimeout(function(){
-  if(!n.textContent.includes('اختبار مستقل: مراقبة تشغيل تقرير الزوار'))return;
-  n.textContent='اختبار مستقل: التقاط خطأ تشغيل الوحدة...';
-  import('./luxwear-dashboard.js?v=visitor-analytics-hard-diagnostic-20261129d')
-   .then(function(){n.textContent='تم تشغيل وحدة لوحة الإدارة عبر الفحص الديناميكي.';})
-   .catch(function(e){n.textContent='خطأ تشغيل/استيراد الوحدة: '+(e&&e.message?e.message:String(e));});
- },8000);
-})();
-</script></body></html>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=single-init-fix-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script></body></html>
