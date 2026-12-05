@@ -190,13 +190,12 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  .topbar>div:first-child{position:relative!important}
  .topbar>div:first-child #globalProfileAvatar,
  .topbar>div:first-child #toggle{
-  position:absolute!important;top:-8px!important;z-index:120!important;
+  position:absolute!important;top:7px!important;z-index:120!important;
   transform:none!important;transition:none!important;
   opacity:1!important;visibility:visible!important;pointer-events:auto!important;
  }
  .topbar>div:first-child #globalProfileAvatar{right:10px!important;left:auto!important}
- .topbar>div:first-child #toggle{right:10px!important;left:auto!important}
- .topbar>div:first-child:has(#globalProfileAvatar[style*="display: flex"]) #toggle{right:48px!important}
+ .topbar>div:first-child #toggle{right:48px!important;left:auto!important}
  body:has(.sidebar.open) .topbar>div:first-child #toggle,
  body:has(.sidebar.open) .topbar>div:first-child #globalProfileAvatar{display:none!important}
 }
