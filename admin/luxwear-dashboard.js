@@ -412,12 +412,21 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
         if(toggle){
           toggle.hidden=older.length===0;
-          toggle.innerHTML=older.length?'عرض المزيد <span aria-hidden="true">⌄</span>':'عرض المزيد <span aria-hidden="true">⌄</span>';
+          toggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true">⌄</span>';
           toggle.setAttribute('aria-expanded','false');
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
       }
     }
+    const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
+    const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+    function setFollowersMonthToDate(){
+      const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
+      if(followersFromInput)followersFromInput.value=localDateValue(first);
+      if(followersToInput)followersToInput.value=localDateValue(today);
+    }
+    setFollowersMonthToDate();
+    document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
     let autoFollowersLoading=false;
     let platformStatus={};
     async function loadAutoFollowers(){
@@ -480,7 +489,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const expanded=body.hidden;
       body.hidden=!expanded;
       button.setAttribute('aria-expanded',String(expanded));
-      button.innerHTML=expanded?'عرض أقل <span aria-hidden="true">⌃</span>':'عرض المزيد <span aria-hidden="true">⌄</span>';
+      button.innerHTML=expanded?'عرض أقل <span class="fh-chevron" aria-hidden="true">⌃</span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true">⌄</span>';
     });
     const applyButton=$('followersApply');
     applyButton?.addEventListener('click',()=>{
