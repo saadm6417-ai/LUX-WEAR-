@@ -23,11 +23,9 @@ if(root){
    // Restore the account profile fields from the same Auth user (stable user_id after email change).
    const m=user.user_metadata||{};
    if(name)name.value=m.full_name||m.name||m.display_name||'';
-   const greeting=document.getElementById('welcomeGreeting');
-   const displayName=(m.full_name||m.name||m.display_name||name?.value||'المدير').trim()||'المدير';
-   const updateGreeting=()=>{if(!greeting)return;const hour=new Date().getHours();greeting.textContent=(hour>=5&&hour<12?'صباح الخير يا ':'مساء الخير يا ')+displayName;};
+   const updateGreeting=()=>{if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();};
    updateGreeting();
-   if(!window.__luxwearGreetingTimer){window.__luxwearGreetingTimer=setInterval(updateGreeting,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGreeting();});}
+   name?.addEventListener('input',updateGreeting);
    if(phone)phone.value=m.phone||m.phone_number||'';
    if(email)email.value=user.email||'';
    avatarUrl=m.avatar_url||m.picture||'';avatarPath=m.avatar_path||'';
