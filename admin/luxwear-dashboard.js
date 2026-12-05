@@ -150,7 +150,12 @@ if (session) {
       if(note)note.textContent='مشاهدات الصفحات يوميًا خلال '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start)+'.';
     }
   }
+  let visitorAnalyticsLoading=false;
+  let visitorAnalyticsLoadedKey='';
   async function loadVisitorAnalytics(start,end) {
+    const requestKey=(start?.toISOString()||'all')+'|'+(end?.toISOString()||'all');
+    if(visitorAnalyticsLoading||visitorAnalyticsLoadedKey===requestKey)return;
+    visitorAnalyticsLoading=true;
     const notice=$('visitorsNotice');
     if(notice)notice.textContent='جارٍ تحميل بيانات الزيارات الفعلية...';
     setVisitorNumbers('—','—','—');
@@ -186,6 +191,7 @@ if (session) {
       if(notice)notice.textContent=(truncated?'تم تحميل أول 50,000 سجل فقط؛ ضيّق الفترة لعرض تقرير كامل. ':'تم تحميل البيانات بنجاح. ')+
         'الزوار الفريدون يُحسبون بمعرّف مجهول، والجلسات بمعرّف جلسة، ومشاهدات الصفحات بعدد السجلات.';
       if(truncated&&$('visitorsChartNotice'))$('visitorsChartNotice').textContent='الرسم مبني على أول 50,000 سجل فقط؛ ضيّق الفترة للحصول على إجمالي كامل.';
+      visitorAnalyticsLoadedKey=requestKey;
     }catch(error){
       console.error('LUX WEAR website analytics:',error);
       setVisitorNumbers('—','—','—');
@@ -195,6 +201,8 @@ if (session) {
       const visitorErrorText='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
       if($('visitorsChartNotice'))$('visitorsChartNotice').textContent='لا توجد بيانات متاحة للرسم حتى ينجح الاتصال بجدول الزيارات.';
       if($('homeVisitorsChartNotice'))$('homeVisitorsChartNotice').textContent=visitorErrorText;
+    }finally{
+      visitorAnalyticsLoading=false;
     }
   }
   function initVisitorAnalytics() {
@@ -327,7 +335,22 @@ if (session) {
   loadReviews();
   initVisitorAnalytics();
   const initialVisitorRange=currentMonthRange();
-  if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);
+  const loadInitialVisitors=()=>{if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);};
+  if(window.requestIdleCallback)window.requestIdleCallback(loadInitialVisitors,{timeout:4500});
+  else setTimeout(loadInitialVisitors,2500);
+  window.addEventListener('luxwear:view-change',event=>{
+    const view=event.detail?.view;
+    if(view==='visitors'){
+      const fromValue=$('visitorFrom')?.value,toValue=$('visitorTo')?.value;
+      if(fromValue&&toValue){
+        const start=new Date(fromValue+'T00:00:00');
+        const end=new Date(toValue+'T00:00:00');end.setDate(end.getDate()+1);
+        loadVisitorAnalytics(start,end);
+      }else loadInitialVisitors();
+    }
+    if(view==='followers')loadAutoFollowers(true);
+  });
+  if(document.querySelector('.view.active')?.id==='visitors')loadInitialVisitors();
 supabase.auth.onAuthStateChange((event,nextSession)=>{
     if(event==='SIGNED_OUT'||!nextSession) location.replace('admin-login.html');
   });
@@ -393,7 +416,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const status=platformStatus[p]||{kind:'warn',label:'بانتظار القراءة'};
         return '<span class="fh-status '+status.kind+'">'+esc(status.label)+'</span>';
       };
-      const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.9 4L21 14"/><path d="M21 20v-6h-6"/></svg></button>';
+      const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 8a9 9 0 1 0 2.64 6.36"/></svg></button>';
       const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?refreshCell():'—')+'</td></tr>';
       if(tbody){
         const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
@@ -415,8 +438,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
     }
     let autoFollowersLoading=false;
+    let followersHistoryLoaded=false;
     let platformStatus={};
-    async function loadAutoFollowers(){
+    async function loadAutoFollowers(includeHistory=false,forceHistory=false){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
       const refreshButton=document.querySelector('[data-followers-refresh]');
@@ -439,26 +463,37 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
             return {platform:p,latest:null,error};
           }
         }));
-        const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
-        try{
-          while(true){
-            const {data,error}=await supabase.from('followers_auto_snapshots')
-              .select(columns).order('captured_at',{ascending:false})
-              .range(offset,offset+pageSize-1);
-            if(error)throw error;
-            const batch=data||[];rows.push(...batch);
-            if(batch.length<pageSize)break;
-            offset+=pageSize;
-            if(rows.length>=maxRows)break;
-          }
-        }catch(error){historyError=error;}
-        const byId=new Map(rows.map(r=>[String(r.id),r]));
-        for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
-        autoRows=[...byId.values()];
-        if(historyError)for(const p of platforms)if(platformStatus[p]?.kind!=='error')platformStatus[p]={kind:'warn',label:'تعذر تحميل السجل'};
+        // Show the latest counts immediately; the older history is a separate, deferred request.
+        const latestById=new Map(autoRows.map(r=>[String(r.id),r]));
+        for(const result of latestResults){if(result.latest)latestById.set(String(result.latest.id),result.latest);}
+        autoRows=[...latestById.values()];
         renderAutoFollowers();
         if(notice)notice.hidden=true;
-        if(historyError)console.warn('Follower history could not be loaded; latest platform status is shown separately.');
+
+        if(includeHistory&&(!followersHistoryLoaded||forceHistory)){
+          const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
+          try{
+            while(true){
+              const {data,error}=await supabase.from('followers_auto_snapshots')
+                .select(columns).order('captured_at',{ascending:false})
+                .range(offset,offset+pageSize-1);
+              if(error)throw error;
+              const batch=data||[];rows.push(...batch);
+              if(batch.length<pageSize)break;
+              offset+=pageSize;
+              if(rows.length>=maxRows)break;
+            }
+          }catch(error){historyError=error;}
+          if(!historyError){
+            const merged=new Map(autoRows.map(r=>[String(r.id),r]));
+            for(const row of rows)merged.set(String(row.id),row);
+            autoRows=[...merged.values()];
+            followersHistoryLoaded=true;
+            renderAutoFollowers();
+          }else{
+            console.warn('Follower history could not be loaded; latest platform counts remain available.',historyError);
+          }
+        }
       }catch(error){
         console.error('automatic follower snapshots',error);
         for(const p of platforms)platformStatus[p]={kind:'error',label:'تعذر تحميل البيانات'};
@@ -485,9 +520,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       renderAutoFollowers();
     });
     $('followersHistory')?.addEventListener('click',event=>{
-      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers();
+      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers(true,true);
     });
-    loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
+    loadAutoFollowers(false);setInterval(()=>{if(!document.hidden)loadAutoFollowers(false);},300000);
   }
 
 }
