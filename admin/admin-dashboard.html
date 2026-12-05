@@ -184,6 +184,22 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 @keyframes fh-spin{to{transform:rotate(360deg)}}
 .follower-history td:last-child,.follower-history th:last-child{text-align:center}
 @media(max-width:760px){.follower-history thead th,.follower-history tbody td{padding:12px 10px}.follower-history-actions{gap:8px}.follower-history-count{width:100%;text-align:center}}
+
+/* The menu and profile controls belong to the page header: let them scroll away with it. */
+@media(max-width:1024px){
+ .topbar>div:first-child{position:relative!important}
+ .topbar>div:first-child #globalProfileAvatar,
+ .topbar>div:first-child #toggle{
+  position:absolute!important;top:-8px!important;z-index:120!important;
+  transform:none!important;transition:none!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ }
+ .topbar>div:first-child #globalProfileAvatar{right:10px!important;left:auto!important}
+ .topbar>div:first-child #toggle{right:10px!important;left:auto!important}
+ .topbar>div:first-child:has(#globalProfileAvatar[style*="display: flex"]) #toggle{right:48px!important}
+ body:has(.sidebar.open) .topbar>div:first-child #toggle,
+ body:has(.sidebar.open) .topbar>div:first-child #globalProfileAvatar{display:none!important}
+}
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
 /* Compact matching actions inside the table action column */
@@ -322,12 +338,4 @@ const greeting=document.getElementById("welcomeGreeting");const hour=new Date().
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script>
-/* Move viewport controls outside the scrolling dashboard layout so fixed positioning is truly viewport-relative. */
-(function(){
- const profile=document.getElementById('globalProfileAvatar');
- const menu=document.getElementById('toggle');
- if(profile) document.documentElement.appendChild(profile);
- if(menu) document.documentElement.appendChild(menu);
-})();
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=single-init-fix-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script></body></html>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=header-controls-natural-flow-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script></body></html>
