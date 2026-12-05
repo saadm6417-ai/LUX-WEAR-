@@ -203,6 +203,18 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  body:has(.sidebar.open) #globalProfileAvatar,
  .sidebar.open~main .menu-edge-toggle{display:none!important}
 }
+
+/* Keep the top controls in their exact current positions; reveal them only at page top. */
+@media(max-width:1024px){
+ body.controls-hidden #globalProfileAvatar,
+ body.controls-hidden #toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ }
+ #globalProfileAvatar,#toggle{
+  transition:opacity .18s ease,visibility .18s ease!important;
+ }
+}
+
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
 /* Compact matching actions inside the table action column */
@@ -341,4 +353,15 @@ const greeting=document.getElementById("welcomeGreeting");const hour=new Date().
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=header-controls-natural-flow-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script></body></html>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=header-controls-natural-flow-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+<script>
+/* Top controls appear only at the absolute top; scrolling up does not reveal them early. */
+(function(){
+ const syncTopControls=()=>document.body.classList.toggle('controls-hidden',window.scrollY>0);
+ syncTopControls();
+ window.addEventListener('scroll',syncTopControls,{passive:true});
+ window.addEventListener('pageshow',syncTopControls);
+})();
+</script>
+
+</body></html>
