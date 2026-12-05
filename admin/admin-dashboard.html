@@ -193,12 +193,12 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
   margin:0!important;transform:none!important;transition:none!important;
   opacity:1!important;visibility:visible!important;pointer-events:auto!important;
  }
- body:has(#globalProfileAvatar[style*="display: flex"]) #toggle,
  .menu-edge-toggle{
-  position:fixed!important;top:7px!important;right:48px!important;left:auto!important;
+  position:fixed!important;top:7px!important;right:7px!important;left:auto!important;
   z-index:120!important;transform:none!important;transition:none!important;
   opacity:1!important;visibility:visible!important;pointer-events:auto!important;
  }
+ body:has(#globalProfileAvatar[style*="display: flex"]) #toggle{right:48px!important}
  body:has(.sidebar.open) #toggle,
  body:has(.sidebar.open) #globalProfileAvatar,
  .sidebar.open~main .menu-edge-toggle{display:none!important}
