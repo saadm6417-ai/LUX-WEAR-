@@ -252,19 +252,19 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  body:has(#sidebar.open) #toggle,body:has(#sidebar.open) #globalProfileAvatar{display:none!important}
 }
 
-/* Controls are direct body children: pin them to the actual viewport, not the scrolling layout */
+/* Controls are direct html children: pin them to the visual viewport, outside every scrolling container */
 @media(max-width:1024px){
- body>#globalProfileAvatar,body>#toggle{
+ html>#globalProfileAvatar,html>#toggle{
   position:fixed!important;top:10px!important;z-index:10000!important;
   margin:0!important;transform:none!important;transition:none!important;
   opacity:1!important;visibility:visible!important;pointer-events:auto!important;
  }
- body>#globalProfileAvatar{right:10px!important;left:auto!important}
- body>#toggle{right:48px!important;left:auto!important}
- body.controls-hidden>#globalProfileAvatar,body.controls-hidden>#toggle{
+ html>#globalProfileAvatar{right:10px!important;left:auto!important}
+ html>#toggle{right:48px!important;left:auto!important}
+ html:has(body.controls-hidden)>#globalProfileAvatar,html:has(body.controls-hidden)>#toggle{
   transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important
  }
- body:has(#sidebar.open)>#toggle,body:has(#sidebar.open)>#globalProfileAvatar{display:none!important}
+ html:has(#sidebar.open)>#toggle,html:has(#sidebar.open)>#globalProfileAvatar{display:none!important}
 }
 </style>
 </head>
@@ -327,7 +327,7 @@ const greeting=document.getElementById("welcomeGreeting");const hour=new Date().
 (function(){
  const profile=document.getElementById('globalProfileAvatar');
  const menu=document.getElementById('toggle');
- if(profile) document.body.appendChild(profile);
- if(menu) document.body.appendChild(menu);
+ if(profile) document.documentElement.appendChild(profile);
+ if(menu) document.documentElement.appendChild(menu);
 })();
 </script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=email-validation-fix-20261201b"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=single-init-fix-20261206a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script></body></html>
