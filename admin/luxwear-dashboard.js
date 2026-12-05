@@ -416,7 +416,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const status=platformStatus[p]||{kind:'warn',label:'بانتظار القراءة'};
         return '<span class="fh-status '+status.kind+'">'+esc(status.label)+'</span>';
       };
-      const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 8a9 9 0 1 0 2.64 6.36"/></svg></button>';
+      const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button>';
       const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?refreshCell():'—')+'</td></tr>';
       if(tbody){
         const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
