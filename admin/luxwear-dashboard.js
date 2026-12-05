@@ -380,8 +380,30 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(homeFollowerNotice)homeFollowerNotice.textContent=homeAvailable.length
         ?'الإجمالي هو مجموع آخر عدد متابعين مسجل لكل منصة.'+(missingPlatforms.length?' · لا توجد قراءة متاحة لـ '+missingPlatforms.join(' و ')+'.':'')
         :'لا توجد قراءات متابعة مسجلة حتى الآن.';
-      const tbody=$('followersHistory'),history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at)).slice(0,100);
-      if(tbody)tbody.innerHTML=history.length?history.map(r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+esc(labels[platformKey(r)]||r.platform)+'</td><td>'+fmt(r.follower_count)+'</td><td style="color:'+(r.delta<0?'var(--red)':'var(--green)')+'">'+(r.delta===null?'أول رصد':((r.delta>0?'+':r.delta<0?'−':'')+fmt(Math.abs(r.delta))))+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
+      const tbody=$('followersHistory'),moreBody=$('followersHistoryMore');
+      const history=autoRows.slice().sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
+      const latestIds=new Set(platforms.map(p=>latestBy[p]?.id).filter(Boolean).map(String));
+      const latestRows=platforms.map(p=>latestBy[p]).filter(Boolean);
+      const platformCell=p=>'<span class="fh-platform"><i class="fh-dot '+esc(p)+'"></i>'+esc(labels[p]||p)+'</span>';
+      const deltaCell=value=>value===null||value===undefined?'<span class="fh-delta flat">أول رصد</span>':value>0?'<span class="fh-delta up">+'+fmt(value)+'</span>':value<0?'<span class="fh-delta down">−'+fmt(Math.abs(value))+'</span>':'<span class="fh-delta flat">0</span>';
+      const rowHtml=r=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td></tr>';
+      if(tbody){
+        const summary=latestRows.map(rowHtml);
+        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td><span class="fh-unavailable">غير متاح</span></td></tr>');
+        tbody.innerHTML=summary.length?summary.join(''):'<tr><td colspan="4">لا توجد قراءات آلية بعد.</td></tr>';
+      }
+      if(moreBody){
+        const older=history.filter(r=>!latestIds.has(String(r.id)));
+        moreBody.innerHTML=older.map(rowHtml).join('');
+        moreBody.hidden=true;
+        const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
+        if(toggle){
+          toggle.hidden=older.length===0;
+          toggle.textContent=older.length?'عرض المزيد ⌄':'لا توجد تحديثات أقدم';
+          toggle.setAttribute('aria-expanded','false');
+        }
+        if(count)count.textContent=older.length?'آخر تحديث لكل منصة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة';
+      }
     }
     let autoFollowersLoading=false;
     async function loadAutoFollowers(){
@@ -430,6 +452,14 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         autoFollowersLoading=false;
       }
     }
+    $('followersHistoryToggle')?.addEventListener('click',()=>{
+      const body=$('followersHistoryMore'),button=$('followersHistoryToggle');
+      if(!body||!button)return;
+      const expanded=body.hidden;
+      body.hidden=!expanded;
+      button.setAttribute('aria-expanded',String(expanded));
+      button.innerHTML=expanded?'عرض أقل <span aria-hidden="true">⌃</span>':'عرض المزيد <span aria-hidden="true">⌄</span>';
+    });
     $('followersApply')?.addEventListener('click',renderAutoFollowers);$('followersRefresh')?.addEventListener('click',loadAutoFollowers);
     loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
   }
