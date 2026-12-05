@@ -338,6 +338,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const platforms=['facebook','instagram','tiktok'];
     const labels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
     let autoRows=[];
+    let followersOlderHtmlRows=[];
+    let followersHistoryRenderToken=0;
     const notice=$('followersNotice');
     const fmt=n=>Number(n||0).toLocaleString('en-US');
     const datefmt=v=>new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
@@ -407,7 +409,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
       if(moreBody){
         const older=filteredHistory.filter(r=>!latestIds.has(String(r.id)));
-        moreBody.innerHTML=older.map(r=>rowHtml(r,false)).join('');
+        followersOlderHtmlRows=older.map(r=>rowHtml(r,false));
+        followersHistoryRenderToken++;
+        moreBody.innerHTML='';
         moreBody.hidden=true;
         const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
         if(toggle){
@@ -452,18 +456,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
             return {platform:p,latest:null,error};
           }
         }));
-        const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
+        const latestRows=latestResults.map(result=>result.latest).filter(Boolean);
+        autoRows=latestRows;
+        renderAutoFollowers();
+        const rows=[];let historyError=null;
         try{
-          while(true){
-            const {data,error}=await supabase.from('followers_auto_snapshots')
-              .select(columns).order('captured_at',{ascending:false})
-              .range(offset,offset+pageSize-1);
-            if(error)throw error;
-            const batch=data||[];rows.push(...batch);
-            if(batch.length<pageSize)break;
-            offset+=pageSize;
-            if(rows.length>=maxRows)break;
-          }
+          const {data,error}=await supabase.from('followers_auto_snapshots')
+            .select(columns).order('captured_at',{ascending:false}).range(0,4999);
+          if(error)throw error;
+          rows.push(...(data||[]));
         }catch(error){historyError=error;}
         const byId=new Map(rows.map(r=>[String(r.id),r]));
         for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
@@ -487,9 +488,25 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const body=$('followersHistoryMore'),button=$('followersHistoryToggle');
       if(!body||!button)return;
       const expanded=body.hidden;
-      body.hidden=!expanded;
-      button.setAttribute('aria-expanded',String(expanded));
-      button.innerHTML=expanded?'عرض أقل <span class="fh-chevron" aria-hidden="true">⌃</span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true">⌄</span>';
+      if(!expanded){
+        followersHistoryRenderToken++;
+        body.hidden=true;
+        button.setAttribute('aria-expanded','false');
+        return;
+      }
+      body.hidden=false;
+      button.setAttribute('aria-expanded','true');
+      const token=++followersHistoryRenderToken;
+      button.innerHTML='عرض أقل <span class="fh-chevron" aria-hidden="true"></span>';
+      let index=0;
+      const appendChunk=()=>{
+        if(token!==followersHistoryRenderToken||body.hidden)return;
+        const end=Math.min(index+150,followersOlderHtmlRows.length);
+        if(end>index)body.insertAdjacentHTML('beforeend',followersOlderHtmlRows.slice(index,end).join(''));
+        index=end;
+        if(index<followersOlderHtmlRows.length)requestAnimationFrame(appendChunk);
+      };
+      appendChunk();
     });
     const applyButton=$('followersApply');
     applyButton?.addEventListener('click',()=>{
