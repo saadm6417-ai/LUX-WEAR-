@@ -440,6 +440,10 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(refreshButton){refreshButton.disabled=true;refreshButton.classList.add('is-loading');}
       try{
         const columns='id,platform,follower_count,delta,captured_at';
+        const historyPromise=Promise.all(Array.from({length:5},(_,page)=>
+          supabase.from('followers_auto_snapshots').select(columns)
+            .order('captured_at',{ascending:false}).range(page*1000,page*1000+999)
+        ));
         const latestResults=await Promise.all(platforms.map(async p=>{
           try{
             const result=await supabase.from('followers_auto_snapshots').select(columns).eq('platform',p)
@@ -461,10 +465,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         renderAutoFollowers();
         let rows=[];let historyError=null;
         try{
-          const pages=await Promise.all(Array.from({length:5},(_,page)=>
-            supabase.from('followers_auto_snapshots').select(columns)
-              .order('captured_at',{ascending:false}).range(page*1000,page*1000+999)
-          ));
+          const pages=await historyPromise;
           for(const page of pages){if(page.error)throw page.error;rows.push(...(page.data||[]));}
         }catch(error){historyError=error;}
         const byId=new Map(rows.map(r=>[String(r.id),r]));
@@ -493,6 +494,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         followersHistoryRenderToken++;
         body.hidden=true;
         button.setAttribute('aria-expanded','false');
+        button.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
         return;
       }
       body.hidden=false;
@@ -502,7 +504,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       let index=0;
       const appendChunk=()=>{
         if(token!==followersHistoryRenderToken||body.hidden)return;
-        const end=Math.min(index+150,followersOlderHtmlRows.length);
+        const chunkSize=index===0?600:900;
+        const end=Math.min(index+chunkSize,followersOlderHtmlRows.length);
         if(end>index)body.insertAdjacentHTML('beforeend',followersOlderHtmlRows.slice(index,end).join(''));
         index=end;
         if(index<followersOlderHtmlRows.length)requestAnimationFrame(appendChunk);
