@@ -459,12 +459,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const latestRows=latestResults.map(result=>result.latest).filter(Boolean);
         autoRows=latestRows;
         renderAutoFollowers();
-        const rows=[];let historyError=null;
+        let rows=[];let historyError=null;
         try{
-          const {data,error}=await supabase.from('followers_auto_snapshots')
-            .select(columns).order('captured_at',{ascending:false}).range(0,4999);
-          if(error)throw error;
-          rows.push(...(data||[]));
+          const pages=await Promise.all(Array.from({length:5},(_,page)=>
+            supabase.from('followers_auto_snapshots').select(columns)
+              .order('captured_at',{ascending:false}).range(page*1000,page*1000+999)
+          ));
+          for(const page of pages){if(page.error)throw page.error;rows.push(...(page.data||[]));}
         }catch(error){historyError=error;}
         const byId=new Map(rows.map(r=>[String(r.id),r]));
         for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
