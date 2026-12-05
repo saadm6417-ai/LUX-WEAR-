@@ -150,12 +150,7 @@ if (session) {
       if(note)note.textContent='مشاهدات الصفحات يوميًا خلال '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start)+'.';
     }
   }
-  let visitorAnalyticsLoading=false;
-  let visitorAnalyticsLoadedKey='';
   async function loadVisitorAnalytics(start,end) {
-    const requestKey=(start?.toISOString()||'all')+'|'+(end?.toISOString()||'all');
-    if(visitorAnalyticsLoading||visitorAnalyticsLoadedKey===requestKey)return;
-    visitorAnalyticsLoading=true;
     const notice=$('visitorsNotice');
     if(notice)notice.textContent='جارٍ تحميل بيانات الزيارات الفعلية...';
     setVisitorNumbers('—','—','—');
@@ -191,7 +186,6 @@ if (session) {
       if(notice)notice.textContent=(truncated?'تم تحميل أول 50,000 سجل فقط؛ ضيّق الفترة لعرض تقرير كامل. ':'تم تحميل البيانات بنجاح. ')+
         'الزوار الفريدون يُحسبون بمعرّف مجهول، والجلسات بمعرّف جلسة، ومشاهدات الصفحات بعدد السجلات.';
       if(truncated&&$('visitorsChartNotice'))$('visitorsChartNotice').textContent='الرسم مبني على أول 50,000 سجل فقط؛ ضيّق الفترة للحصول على إجمالي كامل.';
-      visitorAnalyticsLoadedKey=requestKey;
     }catch(error){
       console.error('LUX WEAR website analytics:',error);
       setVisitorNumbers('—','—','—');
@@ -201,8 +195,6 @@ if (session) {
       const visitorErrorText='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
       if($('visitorsChartNotice'))$('visitorsChartNotice').textContent='لا توجد بيانات متاحة للرسم حتى ينجح الاتصال بجدول الزيارات.';
       if($('homeVisitorsChartNotice'))$('homeVisitorsChartNotice').textContent=visitorErrorText;
-    }finally{
-      visitorAnalyticsLoading=false;
     }
   }
   function initVisitorAnalytics() {
@@ -335,22 +327,7 @@ if (session) {
   loadReviews();
   initVisitorAnalytics();
   const initialVisitorRange=currentMonthRange();
-  const loadInitialVisitors=()=>{if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);};
-  if(window.requestIdleCallback)window.requestIdleCallback(loadInitialVisitors,{timeout:4500});
-  else setTimeout(loadInitialVisitors,2500);
-  window.addEventListener('luxwear:view-change',event=>{
-    const view=event.detail?.view;
-    if(view==='visitors'){
-      const fromValue=$('visitorFrom')?.value,toValue=$('visitorTo')?.value;
-      if(fromValue&&toValue){
-        const start=new Date(fromValue+'T00:00:00');
-        const end=new Date(toValue+'T00:00:00');end.setDate(end.getDate()+1);
-        loadVisitorAnalytics(start,end);
-      }else loadInitialVisitors();
-    }
-    if(view==='followers')loadAutoFollowers(true);
-  });
-  if(document.querySelector('.view.active')?.id==='visitors')loadInitialVisitors();
+  if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);
 supabase.auth.onAuthStateChange((event,nextSession)=>{
     if(event==='SIGNED_OUT'||!nextSession) location.replace('admin-login.html');
   });
@@ -417,12 +394,16 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         return '<span class="fh-status '+status.kind+'">'+esc(status.label)+'</span>';
       };
       const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button>';
-      const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?refreshCell():'—')+'</td></tr>';
+      const actionsCell=()=>'<div class="fh-actions-cell">'+refreshCell()+'<span class="fh-actions-divider" aria-hidden="true"></span><span id="followersHistoryToggleHost"></span></div>';
+      const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?actionsCell():'—')+'</td></tr>';
       if(tbody){
+        const historyToggle=$('followersHistoryToggle');
         const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
         if(!summary.length)summary.push('<tr><td colspan="6">لا توجد قراءات في الفترة المحددة.</td></tr>');
-        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td>—</td><td>'+statusCell('whatsapp')+'</td><td>'+(!latestRows.length?refreshCell():'—')+'</td></tr>');
+        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td>—</td><td>'+statusCell('whatsapp')+'</td><td>'+(!latestRows.length?actionsCell():'—')+'</td></tr>');
         tbody.innerHTML=summary.join('');
+        const toggleHost=$('followersHistoryToggleHost');
+        if(historyToggle&&toggleHost)toggleHost.appendChild(historyToggle);
       }
       if(moreBody){
         const older=filteredHistory.filter(r=>!latestIds.has(String(r.id)));
@@ -431,16 +412,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const toggle=$('followersHistoryToggle'),count=$('followersHistoryCount');
         if(toggle){
           toggle.hidden=older.length===0;
-          toggle.textContent=older.length?'عرض المزيد ⌄':'لا توجد تحديثات أقدم';
+          toggle.innerHTML=older.length?'عرض المزيد <span aria-hidden="true">⌄</span>':'عرض المزيد <span aria-hidden="true">⌄</span>';
           toggle.setAttribute('aria-expanded','false');
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
       }
     }
     let autoFollowersLoading=false;
-    let followersHistoryLoaded=false;
     let platformStatus={};
-    async function loadAutoFollowers(includeHistory=false,forceHistory=false){
+    async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
       const refreshButton=document.querySelector('[data-followers-refresh]');
@@ -463,37 +443,26 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
             return {platform:p,latest:null,error};
           }
         }));
-        // Show the latest counts immediately; the older history is a separate, deferred request.
-        const latestById=new Map(autoRows.map(r=>[String(r.id),r]));
-        for(const result of latestResults){if(result.latest)latestById.set(String(result.latest.id),result.latest);}
-        autoRows=[...latestById.values()];
+        const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
+        try{
+          while(true){
+            const {data,error}=await supabase.from('followers_auto_snapshots')
+              .select(columns).order('captured_at',{ascending:false})
+              .range(offset,offset+pageSize-1);
+            if(error)throw error;
+            const batch=data||[];rows.push(...batch);
+            if(batch.length<pageSize)break;
+            offset+=pageSize;
+            if(rows.length>=maxRows)break;
+          }
+        }catch(error){historyError=error;}
+        const byId=new Map(rows.map(r=>[String(r.id),r]));
+        for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
+        autoRows=[...byId.values()];
+        if(historyError)for(const p of platforms)if(platformStatus[p]?.kind!=='error')platformStatus[p]={kind:'warn',label:'تعذر تحميل السجل'};
         renderAutoFollowers();
         if(notice)notice.hidden=true;
-
-        if(includeHistory&&(!followersHistoryLoaded||forceHistory)){
-          const rows=[];let offset=0;const pageSize=1000;const maxRows=5000;let historyError=null;
-          try{
-            while(true){
-              const {data,error}=await supabase.from('followers_auto_snapshots')
-                .select(columns).order('captured_at',{ascending:false})
-                .range(offset,offset+pageSize-1);
-              if(error)throw error;
-              const batch=data||[];rows.push(...batch);
-              if(batch.length<pageSize)break;
-              offset+=pageSize;
-              if(rows.length>=maxRows)break;
-            }
-          }catch(error){historyError=error;}
-          if(!historyError){
-            const merged=new Map(autoRows.map(r=>[String(r.id),r]));
-            for(const row of rows)merged.set(String(row.id),row);
-            autoRows=[...merged.values()];
-            followersHistoryLoaded=true;
-            renderAutoFollowers();
-          }else{
-            console.warn('Follower history could not be loaded; latest platform counts remain available.',historyError);
-          }
-        }
+        if(historyError)console.warn('Follower history could not be loaded; latest platform status is shown separately.');
       }catch(error){
         console.error('automatic follower snapshots',error);
         for(const p of platforms)platformStatus[p]={kind:'error',label:'تعذر تحميل البيانات'};
@@ -520,9 +489,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       renderAutoFollowers();
     });
     $('followersHistory')?.addEventListener('click',event=>{
-      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers(true,true);
+      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers();
     });
-    loadAutoFollowers(false);setInterval(()=>{if(!document.hidden)loadAutoFollowers(false);},300000);
+    loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
   }
 
 }
