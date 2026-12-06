@@ -124,12 +124,13 @@ function syncMenuAvatarPosition(){
   const file=photoInput.files?.[0];if(!file)return;
   if(!file.type.startsWith('image/')){say(photoNotice,'اختر صورة صالحة.');photoInput.value='';return;}
   if(file.size>5*1024*1024){say(photoNotice,'حجم الصورة لا يزيد عن 5 ميجابايت.');photoInput.value='';return;}
-  pendingPhotoFile=file;pendingPhotoDelete=false;say(photoNotice,'تم اختيار الصورة. اضغط «حفظ البيانات» لتأكيد التعديل وحفظها.');
+  pendingPhotoFile=file;pendingPhotoDelete=false;updateSaveState();say(photoNotice,'تم اختيار الصورة. اضغط «حفظ البيانات» لتأكيد التعديل وحفظها.');
  });
  $('deleteProfilePhoto')?.addEventListener('click',()=>{
   if(!avatarUrl&&!pendingPhotoFile){say(photoNotice,'لا توجد صورة محفوظة لحذفها.');return;}
-  pendingPhotoFile=null;pendingPhotoDelete=true;if(photoInput)photoInput.value='';
-  say(photoNotice,'تم تجهيز حذف الصورة. اضغط «حفظ البيانات» لتأكيد الحذف.');
+  pendingPhotoFile=null;pendingPhotoDelete=!!avatarUrl;if(photoInput)photoInput.value='';
+  updateSaveState();
+  say(photoNotice,pendingPhotoDelete?'تم تجهيز حذف الصورة المحفوظة. اضغط «حفظ البيانات» لتأكيد الحذف.':'تم إلغاء الصورة المختارة؛ لا توجد تغييرات أخرى للحفظ.');
  });
  const modal=$('passwordModal'),open=$('openPasswordChange'),close=$('closePasswordChange'),change=$('changeProfilePassword'),msg=$('passwordModalNotice'),newPass=$('newProfilePassword'),confirmPass=$('confirmProfilePassword'),match=$('passwordMatchNotice');
  const closeModal=()=>{modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');};
