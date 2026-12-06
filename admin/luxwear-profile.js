@@ -110,7 +110,7 @@ function syncMenuAvatarPosition(){
    menuButton.style.setProperty('position','fixed','important');
    menuButton.style.setProperty('right',hasPhoto?'48px':'10px','important');
    menuButton.style.setProperty('left','auto','important');
-   menuButton.style.setProperty('top','10px','important');
+   menuButton.style.setProperty('top','7px','important');
   }
   if(avatarBtn){
    avatarBtn.style.setProperty('position','fixed','important');
