@@ -24,8 +24,8 @@ if(root){
    // Restore the account profile fields from the same Auth user (stable user_id after email change).
    const m=user.user_metadata||{};
    const legacyName=(m.full_name||m.name||m.display_name||'').trim();
-   if(firstName)firstName.value=(m.first_name||legacyName.split(/\\s+/)[0]||'').trim();
-   if(lastName)lastName.value=(m.last_name||legacyName.split(/\\s+/).slice(1).join(' ')||'').trim();
+   if(firstName)firstName.value=(m.first_name||legacyName.split(/\s+/)[0]||'').trim();
+   if(lastName)lastName.value=(m.last_name||legacyName.split(/\s+/).slice(1).join(' ')||'').trim();
    const updateGreeting=()=>{if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();};
    updateGreeting();
    firstName?.addEventListener('input',updateGreeting);
@@ -52,8 +52,8 @@ if(root){
  const confirmMessage=confirmOverlay.querySelector('.profile-confirm-message');
  const confirmActions=confirmOverlay.querySelector('.profile-confirm-actions');
  const closeConfirm=()=>{confirmOverlay.classList.remove('open');};
- const showConfirm=()=>{confirmCard.classList.remove('success');confirmCard.querySelector('.profile-confirm-icon').style.display='grid';confirmCard.querySelector('h3').textContent='تأكيد التعديلات';confirmMessage.textContent='هل أنت متأكد من حفظ التعديلات على بيانات الملف الشخصي؟';confirmActions.innerHTML='<button type="button" class="profile-confirm-yes">نعم، حفظ</button><button type="button" class="profile-confirm-no">إلغاء</button>';confirmOverlay.classList.add('open');};
- const showResult=(title,message)=>{confirmCard.classList.add('success');confirmCard.querySelector('.profile-confirm-icon').outerHTML='<div class="profile-confirm-success">✓</div>';confirmCard.querySelector('h3').textContent=title;confirmMessage.textContent=message;confirmActions.innerHTML='<button type="button" class="profile-confirm-ok">موافق</button>';confirmActions.querySelector('.profile-confirm-ok').addEventListener('click',closeConfirm);};
+ const showConfirm=()=>{confirmCard.classList.remove('success');const icon=confirmCard.querySelector('.profile-confirm-icon');icon.classList.remove('profile-confirm-success');icon.textContent='✦';icon.style.display='grid';confirmCard.querySelector('h3').textContent='تأكيد التعديلات';confirmMessage.textContent='هل أنت متأكد من حفظ التعديلات على بيانات الملف الشخصي؟';confirmActions.innerHTML='<button type="button" class="profile-confirm-yes">نعم، حفظ</button><button type="button" class="profile-confirm-no">إلغاء</button>';confirmOverlay.classList.add('open');};
+ const showResult=(title,message)=>{confirmCard.classList.add('success');const icon=confirmCard.querySelector('.profile-confirm-icon');icon.classList.add('profile-confirm-success');icon.textContent='✓';confirmCard.querySelector('h3').textContent=title;confirmMessage.textContent=message;confirmActions.innerHTML='<button type="button" class="profile-confirm-ok">موافق</button>';confirmActions.querySelector('.profile-confirm-ok').addEventListener('click',closeConfirm);};
  confirmOverlay.addEventListener('click',e=>{if(e.target===confirmOverlay)closeConfirm();});
  confirmOverlay.addEventListener('click',e=>{if(e.target.closest('.profile-confirm-no'))closeConfirm();if(e.target.closest('.profile-confirm-yes'))saveProfile();});
  async function saveProfile(){
@@ -63,7 +63,7 @@ if(root){
   if(!first){showResult('بيانات ناقصة','من فضلك اكتب الاسم الأول قبل الحفظ.');return;}
   const metadata={first_name:first,last_name:last,full_name:combined,name:combined,phone:phone?.value.trim()||''};
   if(nextEmail!==user.email){
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
+   if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
    save.disabled=true;confirmMessage.textContent='جارٍ إرسال طلب تغيير البريد الإلكتروني...';
    try{
     const {data,error}=await supabase.auth.updateUser({email:nextEmail,data:metadata},{emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-/admin/admin-dashboard.html'});
