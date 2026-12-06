@@ -335,8 +335,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   // Automatic followers report module (isolated from frozen analytics).
   const followersView=$('followers');
   if(followersView){
-    const platforms=['facebook','instagram','tiktok'];
-    const labels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
+    const platforms=['facebook','instagram','tiktok','whatsapp'];
+    const labels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp'};
     let autoRows=[];
     let followersOlderHtmlRows=[];
     let followersHistoryRenderToken=0;
@@ -391,7 +391,6 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const platformCell=p=>'<span class="fh-platform"><i class="fh-dot '+esc(p)+'"></i>'+esc(labels[p]||p)+'</span>';
       const deltaCell=value=>value===null||value===undefined?'<span class="fh-delta flat">أول رصد</span>':value>0?'<span class="fh-delta up">+'+fmt(value)+'</span>':value<0?'<span class="fh-delta down">−'+fmt(Math.abs(value))+'</span>':'<span class="fh-delta flat">0</span>';
       const statusCell=p=>{
-        if(p==='whatsapp')return '<span class="fh-status off">غير متصل</span>';
         const status=platformStatus[p]||{kind:'warn',label:'بانتظار القراءة'};
         return '<span class="fh-status '+status.kind+'">'+esc(status.label)+'</span>';
       };
@@ -402,7 +401,6 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const historyToggle=$('followersHistoryToggle');
         const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
         if(!summary.length)summary.push('<tr><td colspan="6">لا توجد قراءات في الفترة المحددة.</td></tr>');
-        summary.push('<tr><td>—</td><td>'+platformCell('whatsapp')+'</td><td>—</td><td>—</td><td>'+statusCell('whatsapp')+'</td><td>'+(!latestRows.length?actionsCell():'—')+'</td></tr>');
         tbody.innerHTML=summary.join('');
         const toggleHost=$('followersHistoryToggleHost');
         if(historyToggle&&toggleHost)toggleHost.appendChild(historyToggle);
