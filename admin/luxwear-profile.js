@@ -11,7 +11,7 @@ if(root){
  const photoNotice=$('profilePhotoNotice');
  const photoInput=$('profilePhotoInput');
  const avatarBtn=$('globalProfileAvatar');
- let user=null,avatarUrl='',avatarPath='';
+ let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false;
  const say=(el,msg)=>{if(el)el.textContent=msg;};
  function renderAvatar(){if(!avatarBtn)return;avatarBtn.innerHTML=avatarUrl?'<img src="'+avatarUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="صورة الملف الشخصي">':'<span class="avatar-fallback">♙</span>';avatarBtn.style.display=avatarUrl?'flex':'none';}
  try{
@@ -59,44 +59,58 @@ if(root){
  async function saveProfile(){
   if(!user)return;
   const nextEmail=email?.value.trim().toLowerCase()||user.email||'';
+  const emailChanged=nextEmail!==user.email;
   const first=firstNameValue(),last=lastName?.value.trim()||'',combined=[first,last].filter(Boolean).join(' ');
   if(!first){showResult('بيانات ناقصة','من فضلك اكتب الاسم الأول قبل الحفظ.');return;}
+  if(emailChanged&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
   const metadata={first_name:first,last_name:last,full_name:combined,name:combined,phone:phone?.value.trim()||''};
-  if(nextEmail!==user.email){
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
-   save.disabled=true;confirmMessage.textContent='جارٍ إرسال طلب تغيير البريد الإلكتروني...';
-   try{
-    const {data,error}=await supabase.auth.updateUser({email:nextEmail,data:metadata},{emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-/admin/admin-dashboard.html'});
-    if(error)throw error;
-    user=data.user||user;if(email)email.value=nextEmail;
-    showResult('تم إرسال الطلب','تم إرسال طلب تأكيد تغيير البريد الإلكتروني. افتح رسالة التأكيد لإتمام التغيير.');
-   }catch(e){showResult('تعذر حفظ البيانات',e?.message||'حدث خطأ أثناء الحفظ.');console.error(e);}
-   finally{save.disabled=false;}
-   return;
-  }
+  let uploadedPath='',nextAvatarUrl=avatarUrl,nextAvatarPath=avatarPath;
   save.disabled=true;
   try{
-   const {data,error}=await supabase.auth.updateUser({data:metadata});if(error)throw error;
+   if(pendingPhotoFile){
+    const ext=(pendingPhotoFile.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
+    uploadedPath=user.id+'/avatar-'+Date.now()+'.'+ext;
+    const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(uploadedPath,pendingPhotoFile,{upsert:false,contentType:pendingPhotoFile.type});
+    if(uploadError)throw uploadError;
+    nextAvatarPath=uploadedPath;
+    nextAvatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(uploadedPath).data.publicUrl;
+    metadata.avatar_url=nextAvatarUrl;metadata.avatar_path=nextAvatarPath;
+   }else if(pendingPhotoDelete){
+    metadata.avatar_url=null;metadata.avatar_path=null;nextAvatarUrl='';nextAvatarPath='';
+   }
+   const updatePayload={data:metadata};if(emailChanged)updatePayload.email=nextEmail;
+   const options=emailChanged?{emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-/admin/admin-dashboard.html'}:undefined;
+   const {data,error}=await supabase.auth.updateUser(updatePayload,options);if(error)throw error;
    user=data.user||user;
+   const oldPath=avatarPath;avatarUrl=nextAvatarUrl;avatarPath=nextAvatarPath;
+   pendingPhotoFile=null;pendingPhotoDelete=false;if(photoInput)photoInput.value='';
+   renderAvatar();syncMenuAvatarPosition();
+   if(oldPath&&oldPath!==avatarPath){const {error:removeError}=await supabase.storage.from('profile-avatars').remove([oldPath]);if(removeError)console.warn('Old profile photo cleanup failed:',removeError);}
    if(firstName)firstName.value=first;if(lastName)lastName.value=last;
    if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();
-   say(note,'');showResult('تم بنجاح','تم تحديث البيانات بنجاح.');
-  }catch(e){showResult('تعذر حفظ البيانات','تعذر تحديث البيانات: '+(e?.message||'خطأ'));console.error(e);}
-  finally{save.disabled=false;}
+   say(photoNotice,'');say(note,'');
+   showResult(emailChanged?'تم إرسال الطلب':'تم بنجاح',emailChanged?'تم إرسال طلب تأكيد تغيير البريد الإلكتروني. افتح رسالة التأكيد لإتمام التغيير.':'تم تحديث البيانات بنجاح.');
+  }catch(e){
+   if(uploadedPath)await supabase.storage.from('profile-avatars').remove([uploadedPath]);
+   showResult('تعذر حفظ البيانات','تعذر تحديث البيانات: '+(e?.message||'خطأ'));console.error(e);
+  }finally{save.disabled=false;}
+}
+save?.addEventListener('click',showConfirm);
+function syncMenuAvatarPosition(){
+  const hasPhoto=!!avatarUrl;document.body.classList.toggle('has-profile-avatar',hasPhoto);
+  if(avatarBtn)avatarBtn.style.display=hasPhoto?'flex':'none';
  }
- save?.addEventListener('click',showConfirm);
-
- photoInput?.addEventListener('change',async()=>{
+ function renderAvatar(){if(!avatarBtn)return;avatarBtn.innerHTML=avatarUrl?'<img src="'+avatarUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="صورة الملف الشخصي">':'<span class="avatar-fallback">♙</span>';syncMenuAvatarPosition();}
+ photoInput?.addEventListener('change',()=>{
   const file=photoInput.files?.[0];if(!file)return;
-  if(!file.type.startsWith('image/')){say(photoNotice,'اختر صورة صالحة.');return;}
+  if(!file.type.startsWith('image/')){say(photoNotice,'اختر صورة صالحة.');photoInput.value='';return;}
   if(file.size>5*1024*1024){say(photoNotice,'حجم الصورة لا يزيد عن 5 ميجابايت.');photoInput.value='';return;}
-  photoInput.disabled=true;say(photoNotice,'جارٍ رفع الصورة...');
-  try{const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=user.id+'/avatar-'+Date.now()+'.'+ext;
-   const {error}=await supabase.storage.from('profile-avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;
-   avatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
-   const {error:updateError}=await supabase.auth.updateUser({data:{avatar_url:avatarUrl,avatar_path:path}});if(updateError)throw updateError;
-   avatarPath=path;renderAvatar();say(photoNotice,'تم تحديث الصورة.');
-  }catch(e){say(photoNotice,'تعذر رفع الصورة: '+(e?.message||'راجع صلاحيات التخزين.'));console.error(e);}finally{photoInput.disabled=false;}
+  pendingPhotoFile=file;pendingPhotoDelete=false;say(photoNotice,'تم اختيار الصورة. اضغط «حفظ البيانات» لتأكيد التعديل وحفظها.');
+ });
+ $('deleteProfilePhoto')?.addEventListener('click',()=>{
+  if(!avatarUrl&&!pendingPhotoFile){say(photoNotice,'لا توجد صورة محفوظة لحذفها.');return;}
+  pendingPhotoFile=null;pendingPhotoDelete=true;if(photoInput)photoInput.value='';
+  say(photoNotice,'تم تجهيز حذف الصورة. اضغط «حفظ البيانات» لتأكيد الحذف.');
  });
  const modal=$('passwordModal'),open=$('openPasswordChange'),close=$('closePasswordChange'),change=$('changeProfilePassword'),msg=$('passwordModalNotice'),newPass=$('newProfilePassword'),confirmPass=$('confirmProfilePassword'),match=$('passwordMatchNotice');
  const closeModal=()=>{modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');};
