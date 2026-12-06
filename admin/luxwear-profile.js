@@ -2,7 +2,7 @@ import { supabase } from './luxwear-supabase.js';
 const root=document.getElementById('profile');
 if(root){
  const $=id=>document.getElementById(id);
- const name=root.querySelector('input[placeholder="اسم المدير"]');
+ const name=document.getElementById("managerName");
  const phone=root.querySelector('input[placeholder="رقم الهاتف"]');
  const email=root.querySelector('input[placeholder="البريد الإلكتروني"]');
  const save=root.querySelector('.profile-actions button.primary');
@@ -26,6 +26,7 @@ if(root){
    const updateGreeting=()=>{if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();};
    updateGreeting();
    name?.addEventListener('input',updateGreeting);
+   name?.addEventListener('change',updateGreeting);
    if(phone)phone.value=m.phone||m.phone_number||'';
    if(email)email.value=user.email||'';
    avatarUrl=m.avatar_url||m.picture||'';avatarPath=m.avatar_path||'';
@@ -58,7 +59,7 @@ if(root){
    return;
   }
   save.disabled=true;say(note,'جارٍ حفظ بيانات الملف الشخصي...');
-  try{const {data,error}=await supabase.auth.updateUser(profilePayload);if(error)throw error;user=data.user||user;say(note,'تم حفظ الاسم ورقم الهاتف بنجاح.');}
+  try{const {data,error}=await supabase.auth.updateUser(profilePayload);if(error)throw error;user=data.user||user;if(name)name.value=name.value.trim();if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();say(note,'تم حفظ الاسم ورقم الهاتف بنجاح.');}
   catch(e){say(note,'تعذر حفظ بيانات الملف الشخصي: '+(e?.message||'خطأ'));console.error(e);}
   finally{save.disabled=false;}
  });
