@@ -100,7 +100,7 @@ Deno.serve(async req=>{
   results.push(await getCount("instagram",INSTAGRAM_USER_ID? "https://graph.facebook.com/v21.0/"+encodeURIComponent(INSTAGRAM_USER_ID)+"?fields=followers_count":"",INSTAGRAM_ACCESS_TOKEN,"followers_count"));
   // TikTok API requires approved OAuth access with user.info.stats scope.
   results.push(await getCount("tiktok",TIKTOK_ACCESS_TOKEN? "https://open.tiktokapis.com/v2/user/info/?fields=follower_count":"",TIKTOK_ACCESS_TOKEN,"follower_count"));
-  // WhatsApp Channels: currently not included; public API access to channel follower totals is not reliably available.
+  // WhatsApp Channels: best-effort public-page polling in German locale; this is not an official API.
   results.push(await getWhatsAppChannelCount());
 
   const saved=[];
