@@ -103,21 +103,9 @@ if(root){
 }
 save?.addEventListener('click',()=>{if(profileHasChanges())showConfirm();});
 function syncMenuAvatarPosition(){
-  const hasPhoto=!!avatarUrl;document.body.classList.toggle('has-profile-avatar',hasPhoto);
+  const hasPhoto=!!avatarUrl;
+  document.body.classList.toggle('has-profile-avatar',hasPhoto);
   if(avatarBtn)avatarBtn.style.display=hasPhoto?'flex':'none';
-  const menuButton=document.getElementById('toggle');
-  if(menuButton){
-   menuButton.style.setProperty('position','fixed','important');
-   menuButton.style.setProperty('right',hasPhoto?'48px':'10px','important');
-   menuButton.style.setProperty('left','auto','important');
-   menuButton.style.setProperty('top','7px','important');
-  }
-  if(avatarBtn){
-   avatarBtn.style.setProperty('position','fixed','important');
-   avatarBtn.style.setProperty('right','10px','important');
-   avatarBtn.style.setProperty('left','auto','important');
-   avatarBtn.style.setProperty('top','10px','important');
-  }
  }
  function renderAvatar(){if(!avatarBtn)return;avatarBtn.innerHTML=avatarUrl?'<img src="'+avatarUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="صورة الملف الشخصي">':'<span class="avatar-fallback">♙</span>';syncMenuAvatarPosition();}
  photoInput?.addEventListener('change',()=>{
