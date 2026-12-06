@@ -419,6 +419,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
       }
+      renderUnfollows();
     }
     const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
@@ -431,6 +432,47 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
     let autoFollowersLoading=false;
     let platformStatus={};
+    const unfollowsLabels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp'};
+    const unfollowsFmt=n=>Number(n||0).toLocaleString('en-US');
+    const unfollowsDate=v=>new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+    function setUnfollowsMonthToDate(){
+      const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
+      const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const from=$('unfollowsFrom'),to=$('unfollowsTo');
+      if(from&&!from.value)from.value=fmtDate(first);
+      if(to&&!to.value)to.value=fmtDate(today);
+    }
+    function renderUnfollows(){
+      const from=$('unfollowsFrom')?.value,to=$('unfollowsTo')?.value,selected=$('unfollowsPlatform')?.value||'all';
+      const start=from?new Date(from+'T00:00:00'):null,end=to?new Date(to+'T23:59:59.999'):null;
+      const filtered=autoRows.filter(r=>{
+        const p=platformKey(r),date=new Date(r.captured_at),delta=Number(r.delta);
+        return platforms.includes(p)&&(selected==='all'||p===selected)&&Number.isFinite(delta)&&delta<0&&(!start||date>=start)&&(!end||date<=end);
+      }).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
+      const totals={facebook:0,instagram:0,tiktok:0,whatsapp:0};
+      filtered.forEach(r=>totals[platformKey(r)]+=Math.abs(Number(r.delta)||0));
+      const total=Object.values(totals).reduce((sum,n)=>sum+n,0);
+      const totalEl=$('unfollowsTotal'),topEl=$('unfollowsTopPlatform'),topCount=$('unfollowsTopCount');
+      if(totalEl)totalEl.textContent=unfollowsFmt(total);
+      const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+      const top=ranked[0];
+      if(topEl)topEl.textContent=top&&top[1]>0?unfollowsLabels[top[0]]:'—';
+      if(topCount)topCount.textContent=top&&top[1]>0?unfollowsFmt(top[1])+' انخفاض مرصود':'لا توجد انخفاضات في الفترة';
+      for(const p of platforms){const el=$('unfollows'+p.charAt(0).toUpperCase()+p.slice(1));if(el)el.textContent=unfollowsFmt(totals[p]);}
+      const tbody=$('unfollowsHistory');
+      if(tbody)tbody.innerHTML=filtered.length?filtered.map(r=>'<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[platformKey(r)])+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td>'+unfollowsFmt(r.follower_count)+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+      const note=$('unfollowsNotice');
+      if(note)note.textContent='تم تحليل '+unfollowsFmt(filtered.length)+' قراءة تضمنت انخفاضًا. الأرقام تمثل الفرق بين قراءتين دوريتين ولا تحدد هوية من ألغوا المتابعة.';
+    }
+    setUnfollowsMonthToDate();
+    document.querySelector('#nav button[data-view="unfollows"]')?.addEventListener('click',()=>{setUnfollowsMonthToDate();renderUnfollows();});
+    $('unfollowsApply')?.addEventListener('click',()=>{
+      const a=$('unfollowsFrom')?.value,b=$('unfollowsTo')?.value;
+      if(a&&b&&new Date(b+'T00:00:00')<new Date(a+'T00:00:00')){const n=$('unfollowsNotice');if(n)n.textContent='تاريخ النهاية يجب أن يكون بعد تاريخ البداية.';return;}
+      renderUnfollows();
+    });
+    $('unfollowsPlatform')?.addEventListener('change',renderUnfollows);
+    $('unfollowsRefresh')?.addEventListener('click',loadAutoFollowers);
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
