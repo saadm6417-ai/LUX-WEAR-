@@ -13,7 +13,6 @@ if(root){
  const avatarBtn=$('globalProfileAvatar');
  let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false;
  const say=(el,msg)=>{if(el)el.textContent=msg;};
- function renderAvatar(){if(!avatarBtn)return;avatarBtn.innerHTML=avatarUrl?'<img src="'+avatarUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="صورة الملف الشخصي">':'<span class="avatar-fallback">♙</span>';avatarBtn.style.display=avatarUrl?'flex':'none';}
  try{
   const {data,error}=await supabase.auth.getUser();if(error)throw error;
   user=data?.user;
@@ -62,7 +61,7 @@ if(root){
   const emailChanged=nextEmail!==user.email;
   const first=firstNameValue(),last=lastName?.value.trim()||'',combined=[first,last].filter(Boolean).join(' ');
   if(!first){showResult('بيانات ناقصة','من فضلك اكتب الاسم الأول قبل الحفظ.');return;}
-  if(emailChanged&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
+  if(emailChanged&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
   const metadata={first_name:first,last_name:last,full_name:combined,name:combined,phone:phone?.value.trim()||''};
   let uploadedPath='',nextAvatarUrl=avatarUrl,nextAvatarPath=avatarPath;
   save.disabled=true;
@@ -126,13 +125,6 @@ function syncMenuAvatarPosition(){
   change.disabled=true;say(msg,'جارٍ تحديث كلمة المرور...');
   try{const {error}=await supabase.auth.updateUser({password:n});if(error)throw error;say(msg,'');newPass.value='';confirmPass.value='';resetConfirmState();showPasswordSuccess();closeModal();}
   catch(e){say(msg,'تعذر تغيير كلمة المرور: '+(e?.message||'خطأ'));console.error(e);}finally{change.disabled=false;}
- });
- $('deleteProfilePhoto')?.addEventListener('click',async()=>{
-  if(!avatarUrl){say(photoNotice,'لا توجد صورة لحذفها.');return;}const btn=$('deleteProfilePhoto');btn.disabled=true;say(photoNotice,'جارٍ حذف الصورة...');
-  try{let p=avatarPath;if(!p){const marker='/storage/v1/object/public/profile-avatars/';const i=avatarUrl.indexOf(marker);if(i>=0)p=decodeURIComponent(avatarUrl.slice(i+marker.length).split('?')[0]);}
-   if(p){const {error}=await supabase.storage.from('profile-avatars').remove([p]);if(error)throw error;}
-   const {error}=await supabase.auth.updateUser({data:{avatar_url:null,avatar_path:null}});if(error)throw error;avatarUrl='';avatarPath='';renderAvatar();say(photoNotice,'تم حذف الصورة.');
-  }catch(e){say(photoNotice,'تعذر حذف الصورة: '+(e?.message||'خطأ'));}finally{btn.disabled=false;}
  });
  document.querySelectorAll('[data-eye]').forEach(btn=>{const eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';btn.innerHTML=eye;btn.addEventListener('click',()=>{const f=$(btn.dataset.eye);if(!f)return;f.type=f.type==='password'?'text':'password';btn.innerHTML=f.type==='text'?eyeOff:eye;btn.setAttribute('aria-label',f.type==='text'?'إخفاء كلمة المرور':'إظهار كلمة المرور');});});
  }
