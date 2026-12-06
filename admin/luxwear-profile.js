@@ -11,7 +11,12 @@ if(root){
  const photoNotice=$('profilePhotoNotice');
  const photoInput=$('profilePhotoInput');
  const avatarBtn=$('globalProfileAvatar');
- let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false;
+ let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false,profileBaseline=null;
+ const profileValues=()=>({first:firstName?.value.trim()||'',last:lastName?.value.trim()||'',phone:phone?.value.trim()||'',email:email?.value.trim().toLowerCase()||''});
+ const profileHasChanges=()=>!!profileBaseline&&(JSON.stringify(profileValues())!==JSON.stringify(profileBaseline)||!!pendingPhotoFile||pendingPhotoDelete);
+ const updateSaveState=()=>{if(save){save.disabled=!profileHasChanges();save.setAttribute('aria-disabled',String(save.disabled));save.classList.toggle('is-disabled',save.disabled);}};
+ if(save){save.disabled=true;save.setAttribute('aria-disabled','true');}
+ [firstName,lastName,phone,email].forEach(field=>{field?.addEventListener('input',updateSaveState);field?.addEventListener('change',updateSaveState);});
  const say=(el,msg)=>{if(el)el.textContent=msg;};
  try{
   const {data,error}=await supabase.auth.getUser();if(error)throw error;
@@ -31,6 +36,7 @@ if(root){
    firstName?.addEventListener('change',updateGreeting);
    if(phone)phone.value=m.phone||m.phone_number||'';
    if(email)email.value=user.email||'';
+   profileBaseline=profileValues();updateSaveState();
    avatarUrl=m.avatar_url||m.picture||'';avatarPath=m.avatar_path||'';
    say(note,'تم تحميل بيانات الملف الشخصي للحساب.');
    }
@@ -56,7 +62,7 @@ if(root){
  confirmOverlay.addEventListener('click',e=>{if(e.target===confirmOverlay)closeConfirm();});
  confirmOverlay.addEventListener('click',e=>{if(e.target.closest('.profile-confirm-no'))closeConfirm();if(e.target.closest('.profile-confirm-yes'))saveProfile();});
  async function saveProfile(){
-  if(!user)return;
+  if(!user||!profileHasChanges())return;
   const nextEmail=email?.value.trim().toLowerCase()||user.email||'';
   const emailChanged=nextEmail!==user.email;
   const first=firstNameValue(),last=lastName?.value.trim()||'',combined=[first,last].filter(Boolean).join(' ');
@@ -87,17 +93,31 @@ if(root){
    if(oldPath&&oldPath!==avatarPath){const {error:removeError}=await supabase.storage.from('profile-avatars').remove([oldPath]);if(removeError)console.warn('Old profile photo cleanup failed:',removeError);}
    if(firstName)firstName.value=first;if(lastName)lastName.value=last;
    if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();
+   profileBaseline=profileValues();updateSaveState();
    say(photoNotice,'');say(note,'');
    showResult(emailChanged?'تم إرسال الطلب':'تم بنجاح',emailChanged?'تم إرسال طلب تأكيد تغيير البريد الإلكتروني. افتح رسالة التأكيد لإتمام التغيير.':'تم تحديث البيانات بنجاح.');
   }catch(e){
    if(uploadedPath)await supabase.storage.from('profile-avatars').remove([uploadedPath]);
    showResult('تعذر حفظ البيانات','تعذر تحديث البيانات: '+(e?.message||'خطأ'));console.error(e);
-  }finally{save.disabled=false;}
+  }finally{updateSaveState();}
 }
-save?.addEventListener('click',showConfirm);
+save?.addEventListener('click',()=>{if(profileHasChanges())showConfirm();});
 function syncMenuAvatarPosition(){
   const hasPhoto=!!avatarUrl;document.body.classList.toggle('has-profile-avatar',hasPhoto);
   if(avatarBtn)avatarBtn.style.display=hasPhoto?'flex':'none';
+  const menuButton=document.getElementById('toggle');
+  if(menuButton){
+   menuButton.style.setProperty('position','fixed','important');
+   menuButton.style.setProperty('right',hasPhoto?'48px':'10px','important');
+   menuButton.style.setProperty('left','auto','important');
+   menuButton.style.setProperty('top','10px','important');
+  }
+  if(avatarBtn){
+   avatarBtn.style.setProperty('position','fixed','important');
+   avatarBtn.style.setProperty('right','10px','important');
+   avatarBtn.style.setProperty('left','auto','important');
+   avatarBtn.style.setProperty('top','10px','important');
+  }
  }
  function renderAvatar(){if(!avatarBtn)return;avatarBtn.innerHTML=avatarUrl?'<img src="'+avatarUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="صورة الملف الشخصي">':'<span class="avatar-fallback">♙</span>';syncMenuAvatarPosition();}
  photoInput?.addEventListener('change',()=>{
