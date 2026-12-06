@@ -63,7 +63,7 @@ if(root){
   if(!first){showResult('بيانات ناقصة','من فضلك اكتب الاسم الأول قبل الحفظ.');return;}
   const metadata={first_name:first,last_name:last,full_name:combined,name:combined,phone:phone?.value.trim()||''};
   if(nextEmail!==user.email){
-   if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
    save.disabled=true;confirmMessage.textContent='جارٍ إرسال طلب تغيير البريد الإلكتروني...';
    try{
     const {data,error}=await supabase.auth.updateUser({email:nextEmail,data:metadata},{emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-/admin/admin-dashboard.html'});
