@@ -2,7 +2,8 @@ import { supabase } from './luxwear-supabase.js';
 const root=document.getElementById('profile');
 if(root){
  const $=id=>document.getElementById(id);
- const name=document.getElementById("managerName");
+ const firstName=document.getElementById("managerFirstName");
+ const lastName=document.getElementById("managerLastName");
  const phone=root.querySelector('input[placeholder="رقم الهاتف"]');
  const email=root.querySelector('input[placeholder="البريد الإلكتروني"]');
  const save=root.querySelector('.profile-actions button.primary');
@@ -22,11 +23,13 @@ if(root){
    if(adminError||!admin){say(note,'بيانات الحساب غير معتمدة في قاعدة البيانات.');location.replace('./admin-login.html?access=denied');}else{
    // Restore the account profile fields from the same Auth user (stable user_id after email change).
    const m=user.user_metadata||{};
-   if(name)name.value=m.full_name||m.name||m.display_name||'';
+   const legacyName=(m.full_name||m.name||m.display_name||'').trim();
+   if(firstName)firstName.value=(m.first_name||legacyName.split(/\\s+/)[0]||'').trim();
+   if(lastName)lastName.value=(m.last_name||legacyName.split(/\\s+/).slice(1).join(' ')||'').trim();
    const updateGreeting=()=>{if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();};
    updateGreeting();
-   name?.addEventListener('input',updateGreeting);
-   name?.addEventListener('change',updateGreeting);
+   firstName?.addEventListener('input',updateGreeting);
+   firstName?.addEventListener('change',updateGreeting);
    if(phone)phone.value=m.phone||m.phone_number||'';
    if(email)email.value=user.email||'';
    avatarUrl=m.avatar_url||m.picture||'';avatarPath=m.avatar_path||'';
@@ -37,32 +40,51 @@ if(root){
 
  const passkeyEnroll=document.createElement('button');passkeyEnroll.type='button';passkeyEnroll.textContent='تسجيل الدخول بالبصمة أو الوجه لهذا الجهاز';passkeyEnroll.style.cssText='margin:12px 0 0;padding:12px;border:1px solid #c6a36a;border-radius:10px;background:#24211b;color:#e1c38e;width:100%;flex:0 0 100%;order:99;font-weight:700;cursor:pointer';const profileActions=root.querySelector('.profile-actions');if(profileActions)profileActions.appendChild(passkeyEnroll);passkeyEnroll.addEventListener('click',async()=>{passkeyEnroll.disabled=true;try{const {data,error}=await supabase.auth.registerPasskey();if(error)throw error;}catch(e){console.warn('Passkey enrollment failed:',e);}finally{passkeyEnroll.disabled=false;}}); renderAvatar();
  avatarBtn?.addEventListener('click',()=>document.querySelector('#nav button[data-view="profile"]')?.click());
- save?.addEventListener('click',async()=>{
+ const fullName=()=>[firstName?.value.trim(),lastName?.value.trim()].filter(Boolean).join(' ');
+ const firstNameValue=()=>firstName?.value.trim()||'';
+ const confirmOverlay=document.createElement('div');
+ confirmOverlay.className='profile-confirm-overlay';
+ confirmOverlay.innerHTML='<div class="profile-confirm-card" role="dialog" aria-modal="true" aria-labelledby="profileConfirmTitle"><div class="profile-confirm-icon">✦</div><h3 id="profileConfirmTitle">تأكيد التعديلات</h3><p class="profile-confirm-message">هل أنت متأكد من حفظ التعديلات على بيانات الملف الشخصي؟</p><div class="profile-confirm-actions"><button type="button" class="profile-confirm-yes">نعم، حفظ</button><button type="button" class="profile-confirm-no">إلغاء</button></div></div>';
+ const confirmStyle=document.createElement('style');
+ confirmStyle.textContent='.profile-confirm-overlay{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}.profile-confirm-overlay.open{display:grid}.profile-confirm-card{width:min(390px,100%);padding:25px 21px;border-radius:19px;text-align:center;background:linear-gradient(145deg,#202124,#151619);border:1px solid rgba(212,154,165,.65);box-shadow:0 22px 70px #0009;color:#f1eee8}.profile-confirm-icon{width:54px;height:54px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;background:rgba(212,154,165,.12);color:#d8b783;font-size:25px}.profile-confirm-card h3{margin:0 0 10px;color:#e1c38e;font-size:18px}.profile-confirm-message{margin:0;color:#ddd;line-height:1.9;font-size:13px}.profile-confirm-actions{display:flex;gap:10px;margin-top:21px}.profile-confirm-actions button,.profile-confirm-ok{flex:1;padding:11px 14px;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.profile-confirm-yes,.profile-confirm-ok{border:1px solid #c6a36a;background:#c6a36a;color:#16120c}.profile-confirm-no{border:1px solid #754f58;background:#292b2e;color:#f1eee8}.profile-confirm-success{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(107,183,154,.14);color:#6bb79a;font-size:31px}.profile-confirm-card.success .profile-confirm-actions{justify-content:center}.profile-confirm-card.success .profile-confirm-ok{flex:0 1 150px}';
+ document.head.appendChild(confirmStyle);document.body.appendChild(confirmOverlay);
+ const confirmCard=confirmOverlay.querySelector('.profile-confirm-card');
+ const confirmMessage=confirmOverlay.querySelector('.profile-confirm-message');
+ const confirmActions=confirmOverlay.querySelector('.profile-confirm-actions');
+ const closeConfirm=()=>{confirmOverlay.classList.remove('open');};
+ const showConfirm=()=>{confirmCard.classList.remove('success');confirmCard.querySelector('.profile-confirm-icon').style.display='grid';confirmCard.querySelector('h3').textContent='تأكيد التعديلات';confirmMessage.textContent='هل أنت متأكد من حفظ التعديلات على بيانات الملف الشخصي؟';confirmActions.innerHTML='<button type="button" class="profile-confirm-yes">نعم، حفظ</button><button type="button" class="profile-confirm-no">إلغاء</button>';confirmOverlay.classList.add('open');};
+ const showResult=(title,message)=>{confirmCard.classList.add('success');confirmCard.querySelector('.profile-confirm-icon').outerHTML='<div class="profile-confirm-success">✓</div>';confirmCard.querySelector('h3').textContent=title;confirmMessage.textContent=message;confirmActions.innerHTML='<button type="button" class="profile-confirm-ok">موافق</button>';confirmActions.querySelector('.profile-confirm-ok').addEventListener('click',closeConfirm);};
+ confirmOverlay.addEventListener('click',e=>{if(e.target===confirmOverlay)closeConfirm();});
+ confirmOverlay.addEventListener('click',e=>{if(e.target.closest('.profile-confirm-no'))closeConfirm();if(e.target.closest('.profile-confirm-yes'))saveProfile();});
+ async function saveProfile(){
   if(!user)return;
   const nextEmail=email?.value.trim().toLowerCase()||user.email||'';
-  const profilePayload={data:{full_name:name?.value.trim()||'',name:name?.value.trim()||'',phone:phone?.value.trim()||''}};
-   if(nextEmail!==user.email){
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)){say(note,'صيغة البريد الإلكتروني غير صحيحة.');return;}
-   save.disabled=true;say(note,'جارٍ إرسال طلب تغيير البريد...');
+  const first=firstNameValue(),last=lastName?.value.trim()||'',combined=[first,last].filter(Boolean).join(' ');
+  if(!first){showResult('بيانات ناقصة','من فضلك اكتب الاسم الأول قبل الحفظ.');return;}
+  const metadata={first_name:first,last_name:last,full_name:combined,name:combined,phone:phone?.value.trim()||''};
+  if(nextEmail!==user.email){
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){showResult('البريد الإلكتروني غير صحيح','يرجى مراجعة عنوان البريد الإلكتروني والمحاولة مرة أخرى.');return;}
+   save.disabled=true;confirmMessage.textContent='جارٍ إرسال طلب تغيير البريد الإلكتروني...';
    try{
-    // Submit email + profile metadata together to avoid separate auth update calls.
-    const {data,error}=await supabase.auth.updateUser(
-      {email:nextEmail,data:{full_name:name?.value.trim()||'',name:name?.value.trim()||'',phone:phone?.value.trim()||''}},
-      {emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-ADMIN/admin-dashboard.html'}
-    );
+    const {data,error}=await supabase.auth.updateUser({email:nextEmail,data:metadata},{emailRedirectTo:'https://saadm6417-ai.github.io/LUX-WEAR-/admin/admin-dashboard.html'});
     if(error)throw error;
-    user=data.user||user;
-    if(email)email.value=nextEmail;
-    say(note,'تم إرسال طلب تغيير البريد إلى '+nextEmail+'. افتح رسالة التأكيد واتبع الرابط لإتمام التغيير. قد يتطلب الأمر تأكيد البريد الحالي والجديد حسب إعدادات الأمان.');
-   }catch(e){say(note,'لم يتم إرسال طلب تغيير البريد: '+(e?.message||'خطأ'));console.error(e);}
+    user=data.user||user;if(email)email.value=nextEmail;
+    showResult('تم إرسال الطلب','تم إرسال طلب تأكيد تغيير البريد الإلكتروني. افتح رسالة التأكيد لإتمام التغيير.');
+   }catch(e){showResult('تعذر حفظ البيانات',e?.message||'حدث خطأ أثناء الحفظ.');console.error(e);}
    finally{save.disabled=false;}
    return;
   }
-  save.disabled=true;say(note,'جارٍ حفظ بيانات الملف الشخصي...');
-  try{const {data,error}=await supabase.auth.updateUser(profilePayload);if(error)throw error;user=data.user||user;if(name)name.value=name.value.trim();if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();say(note,'تم حفظ الاسم ورقم الهاتف بنجاح.');}
-  catch(e){say(note,'تعذر حفظ بيانات الملف الشخصي: '+(e?.message||'خطأ'));console.error(e);}
+  save.disabled=true;
+  try{
+   const {data,error}=await supabase.auth.updateUser({data:metadata});if(error)throw error;
+   user=data.user||user;
+   if(firstName)firstName.value=first;if(lastName)lastName.value=last;
+   if(typeof window.updateWelcomeGreeting==='function')window.updateWelcomeGreeting();
+   say(note,'');showResult('تم بنجاح','تم تحديث البيانات بنجاح.');
+  }catch(e){showResult('تعذر حفظ البيانات','تعذر تحديث البيانات: '+(e?.message||'خطأ'));console.error(e);}
   finally{save.disabled=false;}
- });
+ }
+ save?.addEventListener('click',showConfirm);
 
  photoInput?.addEventListener('change',async()=>{
   const file=photoInput.files?.[0];if(!file)return;
