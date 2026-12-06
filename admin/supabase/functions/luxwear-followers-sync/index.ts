@@ -13,6 +13,69 @@ const TIKTOK_ACCESS_TOKEN = Deno.env.get("TIKTOK_ACCESS_TOKEN") || "";
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 
+function decodeHtml(value:string) {
+  return value
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num)))
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+}
+
+async function getWhatsAppChannelCount() {
+  const platform = "whatsapp";
+  const channelUrl = "https://whatsapp.com/channel/0029VbCXzKy2ZjCiD5hnA72Y?lang=de";
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let res:Response;
+    try {
+      res = await fetch(channelUrl, {
+        method: "GET",
+        redirect: "follow",
+        signal: controller.signal,
+        headers: {
+          "Accept": "text/html,application/xhtml+xml",
+          "Accept-Language": "de-DE,de;q=0.9,en;q=0.7",
+          "User-Agent": "Mozilla/5.0 (compatible; LUXWEAR-Follower-Monitor/1.0)"
+        }
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!res.ok) return { platform, status:"error", count:null, detail:\`WhatsApp page returned HTTP \${res.status}\` };
+    const html = decodeHtml(await res.text());
+    const textContent = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+
+    // German locale commonly exposes an unrounded count such as "593.386".
+    const patterns = [
+      /([0-9][0-9.\s]{0,18})\s*(?:Follower(?:innen)?|Abonnenten)\b/i,
+      /([0-9][0-9.\s]{0,18})\s+(?:weitere\s+)?Personen\b/i,
+      /(?:Follower|Abonnenten)[^0-9]{0,30}([0-9][0-9.\s]{0,18})/i
+    ];
+    let rawCount:string | null = null;
+    for (const pattern of patterns) {
+      const match = textContent.match(pattern);
+      if (match?.[1]) { rawCount = match[1].replace(/\s/g, ""); break; }
+    }
+    if (!rawCount) {
+      return { platform, status:"error", count:null, detail:"WhatsApp page loaded, but its follower count could not be parsed. No snapshot was saved." };
+    }
+    const count = Number(rawCount.replace(/\./g, ""));
+    if (!Number.isSafeInteger(count) || count < 0) {
+      return { platform, status:"error", count:null, detail:"WhatsApp returned an unrecognized follower-count format. No snapshot was saved." };
+    }
+    return { platform, status:"ok", count, detail:"Read from the public channel page using the German locale; precision is limited to what WhatsApp displays." };
+  } catch (e) {
+    return { platform, status:"error", count:null, detail:\`WhatsApp page request failed: \${String(e)}\` };
+  }
+}
+
 async function getCount(platform:string, url:string, token:string, field:string) {
   if (!url || !token) return { platform, status:"not_configured", count:null, detail:"Missing account ID or access token" };
   try {
@@ -38,7 +101,7 @@ Deno.serve(async req=>{
   // TikTok API requires approved OAuth access with user.info.stats scope.
   results.push(await getCount("tiktok",TIKTOK_ACCESS_TOKEN? "https://open.tiktokapis.com/v2/user/info/?fields=follower_count":"",TIKTOK_ACCESS_TOKEN,"follower_count"));
   // WhatsApp Channels: currently not included; public API access to channel follower totals is not reliably available.
-  results.push({platform:"whatsapp",status:"unsupported",count:null,detail:"No generally available official endpoint confirmed for WhatsApp Channel follower totals."});
+  results.push(await getWhatsAppChannelCount());
 
   const saved=[];
   for(const r of results){
