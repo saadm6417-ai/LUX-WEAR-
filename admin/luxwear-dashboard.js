@@ -63,7 +63,34 @@ if (session) {
     detail.classList.add('open');
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  const monthPicker = document.createElement('input'); monthPicker.type='month'; monthPicker.id='reportMonth'; monthPicker.style.cssText='position:absolute;opacity:0;width:1px;height:1px;pointer-events:none'; const monthToolbar=document.querySelector('.month-toolbar'); const monthButton=$('monthBtn'); if(monthToolbar&&!$('reportMonth')) monthToolbar.appendChild(monthPicker); const now=new Date(); monthPicker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'); monthButton?.addEventListener('click',()=>{monthPicker.focus();try{monthPicker.showPicker()}catch{monthPicker.click()}}); monthPicker.addEventListener('change',()=>updateReports());
+  const monthPicker = document.createElement('input');
+  monthPicker.type='month'; monthPicker.id='reportMonth';
+  monthPicker.style.cssText='position:absolute;opacity:0;width:1px;height:1px;pointer-events:none';
+  const monthToolbar=document.querySelector('.month-toolbar');
+  let monthButton=$('monthBtn');
+  if(monthToolbar&&!monthButton){
+    monthButton=document.createElement('button');
+    monthButton.id='monthBtn'; monthButton.type='button'; monthButton.className='btn';
+    monthButton.textContent='اختيار الشهر';
+    monthToolbar.appendChild(monthButton);
+  }
+  if(monthToolbar&&!$('reportMonth')) monthToolbar.appendChild(monthPicker);
+  const now=new Date();
+  monthPicker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  monthButton?.addEventListener('click',()=>{
+    monthPicker.focus();
+    try{monthPicker.showPicker()}catch{monthPicker.click()}
+  });
+  monthPicker.addEventListener('change',()=>{
+    const range=currentMonthRange();
+    if(range){
+      const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(reviewFrom)reviewFrom.value=fmt(range.start);
+      if(reviewTo)reviewTo.value=fmt(new Date(range.end.getTime()-86400000));
+      updateReports();
+      loadVisitorAnalytics(range.start,range.end);
+    }
+  });
   function currentMonthRange() {
     const month = $('reportMonth')?.value;
     if (!month) return null;
@@ -73,7 +100,31 @@ if (session) {
   function inMonth(record, range) {
     if (!range) return true;
     const d = new Date(record.created_at);
-    return d >= range.start && d < range.end;
+    if (Number.isNaN(d.getTime())) return false;
+    return (!range.start || d >= range.start) && (!range.end || d < range.end);
+  }
+  const reviewDateInputs=$('reviews')?.querySelectorAll('.filters input[type="date"]') || [];
+  const reviewFrom=reviewDateInputs[0] || null;
+  const reviewTo=reviewDateInputs[1] || null;
+  const reviewApply=$('reviews')?.querySelector('.filters button') || null;
+  function selectedReviewRange() {
+    const start=reviewFrom?.value ? new Date(reviewFrom.value+'T00:00:00') : null;
+    let end=reviewTo?.value ? new Date(reviewTo.value+'T00:00:00') : null;
+    if(end) end.setDate(end.getDate()+1);
+    if(!start&&!end) return currentMonthRange();
+    return {start,end};
+  }
+  if(reviewFrom && reviewTo){
+    const initial=currentMonthRange();
+    if(initial){
+      const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      reviewFrom.value=fmt(initial.start);
+      const lastDay=new Date(initial.end.getTime()-86400000);
+      reviewTo.value=fmt(lastDay);
+    }
+    reviewFrom.addEventListener('change',updateReports);
+    reviewTo.addEventListener('change',updateReports);
+    reviewApply?.addEventListener('click',updateReports);
   }
   function numericRating(record) {
     const raw = answerAt(record.answers,0);
@@ -83,8 +134,9 @@ if (session) {
     return n >= 1 && n <= 5 ? n : null;
   }
   function updateReports() {
-    const range = currentMonthRange();
-    const monthly = records.filter(r => inMonth(r,range));
+    const range = selectedReviewRange();
+    const invalidRange=!!(range?.start&&range?.end&&range.end<=range.start);
+    const monthly = invalidRange ? [] : records.filter(r => inMonth(r,range));
     const approved = monthly.filter(r => r.status === 'approved').length;
     const pending = monthly.filter(r => !r.status || r.status === 'pending').length;
     const ratings = monthly.map(numericRating).filter(n => n !== null);
@@ -104,9 +156,15 @@ if (session) {
     if (reviewStats?.[3]) reviewStats[3].textContent = average;
 
     const reviewNotice = $('reviews')?.querySelector('.empty');
-    if (reviewNotice) reviewNotice.textContent = 'تم ربط التقرير بجدول تقييمات العملاء. الفترة المعروضة: '+(range ? $('reportMonth').value : 'كل الفترات')+'.';
+    if (reviewNotice) {
+      const lastDay=range?.end ? new Date(range.end.getTime()-86400000) : null;
+      const period=range?.start&&lastDay ? localDateInput(range.start)+' إلى '+localDateInput(lastDay) :
+        range?.start ? 'من '+localDateInput(range.start) : range?.end ? 'حتى '+localDateInput(lastDay) : 'كل الفترات';
+      reviewNotice.textContent=invalidRange ? 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.' :
+        'تم ربط التقرير بجدول تقييمات العملاء. الفترة المعروضة: '+period+'.';
+    }
     const monthLabel = document.querySelector('.month-toolbar .month');
-    if (monthLabel) monthLabel.textContent = range ? 'التقرير الشهري · '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start) : 'كل الفترات';
+    if (monthLabel) monthLabel.textContent = range?.start && range?.end && range.end.getTime()-range.start.getTime()<=32*86400000 ? 'التقرير الشهري · '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start) : (range?.start||range?.end ? 'تقرير التقييمات · فترة مخصصة' : 'كل الفترات');
   }
   // Website analytics: page views are recorded by the public-site tracking script.
   function localDateInput(date) {
