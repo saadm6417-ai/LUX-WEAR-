@@ -93,23 +93,36 @@ if (session) {
       render();
     }));
   }
-  async function loadReviews() {
-    if (notice) notice.textContent = 'جارٍ تحميل التقييمات من قاعدة البيانات...';
+  async function loadReviews(silent = false) {
+    if (!silent && notice) notice.textContent = 'جارٍ تحميل التقييمات من قاعدة البيانات...';
     const { data, error } = await supabase.from('customer_reviews')
       .select('id, customer_name, phone, language, answers, status, created_at, reviewed_at, reviewed_by')
       .order('created_at', { ascending: false });
     if (error) {
-      if (notice) notice.textContent = 'تعذر تحميل التقييمات. راجع صلاحيات القراءة وسياسات RLS لجدول customer_reviews.';
+      if (notice && !silent) notice.textContent = 'تعذر تحميل التقييمات. راجع صلاحيات القراءة وسياسات RLS لجدول customer_reviews.';
       console.error('LUX WEAR customer_reviews:', error);
       return;
     }
     records = data || [];
-    if (notice) notice.textContent = 'تم تحميل '+records.length+' تقييم من قاعدة البيانات.';
+    if (notice && !silent) notice.textContent = 'تم تحميل '+records.length+' تقييم من قاعدة البيانات.';
     render();
   }
   filter?.addEventListener('click', render);
   search?.addEventListener('input', render);
   loadReviews();
+
+  // Live updates when Supabase Realtime is enabled for customer_reviews.
+  // A lightweight refresh fallback keeps the table current if Realtime is not enabled.
+  const reviewsChannel = supabase
+    .channel('luxwear-customer-reviews-live')
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'customer_reviews'
+    }, () => loadReviews(true))
+    .subscribe();
+
+  window.setInterval(() => loadReviews(true), 15000);
 
 
   // Followers reports: read-only snapshots collected by the scheduled Supabase sync.
