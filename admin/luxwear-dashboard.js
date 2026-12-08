@@ -135,7 +135,8 @@ if (session) {
   }
   function updateReports() {
     const range = selectedReviewRange();
-    const monthly = records.filter(r => inMonth(r,range));
+    const invalidRange=!!(range?.start&&range?.end&&range.end<=range.start);
+    const monthly = invalidRange ? [] : records.filter(r => inMonth(r,range));
     const approved = monthly.filter(r => r.status === 'approved').length;
     const pending = monthly.filter(r => !r.status || r.status === 'pending').length;
     const ratings = monthly.map(numericRating).filter(n => n !== null);
@@ -155,7 +156,13 @@ if (session) {
     if (reviewStats?.[3]) reviewStats[3].textContent = average;
 
     const reviewNotice = $('reviews')?.querySelector('.empty');
-    if (reviewNotice) reviewNotice.textContent = 'تم ربط التقرير بجدول تقييمات العملاء. الفترة المعروضة: '+(range ? $('reportMonth').value : 'كل الفترات')+'.';
+    if (reviewNotice) {
+      const lastDay=range?.end ? new Date(range.end.getTime()-86400000) : null;
+      const period=range?.start&&lastDay ? localDateInput(range.start)+' إلى '+localDateInput(lastDay) :
+        range?.start ? 'من '+localDateInput(range.start) : range?.end ? 'حتى '+localDateInput(lastDay) : 'كل الفترات';
+      reviewNotice.textContent=invalidRange ? 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.' :
+        'تم ربط التقرير بجدول تقييمات العملاء. الفترة المعروضة: '+period+'.';
+    }
     const monthLabel = document.querySelector('.month-toolbar .month');
     if (monthLabel) monthLabel.textContent = range?.start && range?.end && range.end.getTime()-range.start.getTime()<=32*86400000 ? 'التقرير الشهري · '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start) : (range?.start||range?.end ? 'تقرير التقييمات · فترة مخصصة' : 'كل الفترات');
   }
