@@ -82,9 +82,14 @@ if (session) {
     try{monthPicker.showPicker()}catch{monthPicker.click()}
   });
   monthPicker.addEventListener('change',()=>{
-    updateReports();
     const range=currentMonthRange();
-    if(range)loadVisitorAnalytics(range.start,range.end);
+    if(range){
+      const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(reviewFrom)reviewFrom.value=fmt(range.start);
+      if(reviewTo)reviewTo.value=fmt(new Date(range.end.getTime()-86400000));
+      updateReports();
+      loadVisitorAnalytics(range.start,range.end);
+    }
   });
   function currentMonthRange() {
     const month = $('reportMonth')?.value;
