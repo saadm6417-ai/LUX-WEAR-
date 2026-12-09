@@ -146,27 +146,8 @@ renderQuestions();
 }
 document.getElementById('languageSwitch').addEventListener('click',()=>setLanguage(language==="ar"?"en":"ar"));
 setLanguage(language);
-form.addEventListener('submit',async e=>{
-e.preventDefault();
-const f=e.currentTarget,c=copy[language];
-if(!f.reportValidity())return;
-if(!SCRIPT_URL){error.style.display='block';error.textContent=c.unlinked;return}
-const fd=new FormData(f);
-const now=new Date();
-const timeParts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h12'}).formatToParts(now);
-const stamp=Object.fromEntries(timeParts.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-const submittedAt=`${stamp.day}/${stamp.month}/${stamp.year} ${stamp.hour}:${stamp.minute}:${stamp.second} ${stamp.dayPeriod.toUpperCase()}`;
-const data={customerName:fd.get('customerName'),phone:fd.get('phone'),submittedAt};
-questions.forEach((q,i)=>data['q'+(i+1)]=fd.get('q'+(i+1))||'');
-btn.disabled=true;btn.textContent=c.sending;error.style.display='none';
-try{
-await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
-f.style.display='none';document.getElementById('finish').style.display='block';window.scrollTo({top:0,behavior:'smooth'});
-}catch(ex){
-btn.disabled=false;btn.textContent=c.submit;error.style.display='block';error.textContent=c.sendError;
-}
-});
+
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
 <script src="./website-analytics.js?v=20261129"></script>
-<script type="module" src="./luxwear-survey.js"></script></body></html>
+<script type="module" src="./luxwear-survey.js?v=20261209a" onerror="var e=document.getElementById('errorMsg');if(e){e.textContent='تعذر تشغيل ربط قاعدة البيانات. أعد تحميل الصفحة وحاول مرة أخرى.';e.style.display='block';}"></script></body></html>
