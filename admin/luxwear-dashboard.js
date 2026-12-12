@@ -332,6 +332,76 @@ if (session) {
   // Fallback refresh in case a realtime connection is temporarily unavailable.
   setInterval(() => { if (!document.hidden) loadReviews(true); }, 15000);
   initVisitorAnalytics();
+  // Website performance report: views, sources, and anonymous click interactions.
+  function initEngagementReport() {
+    const from=$('engagementFrom'),to=$('engagementTo');
+    const apply=$('engagementApply'),refresh=$('engagementRefresh');
+    const notice=$('engagementNotice');
+    const range=currentMonthRange();
+    if(from&&range)from.value=localDateInput(range.start);
+    if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
+    const fmt=n=>Number(n||0).toLocaleString('en-US');
+    const safe=value=>esc(value);
+    async function readAll(table,columns,start,end){
+      const all=[];let offset=0;const size=1000;
+      while(true){
+        let q=supabase.from(table).select(columns).order('created_at',{ascending:false}).range(offset,offset+size-1);
+        if(start)q=q.gte('created_at',start.toISOString());
+        if(end)q=q.lt('created_at',end.toISOString());
+        const {data,error}=await q;if(error)throw error;
+        const batch=data||[];all.push(...batch);
+        if(batch.length<size)break;
+        offset+=size;if(offset>=50000)break;
+      }
+      return all;
+    }
+    function rowsHtml(rows,cols,empty){
+      return rows.length?rows.map(row=>'<tr>'+cols.map(col=>'<td>'+col(row)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">'+empty+'</td></tr>';
+    }
+    async function load(){
+      if(notice)notice.textContent='جارٍ تحميل تقرير أداء الموقع...';
+      [ 'engagementVisitors','engagementSessions','engagementViews','engagementClicks' ].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
+      const a=from?.value?new Date(from.value+'T00:00:00'):null;
+      let b=to?.value?new Date(to.value+'T00:00:00'):null;if(b)b.setDate(b.getDate()+1);
+      if(a&&b&&b<=a){if(notice)notice.textContent='تاريخ النهاية يجب أن يكون بعد تاريخ البداية أو مساويًا له.';return;}
+      try{
+        const [views,events]=await Promise.all([
+          readAll('website_page_views','visitor_id,session_id,page_path,referrer_host,created_at',a,b),
+          readAll('website_events','visitor_id,session_id,page_path,event_type,element_type,element_label,created_at',a,b)
+        ]);
+        const visitors=new Set(views.map(x=>x.visitor_id).filter(Boolean)).size;
+        const sessions=new Set(views.map(x=>x.session_id).filter(Boolean)).size;
+        $('engagementVisitors').textContent=fmt(visitors);
+        $('engagementSessions').textContent=fmt(sessions);
+        $('engagementViews').textContent=fmt(views.length);
+        $('engagementClicks').textContent=fmt(events.length);
+        const pageMap=new Map();views.forEach(r=>pageMap.set(r.page_path,(pageMap.get(r.page_path)||0)+1));
+        const pages=[...pageMap.entries()].sort((x,y)=>y[1]-x[1]).slice(0,10);
+        $('engagementPages').innerHTML=rowsHtml(pages.map(([path,count])=>({path,count})),[
+          r=>safe(r.path),r=>fmt(r.count),r=>views.length?Math.round(r.count/views.length*100)+'%':'0%'
+        ],'لا توجد مشاهدات مسجلة في الفترة المحددة.');
+        const sourceMap=new Map();views.forEach(r=>{const host=r.referrer_host||'دخول مباشر / غير معروف';sourceMap.set(host,(sourceMap.get(host)||0)+1);});
+        const sources=[...sourceMap.entries()].sort((x,y)=>y[1]-x[1]).slice(0,10);
+        $('engagementSources').innerHTML=rowsHtml(sources.map(([source,count])=>({source,count})),[
+          r=>safe(r.source),r=>fmt(r.count)
+        ],'لا توجد مصادر دخول مسجلة.');
+        const actionMap=new Map();events.forEach(r=>{const key=r.element_label+'||'+r.page_path;const item=actionMap.get(key)||{label:r.element_label,path:r.page_path,count:0};item.count++;actionMap.set(key,item);});
+        const actions=[...actionMap.values()].sort((x,y)=>y.count-x.count).slice(0,15);
+        $('engagementActions').innerHTML=rowsHtml(actions,[
+          r=>safe(r.label),r=>safe(r.path),r=>fmt(r.count)
+        ],'لا توجد نقرات مسجلة حتى الآن.');
+        if(notice)notice.textContent='تم تحميل التقرير بنجاح. يتم احتساب الزوار والجلسات بمعرّفات عشوائية مجهولة، ولا يتم جمع بيانات النماذج الشخصية.'+(views.length>=50000||events.length>=50000?' تم الوصول إلى حد 50,000 سجل؛ قلّل الفترة لنتائج أدق.':'');
+      }catch(error){
+        console.error('LUX WEAR engagement report:',error);
+        if(notice)notice.textContent='تعذر تحميل التقرير: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. تأكد من تنفيذ ملف website-analytics-setup.sql في Supabase.';
+        ['engagementPages','engagementSources','engagementActions'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<tr><td colspan="3">تعذر تحميل البيانات.</td></tr>';});
+      }
+    }
+    apply?.addEventListener('click',load);refresh?.addEventListener('click',load);
+    document.querySelector('#nav button[data-view="engagement"]')?.addEventListener('click',load);
+    load();
+  }
+  initEngagementReport();
   const initialVisitorRange=currentMonthRange();
   if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);
 supabase.auth.onAuthStateChange((event,nextSession)=>{
