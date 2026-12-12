@@ -47,13 +47,13 @@ if(session){
   editingCare=row||null;
   Object.entries(careFields).forEach(([id,key])=>$(id).value=row?.[key]||'');
   $('cgActive').checked=row?.is_active??true;
-  $('careEditor').style.display='flex';
+  $('careEditor').style.setProperty('display','flex','important');
   $('careEditorTitle').textContent=row?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
   $('careEditor').scrollTop=0;
   $('cgCode').focus();
  }
- function closeCare(){$('careEditor').style.display='none'}
- $('careNew').onclick=()=>openCare(null);
+ function closeCare(){$('careEditor').style.setProperty('display','none','important')}
+ $('careNew').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openCare(null);});
  $('careCancel').onclick=closeCare;
  $('careClose').onclick=closeCare;
  $('careEditor').addEventListener('click',event=>{if(event.target===$('careEditor'))closeCare()});
