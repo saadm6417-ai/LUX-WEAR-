@@ -21,7 +21,7 @@ if(session){
   $('careCards').innerHTML=filtered.map(x=>{
    const name=esc(x.product_name||'منتج بدون اسم'),material=esc(x.material||'الخامة غير محددة');
    const summary=esc((x.washing_instructions||'لم تتم إضافة تعليمات الغسيل بعد.').slice(0,125));
-   return '<article class="care-item"><div class="care-item-top"><span class="care-code">'+esc(x.code)+'</span><span class="care-status '+(x.is_active?'':'off')+'">'+(x.is_active?'منشور':'مسودة / متوقف')+'</span></div><h4>'+name+'</h4><div class="care-material">'+material+'</div><div class="care-item-desc">'+summary+'</div><div class="care-item-bottom"><span class="care-item-langs">'+(x.product_name_en||x.washing_instructions_en?'عربي · English':'عربي فقط')+'</span><div class="care-item-actions"><button type="button" data-care-edit="'+esc(x.id)+'">تعديل</button><button type="button" data-care-preview="'+esc(x.id)+'">معاينة</button><button type="button" class="delete" data-care-delete="'+esc(x.id)+'">حذف</button></div></div></article>';
+   return '<article class="care-item"><div class="care-item-top"><span class="care-code">'+esc(x.code)+'</span><span class="care-status '+(x.is_active?'':'off')+'">'+(x.is_active?'منشور':'مسودة / متوقف')+'</span></div><h4>'+name+'</h4><div class="care-material">'+material+'</div><div class="care-item-desc">'+summary+'</div><div class="care-item-bottom"><span class="care-item-langs">'+'تعليمات باللغة العربية'+'</span><div class="care-item-actions"><button type="button" data-care-edit="'+esc(x.id)+'">تعديل</button><button type="button" data-care-preview="'+esc(x.id)+'">معاينة</button><button type="button" class="delete" data-care-delete="'+esc(x.id)+'">حذف</button></div></div></article>';
   }).join('')||'<div class="care-empty">'+(q?'لا توجد أكواد تطابق البحث.':'لا توجد أكواد عناية مسجلة حتى الآن.')+'</div>';
   $('careCards').querySelectorAll('[data-care-edit]').forEach(b=>b.onclick=()=>openCare(care.find(x=>x.id===b.dataset.careEdit)));
   $('careCards').querySelectorAll('[data-care-preview]').forEach(b=>b.onclick=()=>renderCarePreview(care.find(x=>x.id===b.dataset.carePreview)));
@@ -33,7 +33,7 @@ if(session){
    msg('careNotice','تم حذف كود العناية '+row.code+'.');await loadCare();
   });
  }
- const careFields={cgCode:'code',cgName:'product_name',cgNameEn:'product_name_en',cgMaterial:'material',cgMaterialEn:'material_en',cgWash:'washing_instructions',cgWashEn:'washing_instructions_en',cgDry:'drying_instructions',cgDryEn:'drying_instructions_en',cgIron:'ironing_instructions',cgIronEn:'ironing_instructions_en',cgWarnings:'warnings',cgWarningsEn:'warnings_en'};
+ const careFields={cgCode:'code',cgName:'product_name',cgMaterial:'material',cgWash:'washing_instructions',cgDry:'drying_instructions',cgIron:'ironing_instructions',cgWarnings:'warnings'};
  function renderCarePreview(row){
   if(!row)return;
   msg('carePreviewName',row.product_name||'—');msg('carePreviewCode',row.code||'—');
@@ -43,19 +43,12 @@ if(session){
   msg('carePreviewWarnings',row.warnings||'لا توجد ملاحظات إضافية.');
   $('carePreview').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
- function setCareLanguage(lang){
-  document.querySelectorAll('[data-care-lang]').forEach(b=>b.classList.toggle('active',b.dataset.careLang===lang));
-  $('careArabicPanel').style.display=lang==='ar'?'block':'none';
-  $('careEnglishPanel').style.display=lang==='en'?'block':'none';
- }
- document.querySelectorAll('[data-care-lang]').forEach(b=>b.onclick=()=>setCareLanguage(b.dataset.careLang));
  function openCare(row){
   editingCare=row||null;
   Object.entries(careFields).forEach(([id,key])=>$(id).value=row?.[key]||'');
   $('cgActive').checked=row?.is_active??true;
   $('careEditor').style.display='flex';
   $('careEditorTitle').textContent=row?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
-  setCareLanguage('ar');
   $('careEditor').scrollTop=0;
   $('cgCode').focus();
  }
