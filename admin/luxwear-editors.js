@@ -36,7 +36,7 @@ if(session){
    msg('careNotice','تم حذف كود العناية '+row.code+'.');await loadCare();
   });
  }
- let careConfirmResolve=null;
+ let careConfirmResolve=null,careMessageLock=false;
  function confirmCareAction(title,description,confirmLabel='تأكيد',danger=false){
   $('careConfirmTitle').textContent=title;
   $('careConfirmText').textContent=description;
@@ -59,18 +59,20 @@ if(session){
   $('careConfirmCancel').style.display='none';
   $('careConfirmOk').style.flex='1 1 100%';
   careConfirmResolve=null;
+  careMessageLock=true;
+  $('careEditor').inert=true;
   const focused=document.activeElement;
   if(focused&&focused!==document.body&&typeof focused.blur==='function')focused.blur();
   $('careConfirmModal').style.display='flex';
-  $('careConfirmOk').focus({preventScroll:true});
  }
  function closeCareConfirm(result){
   $('careConfirmModal').style.display='none';
+  if(careMessageLock){careMessageLock=false;$('careEditor').inert=false;}
   if(careConfirmResolve){const resolve=careConfirmResolve;careConfirmResolve=null;resolve(result);}
  }
  $('careConfirmOk').onclick=()=>closeCareConfirm(true);
  $('careConfirmCancel').onclick=()=>closeCareConfirm(false);
- $('careConfirmModal').addEventListener('click',event=>{if(event.target===$('careConfirmModal'))closeCareConfirm(false)});
+ $('careConfirmModal').addEventListener('click',event=>{if(event.target===$('careConfirmModal')&&!careMessageLock)closeCareConfirm(false)});
  const careFields={cgCode:'code',cgName:'product_name',cgMaterial:'material',cgWash:'washing_instructions',cgDry:'drying_instructions',cgIron:'ironing_instructions',cgWarnings:'warnings',cgNameEn:'product_name_en',cgMaterialEn:'material_en',cgWashEn:'washing_instructions_en',cgDryEn:'drying_instructions_en',cgIronEn:'ironing_instructions_en',cgWarningsEn:'warnings_en'};
  let carePreviewRow=null,carePreviewLanguage='ar';
  function renderCarePreview(row,language=carePreviewLanguage){
