@@ -59,7 +59,7 @@
   cards.forEach(c=>{const day=Number(c.dataset.day),row=hours.find(x=>Number(x.day_of_week)===day),isToday=day===today;c.classList.toggle('today',isToday);c.classList.toggle('closed-day',isToday&&!open);const name=c.querySelector('.name'),time=c.querySelector('.time'),badge=c.querySelector('.status');if(row&&time){time.textContent=row.is_closed?(lang==='ar'?'إجازة':'Closed'):(fmt(parse(row.open_time))+' – '+fmt(parse(row.close_time)))}if(name&&row){name.textContent=lang==='ar'?row.day_name_ar:row.day_name_en}if(badge){badge.className='status hidden-status';badge.textContent='';if(isToday){badge.className='status';if(!open){badge.classList.add('closed');badge.textContent=lang==='ar'?'مغلق':'Closed'}else if(remaining<=60){badge.classList.add('soon');badge.textContent=(lang==='ar'?'يغلق عند ':'Closes at ')+fmt(minute+remaining)}else badge.textContent=lang==='ar'?'مفتوح':'Open'}}});
   mainStatus.classList.toggle('closed',!open);
   if(settings.store_status_visible!=='true'){mainStatus.hidden=true;return}
-  mainStatus.hidden=false;let text=msg(open,holiday);
+  mainStatus.hidden=false;let text=msg(open,holiday&&!open);
   if(open&&settings.store_show_close_time==='true'&&remaining>0)text+=' · '+(lang==='ar'?'يغلق عند ':'Closes at ')+fmt(minute+remaining);
   if(!open&&settings.store_show_next_open==='true'){for(let d=1;d<=7;d++){const row=hours.find(x=>Number(x.day_of_week)===(today+d)%7);if(row&&!row.is_closed){nextText=(lang==='ar'?' · يفتح ':' · Opens ')+fmt(parse(row.open_time));break}}text+=nextText}
   mainStatus.textContent=text;
