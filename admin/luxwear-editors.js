@@ -21,7 +21,9 @@ if(session){
   $('careCards').innerHTML=filtered.map(x=>{
    const name=esc(x.product_name||'منتج بدون اسم'),material=esc(x.material||'الخامة غير محددة');
    const summary=esc((x.washing_instructions||'لم تتم إضافة تعليمات الغسيل بعد.').slice(0,125));
-   return '<article class="care-item"><div class="care-item-top"><span class="care-code">'+esc(x.code)+'</span><span class="care-status '+(x.is_active?'':'off')+'">'+(x.is_active?'منشور':'مسودة / متوقف')+'</span></div><h4>'+name+'</h4><div class="care-material">'+material+'</div><div class="care-item-desc">'+summary+'</div><div class="care-item-bottom"><span class="care-item-langs">'+'تعليمات بالعربية والإنجليزية'+'</span><div class="care-item-actions"><button type="button" data-care-edit="'+esc(x.id)+'">تعديل</button><button type="button" data-care-preview="'+esc(x.id)+'">معاينة</button><button type="button" class="delete" data-care-delete="'+esc(x.id)+'">حذف</button></div></div></article>';
+   const changed=x.updated_at||x.created_at;
+   const changedLabel=changed?new Date(changed).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'غير متاح';
+   return '<article class="care-item"><div class="care-item-top"><span class="care-code">'+esc(x.code)+'</span><span class="care-status '+(x.is_active?'':'off')+'">'+(x.is_active?'منشور':'مسودة / متوقف')+'</span></div><h4>'+name+'</h4><div class="care-material">'+material+'</div><div class="care-item-desc">'+summary+'</div><small class="care-item-updated">آخر تحديث: '+esc(changedLabel)+'</small><div class="care-item-bottom"><span class="care-item-langs">'+'تعليمات بالعربية والإنجليزية'+'</span><div class="care-item-actions"><button type="button" data-care-edit="'+esc(x.id)+'">تعديل</button><button type="button" data-care-preview="'+esc(x.id)+'">معاينة</button><button type="button" class="delete" data-care-delete="'+esc(x.id)+'">حذف</button></div></div></article>';
   }).join('')||'<div class="care-empty">'+(q?'لا توجد أكواد تطابق البحث.':'لا توجد أكواد عناية مسجلة حتى الآن.')+'</div>';
   $('careCards').querySelectorAll('[data-care-edit]').forEach(b=>b.onclick=()=>openCare(care.find(x=>x.id===b.dataset.careEdit)));
   $('careCards').querySelectorAll('[data-care-preview]').forEach(b=>b.onclick=()=>renderCarePreview(care.find(x=>x.id===b.dataset.carePreview)));
@@ -52,15 +54,27 @@ if(session){
  $('careConfirmCancel').onclick=()=>closeCareConfirm(false);
  $('careConfirmModal').addEventListener('click',event=>{if(event.target===$('careConfirmModal'))closeCareConfirm(false)});
  const careFields={cgCode:'code',cgName:'product_name',cgMaterial:'material',cgWash:'washing_instructions',cgDry:'drying_instructions',cgIron:'ironing_instructions',cgWarnings:'warnings',cgNameEn:'product_name_en',cgMaterialEn:'material_en',cgWashEn:'washing_instructions_en',cgDryEn:'drying_instructions_en',cgIronEn:'ironing_instructions_en',cgWarningsEn:'warnings_en'};
- function renderCarePreview(row){
+ let carePreviewRow=null,carePreviewLanguage='ar';
+ function renderCarePreview(row,language=carePreviewLanguage){
   if(!row)return;
-  msg('carePreviewName',row.product_name||'—');msg('carePreviewCode',row.code||'—');
-  msg('carePreviewWash',row.washing_instructions||'لا توجد تعليمات مضافة.');
-  msg('carePreviewDry',row.drying_instructions||'لا توجد تعليمات مضافة.');
-  msg('carePreviewIron',row.ironing_instructions||'لا توجد تعليمات مضافة.');
-  msg('carePreviewWarnings',row.warnings||'لا توجد ملاحظات إضافية.');
+  carePreviewRow=row;carePreviewLanguage=language;
+  const en=language==='en',value=(ar,enValue)=>en?(enValue||ar||''):(ar||enValue||'');
+  const labels=en?{brand:'Care Guide for Your Item',wash:'Washing & cleaning',dry:'Drying',iron:'Ironing',warnings:'Notes & warnings',empty:'No instructions added yet.',noWarnings:'No additional notes.'}:{brand:'دليل العناية بقطعتك · GARMENT CARE',wash:'الغسيل والتنظيف',dry:'التجفيف',iron:'الكي',warnings:'ملاحظات وتحذيرات',empty:'لا توجد تعليمات مضافة.',noWarnings:'لا توجد ملاحظات إضافية.'};
+  msg('carePreviewBrandSub',labels.brand);
+  msg('carePreviewName',value(row.product_name,row.product_name_en)||'—');
+  msg('carePreviewMaterial',value(row.material,row.material_en));
+  msg('carePreviewCode',row.code||'—');
+  msg('carePreviewWashLabel',labels.wash);msg('carePreviewDryLabel',labels.dry);msg('carePreviewIronLabel',labels.iron);msg('carePreviewWarningsLabel',labels.warnings);
+  msg('carePreviewWash',value(row.washing_instructions,row.washing_instructions_en)||labels.empty);
+  msg('carePreviewDry',value(row.drying_instructions,row.drying_instructions_en)||labels.empty);
+  msg('carePreviewIron',value(row.ironing_instructions,row.ironing_instructions_en)||labels.empty);
+  msg('carePreviewWarnings',value(row.warnings,row.warnings_en)||labels.noWarnings);
+  $('carePreview').dir=en?'ltr':'rtl';
+  $('carePreviewArabic').classList.toggle('active',!en);$('carePreviewEnglish').classList.toggle('active',en);
   $('carePreview').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
+ $('carePreviewArabic').onclick=()=>{if(carePreviewRow)renderCarePreview(carePreviewRow,'ar')};
+ $('carePreviewEnglish').onclick=()=>{if(carePreviewRow)renderCarePreview(carePreviewRow,'en')};
  function setCareLanguage(language){
   const english=language==='en';
   $('careArabicFields').hidden=english;$('careEnglishFields').hidden=!english;
@@ -115,6 +129,15 @@ if(session){
   const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());
   row.code=row.code.toUpperCase();
   row.is_active=$('cgActive').checked;
+  let duplicateQuery=supabase.from('care_guides').select('id').ilike('code',row.code);
+  if(editingCare)duplicateQuery=duplicateQuery.neq('id',editingCare.id);
+  const {data:duplicates,error:duplicateError}=await duplicateQuery.limit(1);
+  if(duplicateError){msg('careNotice','تعذر التحقق من عدم تكرار الكود: '+duplicateError.message);console.error(duplicateError);return;}
+  if(duplicates?.length){
+   const validation=$('careValidation');
+   validation.innerHTML='<strong>كود العناية مستخدم بالفعل.</strong><ul><li>برجاء إدخال كود مختلف قبل الحفظ.</li></ul>';
+   validation.hidden=false;$('cgCode').focus();return;
+  }
   const actionName=editingCare?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
   const publishState=row.is_active?'نشر الكود وإتاحته للعملاء':'حفظ الكود كمسودة دون إظهاره للعملاء';
   const accepted=await confirmCareAction('تأكيد '+(editingCare?'التعديل':'الإضافة'),actionName+' للكود '+row.code+'؟\n'+publishState+'.',row.is_active?'تأكيد النشر':'حفظ كمسودة',false);
