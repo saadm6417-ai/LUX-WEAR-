@@ -12,14 +12,70 @@ if(session){
   care=data||[];renderCare();
  }
  function renderCare(){
-  const q=($('careSearch')?.value||'').toLowerCase();
-  $('careRows').innerHTML=care.filter(x=>(x.code+' '+x.product_name).toLowerCase().includes(q)).map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.product_name)+'</td><td>'+esc(x.material)+'</td><td>'+(x.is_active?'نشط':'متوقف')+'</td><td><button class="btn" data-care="'+esc(x.id)+'">تعديل</button></td></tr>').join('')||'<tr><td colspan="5">لا توجد سجلات</td></tr>';
-  $('careRows').querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>openCare(care.find(x=>x.id===b.dataset.care)));
+  const q=($('careSearch')?.value||'').trim().toLowerCase();
+  const filtered=care.filter(x=>(String(x.code||'')+' '+String(x.product_name||'')+' '+String(x.material||'')).toLowerCase().includes(q));
+  const active=care.filter(x=>x.is_active).length;
+  msg('careTotal',care.length.toLocaleString('en-US'));
+  msg('careActive',active.toLocaleString('en-US'));
+  msg('careInactive',(care.length-active).toLocaleString('en-US'));
+  $('careCards').innerHTML=filtered.map(x=>{
+   const name=esc(x.product_name||'منتج بدون اسم'),material=esc(x.material||'الخامة غير محددة');
+   const summary=esc((x.washing_instructions||'لم تتم إضافة تعليمات الغسيل بعد.').slice(0,125));
+   return '<article class="care-item"><div class="care-item-top"><span class="care-code">'+esc(x.code)+'</span><span class="care-status '+(x.is_active?'':'off')+'">'+(x.is_active?'منشور':'مسودة / متوقف')+'</span></div><h4>'+name+'</h4><div class="care-material">'+material+'</div><div class="care-item-desc">'+summary+'</div><div class="care-item-bottom"><span class="care-item-langs">'+(x.product_name_en||x.washing_instructions_en?'عربي · English':'عربي فقط')+'</span><div class="care-item-actions"><button type="button" data-care-edit="'+esc(x.id)+'">تعديل</button><button type="button" data-care-preview="'+esc(x.id)+'">معاينة</button><button type="button" class="delete" data-care-delete="'+esc(x.id)+'">حذف</button></div></div></article>';
+  }).join('')||'<div class="care-empty">'+(q?'لا توجد أكواد تطابق البحث.':'لا توجد أكواد عناية مسجلة حتى الآن.')+'</div>';
+  $('careCards').querySelectorAll('[data-care-edit]').forEach(b=>b.onclick=()=>openCare(care.find(x=>x.id===b.dataset.careEdit)));
+  $('careCards').querySelectorAll('[data-care-preview]').forEach(b=>b.onclick=()=>renderCarePreview(care.find(x=>x.id===b.dataset.carePreview)));
+  $('careCards').querySelectorAll('[data-care-delete]').forEach(b=>b.onclick=async()=>{
+   const row=care.find(x=>x.id===b.dataset.careDelete);if(!row)return;
+   if(!confirm('هل أنت متأكد من حذف كود العناية '+row.code+'؟ لا يمكن التراجع عن الحذف.'))return;
+   b.disabled=true;const {error}=await supabase.from('care_guides').delete().eq('id',row.id);
+   if(error){msg('careNotice','تعذر حذف الكود: '+error.message);console.error(error);b.disabled=false;return}
+   msg('careNotice','تم حذف كود العناية '+row.code+'.');await loadCare();
+  });
  }
  const careFields={cgCode:'code',cgName:'product_name',cgNameEn:'product_name_en',cgMaterial:'material',cgMaterialEn:'material_en',cgWash:'washing_instructions',cgWashEn:'washing_instructions_en',cgDry:'drying_instructions',cgDryEn:'drying_instructions_en',cgIron:'ironing_instructions',cgIronEn:'ironing_instructions_en',cgWarnings:'warnings',cgWarningsEn:'warnings_en'};
- function openCare(row){editingCare=row||null;Object.entries(careFields).forEach(([id,key])=>$(id).value=row?.[key]||'');$('cgActive').checked=row?.is_active??true;$('careEditor').style.display='block';$('careEditorTitle').textContent=row?'تعديل تعليمات':'إضافة تعليمات';$('careEditor').scrollIntoView({behavior:'smooth',block:'start'})}
- $('careNew').onclick=()=>openCare(null);$('careCancel').onclick=()=>$('careEditor').style.display='none';$('careSearch').oninput=renderCare;
- $('careSave').onclick=async()=>{const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());row.is_active=$('cgActive').checked;if(!row.code||!row.product_name){msg('careNotice','الكود واسم المنتج العربي مطلوبان.');return}const res=editingCare?await supabase.from('care_guides').update(row).eq('id',editingCare.id):await supabase.from('care_guides').insert(row);if(res.error){msg('careNotice','فشل الحفظ: '+res.error.message);return}msg('careNotice','تم حفظ تعليمات العناية.');$('careEditor').style.display='none';await loadCare()};
+ function renderCarePreview(row){
+  if(!row)return;
+  msg('carePreviewName',row.product_name||'—');msg('carePreviewCode',row.code||'—');
+  msg('carePreviewWash',row.washing_instructions||'لا توجد تعليمات مضافة.');
+  msg('carePreviewDry',row.drying_instructions||'لا توجد تعليمات مضافة.');
+  msg('carePreviewIron',row.ironing_instructions||'لا توجد تعليمات مضافة.');
+  msg('carePreviewWarnings',row.warnings||'لا توجد ملاحظات إضافية.');
+  $('carePreview').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ function setCareLanguage(lang){
+  document.querySelectorAll('[data-care-lang]').forEach(b=>b.classList.toggle('active',b.dataset.careLang===lang));
+  $('careArabicPanel').style.display=lang==='ar'?'block':'none';
+  $('careEnglishPanel').style.display=lang==='en'?'block':'none';
+ }
+ document.querySelectorAll('[data-care-lang]').forEach(b=>b.onclick=()=>setCareLanguage(b.dataset.careLang));
+ function openCare(row){
+  editingCare=row||null;
+  Object.entries(careFields).forEach(([id,key])=>$(id).value=row?.[key]||'');
+  $('cgActive').checked=row?.is_active??true;
+  $('careEditor').style.display='flex';
+  $('careEditorTitle').textContent=row?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
+  setCareLanguage('ar');
+  $('careEditor').scrollTop=0;
+  $('cgCode').focus();
+ }
+ function closeCare(){$('careEditor').style.display='none'}
+ $('careNew').onclick=()=>openCare(null);
+ $('careCancel').onclick=closeCare;
+ $('careClose').onclick=closeCare;
+ $('careEditor').addEventListener('click',event=>{if(event.target===$('careEditor'))closeCare()});
+ $('careSearch').oninput=renderCare;
+ $('careSave').onclick=async()=>{
+  const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());
+  row.is_active=$('cgActive').checked;
+  if(!row.code||!row.product_name){msg('careNotice','الكود واسم المنتج العربي مطلوبان.');return}
+  if(!confirm('تأكيد حفظ تعليمات العناية؟'))return;
+  const btn=$('careSave');btn.disabled=true;btn.textContent='جارٍ الحفظ...';
+  const res=editingCare?await supabase.from('care_guides').update(row).eq('id',editingCare.id):await supabase.from('care_guides').insert(row);
+  if(res.error){msg('careNotice','فشل الحفظ: '+res.error.message);console.error(res.error);btn.disabled=false;btn.textContent='حفظ التعليمات';return}
+  msg('careNotice','تم حفظ تعليمات العناية بنجاح.');closeCare();await loadCare();
+  btn.disabled=false;btn.textContent='حفظ التعليمات';
+ };
  async function loadHours(){msg('hoursNotice','جارٍ تحميل المواعيد...');const {data,error}=await supabase.from('store_hours').select('*').order('day_of_week');if(error){msg('hoursNotice','تعذر التحميل. تحقق من RLS لجدول store_hours.');console.error(error);return}hours=data||[];$('hoursRows').innerHTML=hours.map(x=>'<tr><td>'+esc(x.day_name_ar)+'</td><td>'+esc(x.day_name_en)+'</td><td><input type="checkbox" data-closed="'+x.day_of_week+'" '+(x.is_closed?'checked':'')+'></td><td><input type="time" data-open="'+x.day_of_week+'" value="'+esc(x.open_time||'')+'"></td><td><input type="time" data-close="'+x.day_of_week+'" value="'+esc(x.close_time||'')+'"></td><td><button class="btn primary" data-hours="'+x.day_of_week+'">حفظ</button></td></tr>').join('');$('hoursRows').querySelectorAll('[data-hours]').forEach(btn=>btn.onclick=async()=>{const d=btn.dataset.hours,closed=$('[data-closed="'+d+'"]').checked,open=$('[data-open="'+d+'"]').value,close=$('[data-close="'+d+'"]').value;if(!closed&&(!open||!close||open>=close)){msg('hoursNotice','حدد وقت افتتاح وإغلاق صحيحين، أو اختر أن اليوم مغلق.');return}btn.disabled=true;const {error}=await supabase.from('store_hours').update({is_closed:closed,open_time:closed?null:open,close_time:closed?null:close}).eq('day_of_week',Number(d));msg('hoursNotice',error?'فشل حفظ المواعيد: '+error.message:'تم حفظ مواعيد يوم '+d);if(error)console.error(error);btn.disabled=false})}
  async function loadContent(){const {data,error}=await supabase.from('luxwear_content').select('*').order('content_key');if(error){msg('contentNotice','تعذر تحميل المحتوى. تحقق من RLS.');console.error(error);return}contents=data||[];$('contentSelect').innerHTML='<option value="">اختر الصفحة</option>'+contents.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.content_key)+' — '+esc(x.title)+'</option>').join('');$('contentSelect').onchange=()=>{const x=contents.find(r=>r.id===$('contentSelect').value);if(!x){$('contentEditor').style.display='none';return}$('contentTitle').value=x.title||'';$('contentPayload').value=JSON.stringify(x.payload??{},null,2);$('contentPublished').checked=!!x.is_published;$('contentEditor').style.display='block'};msg('contentNotice','تم تحميل '+contents.length+' سجل محتوى.') }
  $('contentSave').onclick=async()=>{const id=$('contentSelect').value;if(!id)return;let payload;try{payload=JSON.parse($('contentPayload').value)}catch(e){msg('contentNotice','صيغة JSON غير صحيحة.');return}const {error}=await supabase.from('luxwear_content').update({title:$('contentTitle').value,payload,is_published:$('contentPublished').checked}).eq('id',id);msg('contentNotice',error?'فشل الحفظ: '+error.message:'تم حفظ محتوى الصفحة.');if(!error)await loadContent()};
