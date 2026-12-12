@@ -593,7 +593,72 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  #engagement .engagement-rank{display:inline-flex;align-items:center;justify-content:center;background:#24211b;color:var(--gold2);border-radius:6px;width:25px;height:25px;margin-left:8px;flex-shrink:0;font-size:12px}
  #engagement .engagement-notice{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.8}
  @media(max-width:760px){#engagement .engagement-shell{padding:12px}#engagement .engagement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#engagement .engagement-middle{grid-template-columns:1fr}#engagement .engagement-bottom{grid-template-columns:1fr}#engagement .engagement-head h2{font-size:18px}#engagement .engagement-period{width:100%}#engagement .engagement-period>div{flex:1}#engagement .engagement-period input{width:100%;min-width:0}}
- </style>
+ 
+/* LUX WEAR · refined weekly-hours interface */
+#hours{--hours-ink:#f1e9e2;--hours-muted:#a69b92;--hours-line:rgba(205,174,145,.19);--hours-gold:#c8a47f}
+#hours .hours-page-head{padding:19px 21px;border-radius:16px;background:linear-gradient(112deg,#211d1e 0%,#171719 70%,#211b1d 100%);border-color:var(--hours-line);box-shadow:0 12px 32px #0002}
+#hours .hours-page-head h2{font-size:21px;letter-spacing:-.35px}
+#hours .hours-head-icon{width:46px;height:46px;border-radius:13px;background:rgba(200,164,127,.09);border-color:rgba(200,164,127,.27);font-size:26px}
+#hours .hours-stats{gap:10px;margin:12px 0 17px}
+#hours .hours-stat{padding:13px 15px;border-radius:13px;background:#1b1b1d;border-color:var(--hours-line);box-shadow:none}
+#hours .hours-stat span{font-size:10px;letter-spacing:.1px}
+#hours .hours-stat strong{font-size:22px;margin:7px 0 3px;color:#dfc09e}
+#hours .hours-stat small{font-size:10px}
+#hours .hours-tabs{gap:6px;padding:3px 0 9px;margin:8px 0 13px;border-bottom:1px solid rgba(205,174,145,.12)}
+#hours .hours-tabs button{padding:9px 13px;border-radius:8px;background:#1a1a1c;border-color:#3b3532;font-size:11px;transition:background .18s,border-color .18s}
+#hours .hours-tabs button.active{background:rgba(200,164,127,.15);border-color:rgba(200,164,127,.58);color:#e7c9a9;box-shadow:inset 0 0 0 1px rgba(200,164,127,.06)}
+#hours .hours-panel{padding:15px;background:#18191b;border:1px solid var(--hours-line);border-radius:14px}
+#hours .hours-panel-heading{margin:0 0 14px}
+#hours .hours-panel-heading h3{font-size:14px;color:#eee3d8;margin-bottom:4px}
+#hours .hours-panel-heading p{font-size:10px;color:var(--hours-muted)}
+#hours .hours-day-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#hours .hours-day-card{min-height:105px;padding:12px 11px;border-radius:11px;background:linear-gradient(145deg,#222224,#1c1c1e);border-color:#393331;transition:transform .18s,border-color .18s,background .18s}
+#hours .hours-day-card:hover{transform:translateY(-2px);border-color:#92765b}
+#hours .hours-day-card.selected{background:linear-gradient(145deg,#302923,#242020);border-color:#bd9873;box-shadow:0 0 0 1px rgba(200,164,127,.1)}
+#hours .hours-day-card strong{font-size:12px;color:#f1e7df;margin-bottom:6px}
+#hours .hours-day-card small{font-size:10px;color:#b9aaa0;line-height:1.6}
+#hours .hours-day-badge{font-size:9px;padding:4px 8px;margin-top:8px;background:#203027;color:#a4d0b1}
+#hours .hours-day-badge.off{background:#352526;color:#dda9a2}
+#hours .hours-day-card:after{content:"تعديل ←";font-size:9px;color:#c5a17e;margin-top:auto;padding-top:7px;opacity:.9}
+#hours .hours-hint{font-size:10px;color:#a69b92;line-height:1.8;margin:12px 2px 0}
+#hours .hours-editor-card{background:#1c1c1e;border-color:#393331;border-radius:12px;box-shadow:none}
+#hours .hours-form-card{max-width:none}
+#hours .hours-holiday-item{background:#1e1e20;border-color:#393331;border-radius:11px}
+#hours .hours-message-grid{gap:10px}
+#hours .hours-message-grid .hours-editor-card{padding:15px}
+#hours .hours-save-bar{margin-top:13px;padding:13px 15px;border-radius:12px;background:#211e1d;border-color:rgba(200,164,127,.42)}
+#hours .hours-save-bar strong{font-size:11px}
+#hours .hours-save-bar small{font-size:10px}
+#hours .hours-save-bar .btn.primary{padding:10px 17px;border-radius:9px}
+#hours .hours-day-modal-box{background:linear-gradient(145deg,#242022,#171719);border-color:rgba(200,164,127,.55);border-radius:16px}
+#hours .hours-day-modal-head h3{font-size:18px}
+#hours .hours-day-modal .hours-period{background:#1b1b1d;border-color:#403936;border-radius:10px}
+#hours .hours-day-modal .hours-period input{background:#111214;border-color:#403936}
+#hours .hours-day-holiday{background:#1c1b1d;border-color:#403936}
+#hours .hours-day-modal-actions{border-top-color:rgba(200,164,127,.16)}
+#hours .hours-day-modal-actions .btn.primary{background:linear-gradient(120deg,#c6a17b,#dfc19e);color:#211914;border:0}
+#hours .hours-confirm-box{background:linear-gradient(145deg,#242022,#171719);border-color:rgba(200,164,127,.5)}
+@media(max-width:760px){
+ #hours .hours-page-head{padding:16px}
+ #hours .hours-stats{gap:7px}
+ #hours .hours-stat{padding:11px 10px}
+ #hours .hours-stat strong{font-size:19px}
+ #hours .hours-panel{padding:12px}
+ #hours .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #hours .hours-day-card{min-height:104px}
+ #hours .hours-panel-heading{align-items:flex-start}
+ #hours .hours-save-bar{align-items:flex-start}
+}
+@media(max-width:390px){
+ #hours .hours-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hours .hours-stat span{font-size:9px}
+ #hours .hours-stat strong{font-size:17px}
+ #hours .hours-tabs button{padding:8px 10px}
+ #hours .hours-save-bar{flex-direction:column}
+ #hours .hours-save-bar .btn{width:100%}
+}
+
+</style>
  <div class="engagement-shell">
   <div class="engagement-head">
    <div><div class="engagement-brand">LUX WEAR</div><h2>تقرير أداء الموقع</h2><div class="engagement-sub">تحليل حركة الزوار وتفاعل العملاء مع الموقع</div></div>
@@ -802,7 +867,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-day-modal-20261213d"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-page-redesign-modal-20261213e"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
