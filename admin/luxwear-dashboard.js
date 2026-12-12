@@ -367,19 +367,17 @@ if (session) {
       const base=value.split('/').filter(Boolean).pop()||'/';
       return pageNames[value]||pageNames['/'+base]||pageNames[base]||(base.toLowerCase()==='lux-wear-'?'الصفحة الرئيسية':'صفحة أخرى');
     }
-    function cleanHost(host){
-      return String(host||'').trim().toLowerCase().replace(/^www\./,'');
-    }
+    function cleanHost(host){return String(host||'').trim().toLowerCase().replace(/^www\\./,'');}
     function sourceLabel(host){
       const value=cleanHost(host);
       if(!value)return 'دخول مباشر / مصدر غير متاح';
-      if(/facebook|fb\.com|fb\.me/.test(value))return 'فيسبوك';
+      if(/facebook|fb\\.com|fb\\.me/.test(value))return 'فيسبوك';
       if(/instagram/.test(value))return 'إنستجرام';
       if(/tiktok/.test(value))return 'تيك توك';
-      if(/whatsapp|wa\.me/.test(value))return 'واتساب';
-      if(/google\.(com|[a-z.]+)$|googleadservices|doubleclick/.test(value))return 'جوجل';
-      if(/youtube|youtu\.be/.test(value))return 'يوتيوب';
-      if(/telegram|t\.me/.test(value))return 'تيليجرام';
+      if(/whatsapp|wa\\.me/.test(value))return 'واتساب';
+      if(/google\\.(com|[a-z.]+)$|googleadservices|doubleclick/.test(value))return 'جوجل';
+      if(/youtube|youtu\\.be/.test(value))return 'يوتيوب';
+      if(/telegram|t\\.me/.test(value))return 'تيليجرام';
       if(/bing/.test(value))return 'بينج';
       if(/yahoo/.test(value))return 'ياهو';
       if(/duckduckgo/.test(value))return 'داك داك جو';
@@ -387,25 +385,25 @@ if (session) {
       if(/snapchat/.test(value))return 'سناب شات';
       if(/pinterest/.test(value))return 'بينتريست';
       if(/linkedin/.test(value))return 'لينكد إن';
-      if(/x\.com|twitter/.test(value))return 'إكس';
+      if(/x\\.com|twitter/.test(value))return 'إكس';
       if(/threads/.test(value))return 'ثريدز';
       if(/reddit/.test(value))return 'ريديت';
       if(/twitch/.test(value))return 'تويتش';
       if(/vimeo/.test(value))return 'فيميو';
-      if(/outlook|hotmail|mail\.google|yahoo.*mail/.test(value))return 'البريد الإلكتروني';
+      if(/outlook|hotmail|mail\\.google|yahoo.*mail/.test(value))return 'البريد الإلكتروني';
       if(/discord/.test(value))return 'ديسكورد';
-      if(/line\.me|line-app/.test(value))return 'لاين';
-      if(/signal\.org/.test(value))return 'سيجنال';
+      if(/line\\.me|line-app/.test(value))return 'لاين';
+      if(/signal\\.org/.test(value))return 'سيجنال';
       return value;
     }
     const serviceItems=[
-      {key:'policy',label:'سياسة الاستبدال والاسترجاع والضمان',page:'سياسة الاستبدال والاسترجاع والضمان'},
-      {key:'care',label:'تعليمات الغسيل والعناية',page:'دليل العناية بالقطعة'},
-      {key:'map',label:'موقعنا على الخريطة',page:'وجهة خارجية'},
-      {key:'review',label:'تقييمك يهمنا',page:'تقييم تجربتك'},
-      {key:'hours',label:'مواعيد العمل',page:'مواعيد العمل'},
-      {key:'terms',label:'شروط الاستخدام',page:'شروط الاستخدام'},
-      {key:'privacy',label:'سياسة الخصوصية',page:'سياسة الخصوصية'}
+      {key:'policy',label:'سياسة الاستبدال والاسترجاع والضمان'},
+      {key:'care',label:'تعليمات الغسيل والعناية'},
+      {key:'map',label:'موقعنا على الخريطة'},
+      {key:'review',label:'تقييمك يهمنا'},
+      {key:'hours',label:'مواعيد العمل'},
+      {key:'terms',label:'شروط الاستخدام'},
+      {key:'privacy',label:'سياسة الخصوصية'}
     ];
     const platformItems=[
       {key:'messenger',label:'ماسنجر'},
@@ -416,9 +414,8 @@ if (session) {
       {key:'tiktok',label:'تيك توك'}
     ];
     function serviceKey(event){
-      const label=String(event.element_label||'').toLowerCase();
-      const host=cleanHost(event.destination_host);
-      if(/maps\.app\.goo\.gl|google\..*maps/.test(host)||/الخريطة|موقعنا|map/.test(label))return 'map';
+      const label=String(event.element_label||'').toLowerCase(),host=cleanHost(event.destination_host);
+      if(/maps\\.app\\.goo\\.gl|google\\..*maps/.test(host)||/الخريطة|موقعنا|map/.test(label))return 'map';
       if(/سياسة الاستبدال|الاسترجاع|الضمان|policy/.test(label))return 'policy';
       if(/تعليمات الغسيل|الغسيل والعناية|العناية بالقطعة|care guide|washing/.test(label))return 'care';
       if(/تقييمك يهمنا|تقييم تجربتك|customer review|review/.test(label))return 'review';
@@ -428,13 +425,12 @@ if (session) {
       return null;
     }
     function platformKey(event){
-      const label=String(event.element_label||'').toLowerCase();
-      const host=cleanHost(event.destination_host);
-      if(/m\.me|messenger/.test(host)||/ماسنجر|messenger/.test(label))return 'messenger';
+      const label=String(event.element_label||'').toLowerCase(),host=cleanHost(event.destination_host);
+      if(/m\\.me|messenger/.test(host)||/ماسنجر|messenger/.test(label))return 'messenger';
       if(/instagram/.test(host)||/إنستجرام|انستجرام|instagram/.test(label))return 'instagram';
       if(/tiktok/.test(host)||/تيك توك|tiktok/.test(label))return 'tiktok';
-      if(/facebook|fb\.me/.test(host)||/فيسبوك|facebook/.test(label))return 'facebook';
-      if(/whatsapp|wa\.me/.test(host)||/واتساب|whatsapp|العروض والتحديثات/.test(label))
+      if(/facebook|fb\\.me/.test(host)||/فيسبوك|facebook/.test(label))return 'facebook';
+      if(/whatsapp|wa\\.me/.test(host)||/واتساب|whatsapp|العروض والتحديثات/.test(label))
         return /قناة|channel|العروض والتحديثات/.test(label)?'whatsappChannel':'whatsapp';
       return null;
     }
@@ -451,8 +447,8 @@ if (session) {
       }
       return all;
     }
-    function rowsHtml(rows,cols,empty){
-      return rows.length?rows.map(row=>'<tr>'+cols.map(col=>'<td>'+col(row)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">'+empty+'</td></tr>';
+    function renderLines(rows,empty){
+      return rows.length?rows.map((row,index)=>'<div class="engagement-line"><span><i class="engagement-rank">'+(index+1)+'</i>'+safe(row.label)+'</span><b>'+fmt(row.count)+(row.unit||'')+'</b></div>').join(''):'<div class="engagement-notice">'+empty+'</div>';
     }
     async function load(){
       if(notice)notice.textContent='جارٍ تحميل التقرير...';
@@ -472,46 +468,44 @@ if (session) {
         $('engagementViews').textContent=fmt(views.length);
         $('engagementClicks').textContent=fmt(events.length);
 
-        const pageCounts=new Map(pageItems.map(item=>[item.label,0]));
-        views.forEach(row=>{const label=pageLabel(row.page_path);pageCounts.set(label,(pageCounts.get(label)||0)+1);});
-        const pages=pageItems.map(item=>({page:item.label,count:pageCounts.get(item.label)||0}));
-        $('engagementPages').innerHTML=rowsHtml(pages,[
-          r=>{const pct=views.length?Math.round(r.count/views.length*100):0;return '<div class="engagement-page-info"><strong>'+safe(r.page)+'</strong><div class="engagement-page-share"><span class="engagement-share-value">'+pct.toLocaleString('en-US')+'%</span><span class="engagement-share-track"><span class="engagement-share-fill" style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></span></div></div>';},
-          r=>'<strong>'+fmt(r.count)+'</strong>'
-        ],'لا توجد صفحات مسجلة.');
+        const daily=new Map();
+        views.forEach(row=>{const d=new Date(row.created_at);if(!Number.isNaN(d.getTime())){const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');daily.set(key,(daily.get(key)||0)+1);}});
+        let days=[...daily.entries()].sort((x,y)=>x[0].localeCompare(y[0]));
+        if(days.length>12){const stride=Math.ceil(days.length/12);days=days.filter((_,i)=>i%stride===0||i===days.length-1);}
+        const maxDaily=Math.max(1,...days.map(x=>x[1]));
+        $('engagementTrafficChart').innerHTML=days.length?days.map(([day,count])=>'<div class="engagement-bar-wrap" title="'+day+': '+fmt(count)+'"><div class="engagement-bar" style="height:'+Math.max(3,Math.round(count/maxDaily*100))+'%"></div><span class="engagement-bar-label">'+Number(day.slice(-2))+'</span></div>').join(''):'<div class="engagement-notice">لا توجد زيارات مسجلة خلال الفترة.</div>';
 
         const sourceMap=new Map();
         views.forEach(row=>{const label=sourceLabel(row.referrer_host);sourceMap.set(label,(sourceMap.get(label)||0)+1);});
         const sources=[...sourceMap.entries()].sort((x,y)=>y[1]-x[1]);
-        $('engagementSources').innerHTML=rowsHtml(sources.map(([source,count])=>({source,count})),[
-          r=>safe(r.source),r=>'<strong>'+fmt(r.count)+'</strong>'
-        ],'لا توجد مصادر زيارات مسجلة.');
+        const sourceColors=['#a77b66','#c49c7f','#d5b89e','#dfd3c7','#b69b89'];
+        $('engagementSources').innerHTML=sources.length?sources.map(([label,count],i)=>{
+          const pct=views.length?Math.round(count/views.length*100):0;
+          return '<div class="engagement-source"><div class="engagement-source-top"><span class="engagement-dot" style="background:'+sourceColors[i%sourceColors.length]+'"></span><span class="engagement-source-name">'+safe(label)+'</span><b class="engagement-source-value">'+pct+'%</b></div><div class="engagement-track"><div class="engagement-fill" style="width:'+pct+'%"></div></div></div>';
+        }).join(''):'<div class="engagement-notice">لا توجد مصادر زيارات مسجلة.</div>';
 
-        const serviceCounts=new Map(serviceItems.map(item=>[item.key,0]));
-        const platformCounts=new Map(platformItems.map(item=>[item.key,0]));
+        const pageCounts=new Map(pageItems.map(item=>[item.label,0]));
+        views.forEach(row=>{const label=pageLabel(row.page_path);pageCounts.set(label,(pageCounts.get(label)||0)+1);});
+        const pages=pageItems.map(item=>({label:item.label,count:pageCounts.get(item.label)||0})).sort((x,y)=>y.count-x.count).slice(0,5);
+        $('engagementPages').innerHTML=renderLines(pages,'لا توجد صفحات مسجلة.');
+
+        const clickCounts=new Map();
         events.forEach(event=>{
+          const label=String(event.element_label||'').trim();
           const service=serviceKey(event),platform=platformKey(event);
-          if(service)serviceCounts.set(service,(serviceCounts.get(service)||0)+1);
-          if(platform)platformCounts.set(platform,(platformCounts.get(platform)||0)+1);
+          let name=label;
+          if(service)name=serviceItems.find(x=>x.key===service)?.label||name;
+          else if(platform)name=platformItems.find(x=>x.key===platform)?.label||name;
+          if(!name)name=String(event.element_type||'تفاعل غير مسمى');
+          clickCounts.set(name,(clickCounts.get(name)||0)+1);
         });
-        $('engagementServices').innerHTML=rowsHtml(serviceItems.map(item=>({
-          label:item.label,page:item.page,count:serviceCounts.get(item.key)||0
-        })),[
-          r=>'<strong>'+safe(r.label)+'</strong>',r=>safe(r.page),r=>'<strong>'+fmt(r.count)+'</strong>'
-        ],'لا توجد خدمات مسجلة.');
-        $('engagementPlatforms').innerHTML=rowsHtml(platformItems.map(item=>({
-          label:item.label,count:platformCounts.get(item.key)||0
-        })),[
-          r=>'<strong>'+safe(r.label)+'</strong>',r=>'<strong>'+fmt(r.count)+'</strong>'
-        ],'لا توجد نقرات مسجلة على المنصات.');
-
+        const clicks=[...clickCounts.entries()].map(([label,count])=>({label,count})).sort((x,y)=>y.count-x.count).slice(0,5);
+        $('engagementServices').innerHTML=renderLines(clicks,'لا توجد نقرات مسجلة.');
         if(notice)notice.textContent='تم تحديث التقرير بنجاح.'+(views.length>=50000||events.length>=50000?' تم الوصول إلى حد 50,000 سجل؛ حدّد فترة أضيق.':'');
       }catch(error){
         console.error('LUX WEAR engagement report:',error);
         if(notice)notice.textContent='تعذر تحميل التقرير: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'.';
-        ['engagementPages','engagementSources','engagementServices','engagementPlatforms'].forEach(id=>{
-          const el=$(id);if(el)el.innerHTML='<tr><td colspan="3">تعذر تحميل البيانات.</td></tr>';
-        });
+        ['engagementPages','engagementSources','engagementServices','engagementTrafficChart'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<div class="engagement-notice">تعذر تحميل البيانات.</div>';});
       }
     }
     apply?.addEventListener('click',load);refresh?.addEventListener('click',load);
