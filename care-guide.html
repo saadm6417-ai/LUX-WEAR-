@@ -10,6 +10,8 @@
 <div class="invoice"><div class="invicon">▤</div><p>ستجد الكود في الخانة المخصصة داخل فاتورتك باسم <span class="fieldname">كود العناية بالقطعة</span><br>أدخل هذا الكود هنا لعرض تعليمات العناية الخاصة بمنتجك.</p></div>
 <section class="result" id="careResult" aria-live="polite"><div class="resulthead"><div><h3 id="careName"></h3><p id="careDesc"></p></div><span class="codepill" id="careCodeTag"></span></div><div class="grid" id="careGrid"></div><div class="warning" id="careWarning"></div></section></section>
 <footer class="footer"><div class="brand">LUX WEAR</div><p>شكراً لاختيارك<br>نسعد بخدمتك دائماً</p><div class="small">ELEGANCE IN EVERY DETAIL</div></footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="./supabase-config.js?v=care-database-20261212"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -17,13 +19,6 @@ let lang=localStorage.getItem('luxwear_language')||'ar';
 const words={
 ar:{title:'LUX WEAR | دليل العناية',eyebrow:'THE LUX WEAR EXPERIENCE',heading:'دليل العناية بقطعتك',subtitle:'لأن أناقة القطعة تستحق أن تدوم<br>اكتشف الطريقة المناسبة للعناية بها',searchlabel:'أدخل كود العناية بالقطعة',placeholder:'مثال: LW101',button:'عرض تعليمات العناية',hint:'CARE CODE · اكتب الكود كما هو مدوّن في الفاتورة',error:'لم نعثر على هذا الكود. تأكد من كتابته كما هو موجود في الفاتورة.',invoice:'ستجد الكود في الخانة المخصصة داخل فاتورتك باسم',fieldname:'كود العناية بالقطعة',invoice2:'أدخل هذا الكود هنا لعرض تعليمات العناية الخاصة بمنتجك.',section:'أكواد العناية',thanks:'شكراً لاختيارك',service:'نسعد بخدمتك دائماً',warning:'ملاحظة مهمة: '},
 en:{title:'LUX WEAR | Care Guide',eyebrow:'THE LUX WEAR EXPERIENCE',heading:'Care Guide for Your Item',subtitle:'Because your item deserves to stay elegant<br>Discover the proper way to care for it',searchlabel:'Enter the care code for your item',placeholder:'Example: LW101',button:'Show Care Instructions',hint:'CARE CODE · Enter the code exactly as shown on your invoice',error:'We could not find this code. Please check it against your invoice.',invoice:'You will find the code in the designated field on your invoice named',fieldname:'Item Care Code',invoice2:'Enter this code here to view the care instructions for your product.',section:'CARE CODES',thanks:'Thank you for choosing us',service:'We are always happy to serve you',warning:'Important note: '}
-};
-const guides={
-LW101:{name:['العناية بالجلد','Leather Care'],desc:'LEATHER CARE · '+(lang==='ar'?'إرشادات عامة':'General Guidelines'),warning:['تختلف أنواع الجلد وتشطيباته. اتبع بطاقة الشركة المصنعة، واستعن بمتخصص عند الحاجة.','Leather types and finishes vary. Follow the manufacturer’s care label and consult a specialist when needed.'],items:[['✧',['التنظيف','Cleaning'],['امسح بقطعة قماش ناعمة وجافة، وتجنب المنظفات المنزلية.','Wipe with a soft, dry cloth and avoid household cleaners.']],['◌',['الرطوبة','Moisture'],['تجنب نقع القطعة أو تعريضها للماء لفترات طويلة.','Do not soak the item or expose it to water for long periods.']],['☼',['التجفيف','Drying'],['اتركها تجف طبيعيًا بعيدًا عن الشمس والحرارة المباشرة.','Allow it to air-dry away from direct sunlight and heat.']],['⌂',['التخزين','Storage'],['احفظها في مكان جاف وجيد التهوية.','Store in a dry, well-ventilated place.']]]},
-LW102:{name:['العناية بالشمواه','Suede Care'],desc:'SUEDE CARE · '+(lang==='ar'?'إرشادات عامة':'General Guidelines'),warning:['لا تستخدم الماء أو أي منظف قبل التأكد من ملاءمته لنوع الشمواه. اختبر أي منتج على جزء غير ظاهر أولًا.','Do not use water or cleaners unless they are suitable for suede. Test any product on an inconspicuous area first.'],items:[['✧',['التنظيف','Cleaning'],['استخدم فرشاة مخصصة للشمواه وبحركات لطيفة.','Use a suede brush with gentle strokes.']],['◌',['البقع','Stains'],['تجنب الفرك القوي أو استخدام المناديل المبللة.','Avoid vigorous rubbing or using wet wipes.']],['☼',['التجفيف','Drying'],['اترك القطعة تجف في الهواء بعيدًا عن الحرارة.','Let the item air-dry away from heat.']],['⌂',['التخزين','Storage'],['استخدم غطاءً قماشيًا واترك مساحة للتهوية.','Use a fabric cover and allow room for ventilation.']]]},
-LW103:{name:['العناية بالوتر بروف','Waterproof Care'],desc:'WATERPROOF CARE · '+(lang==='ar'?'إرشادات عامة':'General Guidelines'),warning:['تختلف تعليمات العناية حسب الطبقة العازلة والتشطيب. راجع ملصق العناية المرفق بالقطعة قبل الغسيل.','Care instructions vary depending on the waterproof coating and finish. Check the item’s care label before washing.'],items:[['✧',['الغسيل','Washing'],['اتبع طريقة الغسيل ودرجة الحرارة المحددتين على ملصق القطعة.','Follow the washing method and temperature specified on the care label.']],['◌',['المنظفات','Detergents'],['تجنب المبيضات ومنعمات الأقمشة ما لم تسمح الشركة بذلك.','Avoid bleach and fabric softeners unless approved by the manufacturer.']],['☼',['التجفيف','Drying'],['تجنب الحرارة العالية والمجفف إلا إذا كان مسموحًا.','Avoid high heat and tumble drying unless permitted.']],['⌂',['التخزين','Storage'],['تأكد من جفاف القطعة تمامًا قبل تخزينها.','Make sure the item is completely dry before storing.']]]},
-LW104:{name:['العناية بالتريكو','Knitwear Care'],desc:'KNITWEAR CARE · '+(lang==='ar'?'إرشادات عامة':'General Guidelines'),warning:['الخامات المخلوطة تختلف في طريقة العناية. راجع ملصق القطعة لتحديد الغسيل والكي المناسبين.','Blended fabrics require different care. Check the item’s label for suitable washing and ironing instructions.'],items:[['✧',['الغسيل','Washing'],['اتبع تعليمات الملصق واستخدم دورة لطيفة إذا كانت مسموحة.','Follow the label instructions and use a gentle cycle if permitted.']],['◌',['العصر','Wringing'],['تجنب العصر القوي حتى لا يتغير شكل النسيج.','Avoid wringing tightly to prevent the fabric from losing its shape.']],['☼',['التجفيف','Drying'],['جفف بشكل أفقي إذا كانت تعليمات القطعة تسمح بذلك.','Dry flat if the care instructions allow it.']],['⌂',['التخزين','Storage'],['اطوِ القطعة بدل تعليقها إذا كان وزن النسيج قد يمددها.','Fold the item instead of hanging it if its weight may stretch the fabric.']]]},
-LW105:{name:['العناية بالمليتون المبطن','Fleece-Lined Melton Care'],desc:'FLEECE-LINED MELTON · '+(lang==='ar'?'إرشادات عامة':'General Guidelines'),warning:['وجود بطانة أو خامات مركبة قد يغير طريقة التنظيف؛ اتبع تعليمات القطعة المحددة.','A lining or combined materials may affect cleaning. Follow the specific care instructions for the item.'],items:[['✧',['التنظيف','Cleaning'],['اتبع تعليمات الملصق ولا تستخدم التنظيف الجاف إلا إذا كان مسموحًا.','Follow the label instructions and use dry cleaning only if permitted.']],['◌',['الغسيل','Washing'],['تجنب الماء الساخن والمنظفات القوية.','Avoid hot water and strong detergents.']],['☼',['التجفيف','Drying'],['ابتعد عن الحرارة المباشرة للحفاظ على البطانة.','Keep away from direct heat to protect the lining.']],['⌂',['التخزين','Storage'],['احفظها جافة وبعيدة عن الرطوبة.','Store it dry and away from moisture.']]]}
 };
 function renderLanguage(){
  const w=words[lang],en=lang==='en';
@@ -41,12 +36,35 @@ function renderLanguage(){
  document.querySelector('.footer p').innerHTML=w.thanks+'<br>'+w.service;
  if($('careResult').classList.contains('show'))show(false);
 }
-function show(scroll=true){const code=$('careCode').value.trim().toUpperCase(),g=guides[code],result=$('careResult'),en=lang==='en';$('careError').style.display='none';result.classList.remove('show');if(!g){$('careError').style.display='block';return;}
- $('careName').textContent=g.name[en?1:0];$('careDesc').textContent=en?g.desc.replace('إرشادات عامة','General Guidelines'):g.desc.replace('General Guidelines','إرشادات عامة');$('careCodeTag').textContent=code;$('careWarning').textContent=words[lang].warning+g.warning[en?1:0];$('careGrid').innerHTML=g.items.map(x=>`<article class="tile"><div class="ico">${x[0]}</div><b>${x[1][en?1:0]}</b><p>${x[2][en?1:0]}</p></article>`).join('');result.classList.add('show');if(scroll)result.scrollIntoView({behavior:'smooth',block:'nearest'});
+async function show(scroll=true){
+ const code=$('careCode').value.trim().toUpperCase(),result=$('careResult'),en=lang==='en';
+ $('careError').style.display='none';result.classList.remove('show');
+ if(!code){$('careError').style.display='block';return;}
+ const client=window.luxwearSupabase;
+ if(!client){$('careError').textContent=lang==='ar'?'تعذر الاتصال بالخدمة حاليًا. حاول مرة أخرى بعد قليل.':'The service is temporarily unavailable. Please try again.';$('careError').style.display='block';return;}
+ const button=$('findCare');button.disabled=true;
+ try{
+  const {data:g,error}=await client.from('care_guides').select('code,product_name,material,washing_instructions,drying_instructions,ironing_instructions,warnings,is_active').eq('code',code).eq('is_active',true).maybeSingle();
+  if(error)throw error;
+  if(!g){$('careError').textContent=words[lang].error;$('careError').style.display='block';return;}
+  $('careName').textContent=g.product_name|| (en?'Care instructions':'تعليمات العناية');
+  $('careDesc').textContent=g.material||'';
+  $('careCodeTag').textContent=g.code||code;
+  $('careWarning').textContent=g.warnings?(words[lang].warning+g.warnings):'';
+  const labels=en?['Washing','Drying','Ironing']:['الغسيل والتنظيف','التجفيف','الكي'];
+  const values=[g.washing_instructions,g.drying_instructions,g.ironing_instructions];
+  const icons=['✧','◌','⌂'];
+  $('careGrid').innerHTML=values.map((value,i)=>value?'<article class="tile"><div class="ico">'+icons[i]+'</div><b>'+labels[i]+'</b><p></p></article>':'').join('');
+  [...$('careGrid').querySelectorAll('.tile p')].forEach((p,i)=>{const source=values.filter(Boolean);p.textContent=source[i]||''});
+  if(!$('careGrid').children.length){$('careGrid').innerHTML='<article class="tile"><p>'+(en?'No care details have been added yet.':'لم تتم إضافة تفاصيل العناية بعد.')+'</p></article>';}
+  result.classList.add('show');if(scroll)result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(error){
+  console.error('Care guide lookup failed:',error);
+  $('careError').textContent=lang==='ar'?'تعذر تحميل التعليمات الآن. حاول مرة أخرى.':'Could not load the instructions. Please try again.';
+  $('careError').style.display='block';
+ }finally{button.disabled=false;}
 }
 $('findCare').addEventListener('click',()=>show());$('careCode').addEventListener('keydown',e=>{if(e.key==='Enter')show()});$('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);renderLanguage()});renderLanguage();
 })();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
-<script src="./supabase-config.js?v=20261129"></script>
-<script src="./website-analytics.js?v=20261212-performance"></script>
+</script><script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
