@@ -276,6 +276,15 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #care .care-preview-brand small{display:block;font:10px Tahoma,Arial,sans-serif;letter-spacing:0;color:#a69d91;margin-top:7px}
 #care .care-preview-product{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0}
 #care .care-preview-product strong{font-size:13px;color:#eee5d8}
+
+#care .care-preview-language{display:flex;justify-content:flex-end;gap:6px;margin:0 0 8px}
+#care .care-preview-language button{border:1px solid #594a42;border-radius:7px;background:#252124;color:#d5c6b3;padding:6px 11px;font:10px Tahoma,Arial,sans-serif}
+#care .care-preview-language button.active{background:#c3a16b;border-color:#c3a16b;color:#17130d;font-weight:700}
+#care .care-preview-product>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+#care .care-preview-product small{font-size:10px;color:#a99d91}
+#care .care-item-updated{display:block;color:#a99d91;font-size:10px;margin-top:8px}
+@media(max-width:480px){#care .care-preview-inner{padding:11px}#care .care-preview-instructions{grid-template-columns:1fr}#care .care-preview-head{align-items:flex-start}}
+
 #care .care-preview-product span{font-size:10px;color:#d4b27d}
 #care .care-preview-instructions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #care .care-preview-instructions>div{padding:10px;background:#222023;border:1px solid #393238;border-radius:8px}
@@ -640,7 +649,12 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  </div>
  <div class="care-preview-card" id="carePreview">
   <div class="care-preview-head"><div><h3>معاينة تعليمات العميل</h3><p>الشكل الذي سيظهر عند إدخال كود العناية على الموقع.</p></div><span>CLIENT PREVIEW</span></div>
-  <div class="care-preview-inner"><div class="care-preview-brand">LUX WEAR<small>دليل العناية بقطعتك · GARMENT CARE</small></div><div class="care-preview-product"><strong id="carePreviewName">اختر كودًا لمعاينته</strong><span id="carePreviewCode">—</span></div><div class="care-preview-instructions"><div><b>الغسيل والتنظيف</b><p id="carePreviewWash">ستظهر تعليمات الغسيل هنا.</p></div><div><b>التجفيف</b><p id="carePreviewDry">ستظهر تعليمات التجفيف هنا.</p></div><div><b>الكي</b><p id="carePreviewIron">ستظهر تعليمات الكي هنا.</p></div><div><b>ملاحظات وتحذيرات</b><p id="carePreviewWarnings">ستظهر الملاحظات هنا.</p></div></div></div>
+  <div class="care-preview-inner">
+   <div class="care-preview-brand">LUX WEAR<small id="carePreviewBrandSub">دليل العناية بقطعتك · GARMENT CARE</small></div>
+   <div class="care-preview-language" role="group" aria-label="لغة المعاينة"><button type="button" class="active" id="carePreviewArabic">العربية</button><button type="button" id="carePreviewEnglish">English</button></div>
+   <div class="care-preview-product"><div><strong id="carePreviewName">اختر كودًا لمعاينته</strong><small id="carePreviewMaterial"></small></div><span id="carePreviewCode">—</span></div>
+   <div class="care-preview-instructions"><div><b id="carePreviewWashLabel">الغسيل والتنظيف</b><p id="carePreviewWash">ستظهر تعليمات الغسيل هنا.</p></div><div><b id="carePreviewDryLabel">التجفيف</b><p id="carePreviewDry">ستظهر تعليمات التجفيف هنا.</p></div><div><b id="carePreviewIronLabel">الكي</b><p id="carePreviewIron">ستظهر تعليمات الكي هنا.</p></div><div><b id="carePreviewWarningsLabel">ملاحظات وتحذيرات</b><p id="carePreviewWarnings">ستظهر الملاحظات هنا.</p></div></div>
+  </div>
  </div>
 </section><section class="view" id="hours"><h2>مواعيد العمل</h2><div class="sub">تعديل مواعيد العمل لكل يوم، مع حفظ الاسم العربي والإنجليزي مستقلين.</div><div class="notice" id="hoursNotice">جارٍ تحميل المواعيد...</div><div class="survey-wrap"><table class="survey-table"><thead><tr><th>اليوم بالعربية</th><th>Day</th><th>مغلق</th><th>من</th><th>إلى</th><th>حفظ</th></tr></thead><tbody id="hoursRows"></tbody></table></div></section><section class="view" id="content"><h2>محتوى الصفحات</h2><div class="sub">تحرير محتوى الصفحات المحفوظ في قاعدة البيانات مع الحفاظ على بنية البيانات الحالية.</div><div class="notice" id="contentNotice">جارٍ تحميل محتوى الصفحات...</div><div class="filters"><select id="contentSelect"><option value="">اختر الصفحة</option></select></div><div class="card" id="contentEditor" style="display:none"><label>عنوان الصفحة</label><input id="contentTitle"><label>المحتوى (JSON)</label><textarea id="contentPayload" rows="16" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="contentPublished"> منشور</label><button class="btn primary" id="contentSave">حفظ التعديلات</button></div><div class="notice">محرر JSON يحافظ على الحقول الموجودة كما هي؛ لا يترجم أو يغيّر الإنجليزية تلقائيًا.</div><div class="card"><h3>إعدادات الموقع</h3><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></div></section><section class="view" id="policy"><h2>السياسات والضمان</h2><div class="sub">تحرير سجل السياسة الموجود في محتوى الموقع.</div><div class="notice" id="policyNotice">جارٍ تحميل السياسة...</div><div class="card" id="policyEditor" style="display:none"><label>عنوان السياسة</label><input id="policyTitle"><label>المحتوى (JSON)</label><textarea id="policyPayload" rows="18" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="policyPublished"> منشور</label><button class="btn primary" id="policySave">حفظ السياسة</button></div></section>
 <section class="view" id="store"><h2>إدارة المتجر الإلكتروني</h2><div class="sub">إدارة المنتجات والمخزون والطلبات وإعدادات المتجر، مع حفظ البيانات مركزيًا في قاعدة بيانات LUX WEAR.</div>
