@@ -27,12 +27,30 @@ if(session){
   $('careCards').querySelectorAll('[data-care-preview]').forEach(b=>b.onclick=()=>renderCarePreview(care.find(x=>x.id===b.dataset.carePreview)));
   $('careCards').querySelectorAll('[data-care-delete]').forEach(b=>b.onclick=async()=>{
    const row=care.find(x=>x.id===b.dataset.careDelete);if(!row)return;
-   if(!confirm('هل أنت متأكد من حذف كود العناية '+row.code+'؟ لا يمكن التراجع عن الحذف.'))return;
+   const accepted=await confirmCareAction('تأكيد حذف الكود','هل أنت متأكد من حذف كود العناية '+row.code+'؟\nلا يمكن التراجع عن الحذف.','حذف الكود',true);
+   if(!accepted)return;
    b.disabled=true;const {error}=await supabase.from('care_guides').delete().eq('id',row.id);
    if(error){msg('careNotice','تعذر حذف الكود: '+error.message);console.error(error);b.disabled=false;return}
    msg('careNotice','تم حذف كود العناية '+row.code+'.');await loadCare();
   });
  }
+ let careConfirmResolve=null;
+ function confirmCareAction(title,description,confirmLabel='تأكيد',danger=false){
+  $('careConfirmTitle').textContent=title;
+  $('careConfirmText').textContent=description;
+  $('careConfirmOk').textContent=confirmLabel;
+  $('careConfirmOk').classList.toggle('danger',danger);
+  $('careConfirmIcon').textContent=danger?'!':'✓';
+  $('careConfirmModal').style.display='flex';
+  return new Promise(resolve=>{careConfirmResolve=resolve;});
+ }
+ function closeCareConfirm(result){
+  $('careConfirmModal').style.display='none';
+  if(careConfirmResolve){const resolve=careConfirmResolve;careConfirmResolve=null;resolve(result);}
+ }
+ $('careConfirmOk').onclick=()=>closeCareConfirm(true);
+ $('careConfirmCancel').onclick=()=>closeCareConfirm(false);
+ $('careConfirmModal').addEventListener('click',event=>{if(event.target===$('careConfirmModal'))closeCareConfirm(false)});
  const careFields={cgCode:'code',cgName:'product_name',cgMaterial:'material',cgWash:'washing_instructions',cgDry:'drying_instructions',cgIron:'ironing_instructions',cgWarnings:'warnings'};
  function renderCarePreview(row){
   if(!row)return;
@@ -62,7 +80,10 @@ if(session){
   const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());
   row.is_active=$('cgActive').checked;
   if(!row.code||!row.product_name){msg('careNotice','الكود واسم المنتج العربي مطلوبان.');return}
-  if(!confirm('تأكيد حفظ تعليمات العناية؟'))return;
+  const actionName=editingCare?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
+  const publishState=row.is_active?'نشر الكود وإتاحته للعملاء':'حفظ الكود كمسودة دون إظهاره للعملاء';
+  const accepted=await confirmCareAction('تأكيد '+(editingCare?'التعديل':'الإضافة'),actionName+' للكود '+row.code+'؟\n'+publishState+'.',row.is_active?'تأكيد النشر':'حفظ كمسودة',false);
+  if(!accepted)return;
   const btn=$('careSave');btn.disabled=true;btn.textContent='جارٍ الحفظ...';
   const res=editingCare?await supabase.from('care_guides').update(row).eq('id',editingCare.id):await supabase.from('care_guides').insert(row);
   if(res.error){msg('careNotice','فشل الحفظ: '+res.error.message);console.error(res.error);btn.disabled=false;btn.textContent='حفظ التعليمات';return}
