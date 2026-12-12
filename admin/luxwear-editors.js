@@ -78,6 +78,7 @@ if(session){
  $('careSearch').oninput=renderCare;
  $('careSave').onclick=async()=>{
   const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());
+  row.code=row.code.toUpperCase();
   row.is_active=$('cgActive').checked;
   if(!row.code||!row.product_name){msg('careNotice','الكود واسم المنتج العربي مطلوبان.');return}
   const actionName=editingCare?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
