@@ -478,7 +478,7 @@ if (session) {
         $('engagementPages').innerHTML=rowsHtml(pages,[
           r=>'<strong>'+safe(r.page)+'</strong>',
           r=>'<strong>'+fmt(r.count)+'</strong>',
-          r=>(views.length?Math.round(r.count/views.length*100):0).toLocaleString('en-US')+'%'
+          r=>{const pct=views.length?Math.round(r.count/views.length*100):0;return '<div class="engagement-share"><span class="engagement-share-value">'+pct.toLocaleString('en-US')+'%</span><span class="engagement-share-track"><span class="engagement-share-fill" style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></span></div>';}
         ],'لا توجد صفحات مسجلة.');
 
         const sourceMap=new Map();
