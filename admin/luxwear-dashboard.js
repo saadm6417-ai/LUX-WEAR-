@@ -365,7 +365,7 @@ if (session) {
       try{value=decodeURIComponent(value);}catch(_){}
       value=value.split('?')[0].split('#')[0].replace(/\\/g,'/');
       const base=value.split('/').filter(Boolean).pop()||'/';
-      return pageNames[value]||pageNames['/'+base]||pageNames[base]||'صفحة أخرى';
+      return pageNames[value]||pageNames['/'+base]||pageNames[base]||(base.toLowerCase()==='lux-wear-'?'الصفحة الرئيسية':'صفحة أخرى');
     }
     function cleanHost(host){
       return String(host||'').trim().toLowerCase().replace(/^www\./,'');
@@ -434,8 +434,8 @@ if (session) {
       if(/instagram/.test(host)||/إنستجرام|انستجرام|instagram/.test(label))return 'instagram';
       if(/tiktok/.test(host)||/تيك توك|tiktok/.test(label))return 'tiktok';
       if(/facebook|fb\.me/.test(host)||/فيسبوك|facebook/.test(label))return 'facebook';
-      if(/whatsapp|wa\.me/.test(host)||/واتساب|whatsapp/.test(label))
-        return /قناة|channel/.test(label)?'whatsappChannel':'whatsapp';
+      if(/whatsapp|wa\.me/.test(host)||/واتساب|whatsapp|العروض والتحديثات/.test(label))
+        return /قناة|channel|العروض والتحديثات/.test(label)?'whatsappChannel':'whatsapp';
       return null;
     }
     async function readAll(table,columns,start,end){
