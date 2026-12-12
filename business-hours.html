@@ -49,7 +49,7 @@ document.getElementById('language').addEventListener('click',()=>{lang=lang==='a
 // Apply the selected language immediately, before the database request finishes.
 renderLanguage();
 mainStatus.textContent=words[lang].loading;
-await loadHours();if(Object.keys(weeklyHours).length===7)setInterval(updateStatus,30000);
+await loadHours();if(Object.keys(weeklyHours).length===7)setInterval(loadHours,30000);
 })();
 </script><script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
