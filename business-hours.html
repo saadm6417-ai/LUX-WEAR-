@@ -35,8 +35,7 @@
 <script src="./supabase-config.js?v=hours-db-live-20261213"></script>
 <script>
 (async()=>{
-const fallbackHours={0:{open:720,close:30,closed:false},1:{open:720,close:30,closed:false},2:{open:720,close:30,closed:false},3:{open:720,close:30,closed:false},4:{open:720,close:30,closed:false},5:{open:780,close:90,closed:false},6:{open:720,close:30,closed:false}};
-let weeklyHours={...fallbackHours};
+let weeklyHours={};
 let lang=localStorage.getItem('luxwear_language')||'ar';
 const cards=[...document.querySelectorAll('.day')],mainStatus=document.getElementById('mainStatus');
 const words={ar:{title:'مواعيد العمل',open:'المتجر مفتوح الآن، أهلاً وسهلاً بك ♥️',closed:'المتجر مغلق الآن، في انتظارك غداً يا صديقي ♥️',isClosed:'مغلق',isOpen:'مفتوح',closing:'يغلق عند',thanks:'شكراً لاختيارك',tagline:'نسعد بخدمتك دائماً',loading:'جارٍ تحميل مواعيد العمل...'},en:{title:'Business Hours',open:'We are open now. Welcome! ♥️',closed:'We are currently closed. See you tomorrow! ♥️',isClosed:'Closed',isOpen:'Open',closing:'Closes at',thanks:'Thank you for choosing us',tagline:'We are always happy to serve you',loading:'Loading business hours...'}};
@@ -48,7 +47,7 @@ cards.forEach(c=>{const isToday=Number(c.dataset.day)===today; c.classList.toggl
 async function loadHours(){try{if(!window.luxwearSupabase)throw new Error('Supabase client unavailable');const {data,error}=await window.luxwearSupabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time');if(error)throw error;if(!data||data.length!==7)throw new Error('Expected seven business-hour records');const loaded={};for(const row of data){loaded[Number(row.day_of_week)]={open:toMinutes(row.open_time),close:toMinutes(row.close_time),is_closed:!!row.is_closed}}for(let d=0;d<7;d++){if(!loaded[d])throw new Error('Missing day '+d)}weeklyHours=loaded;renderLanguage()}catch(error){console.error('Unable to load business hours from Supabase:',error);mainStatus.classList.add('closed');mainStatus.textContent=lang==='ar'?'تعذر تحميل مواعيد العمل حاليًا. يرجى المحاولة لاحقًا.':'Business hours are temporarily unavailable.'}}
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);renderLanguage()});
 mainStatus.textContent=words[lang].loading;
-await loadHours();renderLanguage();setInterval(updateStatus,30000);
+await loadHours();if(Object.keys(weeklyHours).length===7)setInterval(updateStatus,30000);
 })();
 </script><script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
