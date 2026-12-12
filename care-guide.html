@@ -44,15 +44,15 @@ async function show(scroll=true){
  if(!client){$('careError').textContent=lang==='ar'?'تعذر الاتصال بالخدمة حاليًا. حاول مرة أخرى بعد قليل.':'The service is temporarily unavailable. Please try again.';$('careError').style.display='block';return;}
  const button=$('findCare');button.disabled=true;
  try{
-  const {data:g,error}=await client.from('care_guides').select('code,product_name,material,washing_instructions,drying_instructions,ironing_instructions,warnings,is_active').ilike('code',code).eq('is_active',true).maybeSingle();
+  const {data:g,error}=await client.from('care_guides').select('code,product_name,material,washing_instructions,drying_instructions,ironing_instructions,warnings,product_name_en,material_en,washing_instructions_en,drying_instructions_en,ironing_instructions_en,warnings_en,is_active').ilike('code',code).eq('is_active',true).maybeSingle();
   if(error)throw error;
   if(!g){$('careError').textContent=words[lang].error;$('careError').style.display='block';return;}
-  $('careName').textContent=g.product_name|| (en?'Care instructions':'تعليمات العناية');
-  $('careDesc').textContent=g.material||'';
+  $('careName').textContent=(en?(g.product_name_en||g.product_name):(g.product_name||g.product_name_en))|| (en?'Care instructions':'تعليمات العناية');
+  $('careDesc').textContent=(en?(g.material_en||g.material):(g.material||g.material_en))||'';
   $('careCodeTag').textContent=g.code||code;
-  $('careWarning').textContent=g.warnings?(words[lang].warning+g.warnings):'';
+  const warningText=en?(g.warnings_en||g.warnings):(g.warnings||g.warnings_en);$('careWarning').textContent=warningText?(words[lang].warning+warningText):'';
   const labels=en?['Washing','Drying','Ironing']:['الغسيل والتنظيف','التجفيف','الكي'];
-  const values=[g.washing_instructions,g.drying_instructions,g.ironing_instructions];
+  const values=en?[g.washing_instructions_en||g.washing_instructions,g.drying_instructions_en||g.drying_instructions,g.ironing_instructions_en||g.ironing_instructions]:[g.washing_instructions||g.washing_instructions_en,g.drying_instructions||g.drying_instructions_en,g.ironing_instructions||g.ironing_instructions_en];
   const icons=['✧','◌','⌂'];
   $('careGrid').innerHTML=values.map((value,i)=>value?'<article class="tile"><div class="ico">'+icons[i]+'</div><b>'+labels[i]+'</b><p></p></article>':'').join('');
   [...$('careGrid').querySelectorAll('.tile p')].forEach((p,i)=>{const source=values.filter(Boolean);p.textContent=source[i]||''});
