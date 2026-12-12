@@ -319,6 +319,7 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #care .care-confirm-cancel{background:#302b2d;border:1px solid #51464a;color:#e7ded7}
 #care .care-confirm-ok{background:linear-gradient(110deg,#c6a16d,#e0c59b);border:1px solid #d8b887;color:#211a13;font-weight:700}
 #care .care-confirm-ok.danger{background:#7c3d43;border-color:#a75b62;color:#fff}
+#care .care-confirm-ok.message-ok,#care .care-confirm-ok.message-ok.danger{background:linear-gradient(110deg,#397d5b,#55a978);border:1px solid #70c391;color:#fff;font-weight:700}
 
 @media(max-width:760px){#care .care-page-head{padding:17px}#care .care-page-head h2{font-size:19px}#care .care-stats{gap:7px}#care .care-stat{padding:11px 9px}#care .care-stat strong{font-size:22px}#care .care-list-head{align-items:flex-start}#care .care-list-head .btn{padding:9px 10px;white-space:nowrap}#care .care-cards{gap:8px}#care .care-item{padding:11px}#care .care-item h4{font-size:12px}#care .care-item-desc{font-size:10px}#care .care-item-actions button{padding:7px}#care .care-dialog{padding:14px}}
 @media(max-width:430px){#care .care-stats{gap:6px}#care .care-stat{padding:10px 7px}#care .care-stat span{font-size:9px}#care .care-stat strong{font-size:19px}#care .care-stat small{font-size:8px}#care .care-cards{grid-template-columns:1fr}#care .care-preview-instructions{grid-template-columns:1fr}#care .care-form-grid{grid-template-columns:1fr}#care .care-list-head h3{font-size:13px}#care .care-list-head p{font-size:9px}}
@@ -705,7 +706,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-validation-modal-20261212"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-modal-green-no-keyboard-20261212"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
