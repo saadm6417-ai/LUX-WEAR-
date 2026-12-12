@@ -113,8 +113,8 @@ if(session){
   const missing=[];
   pairs.forEach(([ar,en,arName,enName])=>{
    const a=$(ar).value.trim(),e=$(en).value.trim();
-   if(a&&!e)missing.push('خانة "'+arName+'" بالإنجليزية فارغة، برجاء إدخالها.');
-   if(e&&!a)missing.push('خانة "'+enName+'" بالعربية فارغة، برجاء إدخالها.');
+   if(a&&!e)missing.push('خانة "'+enName+'" بالإنجليزية فارغة، برجاء إدخالها.');
+   if(e&&!a)missing.push('خانة "'+arName+'" بالعربية فارغة، برجاء إدخالها.');
   });
   if(!$('cgCode').value.trim())missing.unshift('كود العناية فارغ، برجاء إدخاله.');
   if(!$('cgName').value.trim()&&!$('cgNameEn').value.trim())missing.push('اسم المنتج مطلوب بالعربية والإنجليزية.');
