@@ -342,15 +342,6 @@ if (session) {
     if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
     const fmt=n=>Number(n||0).toLocaleString('en-US');
     const safe=value=>esc(value);
-    const pageItems=[
-      {path:'/',label:'الصفحة الرئيسية'},
-      {path:'/business-hours.html',label:'مواعيد العمل'},
-      {path:'/care-guide.html',label:'دليل العناية بالقطعة'},
-      {path:'/customer-review.html',label:'تقييم تجربتك'},
-      {path:'/policy.html',label:'سياسة الاستبدال والاسترجاع والضمان'},
-      {path:'/privacy.html',label:'سياسة الخصوصية'},
-      {path:'/terms.html',label:'شروط الاستخدام'}
-    ];
     const pageNames={
       '/':'الصفحة الرئيسية','/index.html':'الصفحة الرئيسية','index.html':'الصفحة الرئيسية',
       '/business-hours.html':'مواعيد العمل','business-hours.html':'مواعيد العمل',
@@ -365,7 +356,10 @@ if (session) {
       try{value=decodeURIComponent(value);}catch(_){}
       value=value.split('?')[0].split('#')[0].replace(/\\/g,'/');
       const base=value.split('/').filter(Boolean).pop()||'/';
-      return pageNames[value]||pageNames['/'+base]||pageNames[base]||(base.toLowerCase()==='lux-wear-'?'الصفحة الرئيسية':'صفحة أخرى');
+      if(pageNames[value]||pageNames['/'+base]||pageNames[base])return pageNames[value]||pageNames['/'+base]||pageNames[base];
+      if(base==='/'||!base||base.toLowerCase()==='index.html'||base.toLowerCase()==='lux-wear-')return 'الصفحة الرئيسية';
+      const slug=base.replace(/\\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').replace(/\\s+/g,' ').trim();
+      return slug?slug.replace(/\\b[a-z]/g,ch=>ch.toUpperCase()):'صفحة أخرى';
     }
     function cleanHost(host){return String(host||'').trim().toLowerCase().replace(/^www\\./,'');}
     function sourceLabel(host){
@@ -484,9 +478,9 @@ if (session) {
           return '<div class="engagement-source"><div class="engagement-source-top"><span class="engagement-dot" style="background:'+sourceColors[i%sourceColors.length]+'"></span><span class="engagement-source-name">'+safe(label)+'</span><b class="engagement-source-value">'+pct+'%</b></div><div class="engagement-track"><div class="engagement-fill" style="width:'+pct+'%"></div></div></div>';
         }).join(''):'<div class="engagement-notice">لا توجد مصادر زيارات مسجلة.</div>';
 
-        const pageCounts=new Map(pageItems.map(item=>[item.label,0]));
+        const pageCounts=new Map();
         views.forEach(row=>{const label=pageLabel(row.page_path);pageCounts.set(label,(pageCounts.get(label)||0)+1);});
-        const pages=pageItems.map(item=>({label:item.label,count:pageCounts.get(item.label)||0})).sort((x,y)=>y.count-x.count).slice(0,5);
+        const pages=[...pageCounts.entries()].map(([label,count])=>({label,count})).sort((x,y)=>y.count-x.count).slice(0,5);
         $('engagementPages').innerHTML=renderLines(pages,'لا توجد صفحات مسجلة.');
 
         const clickCounts=new Map();
