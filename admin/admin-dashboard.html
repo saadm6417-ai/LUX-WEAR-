@@ -404,44 +404,44 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 <section class="view" id="reviews"><h2>تقرير التقييمات</h2><div class="sub">إحصاءات تقييمات العملاء — فلترة حسب الفترة.</div><div class="filters"><div><label>من تاريخ</label><input type="date"></div><div><label>إلى تاريخ</label><input type="date"></div><button class="btn primary">عرض التقرير</button></div><div class="stats"><div class="card stat"><span class="label">الإجمالي</span><div class="num">—</div></div><div class="card stat"><span class="label">المعتمدة</span><div class="num">—</div></div><div class="card stat"><span class="label">قيد المراجعة</span><div class="num">—</div></div><div class="card stat"><span class="label">متوسط التقييم</span><div class="num">—</div></div></div><div class="empty">يتم تحميل أرقام هذا التقرير مباشرة من جدول تقييمات العملاء عند فتح لوحة التحكم.</div></section>
 <section class="view" id="surveys"><h2>استبيانات العملاء</h2><div class="sub">عرض ردود الاستبيان في جدول أفقي على نمط Excel، مع البحث والتصفية وفتح الرد الكامل.</div><div class="filters survey-tools"><div><label>بحث بالاسم أو الهاتف</label><input id="surveySearch" placeholder="اسم العميل أو رقم الهاتف"></div><div><label>من تاريخ</label><input id="surveyFrom" type="date"></div><div><label>إلى تاريخ</label><input id="surveyTo" type="date"></div><button class="btn" id="surveyFilter">تصفية</button></div><div class="notice">جارٍ الاتصال بقاعدة بيانات LUX WEAR...</div><div class="survey-wrap"><table class="survey-table"><thead><tr><th>اليوم</th><th>التاريخ</th><th>الوقت</th><th>اسم العميل</th><th>رقم الهاتف</th><th>كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟</th><th>كيف قمت بالشراء من LUX WEAR؟</th><th>كيف تعرّفت على LUX WEAR لأول مرة؟</th><th>ما مدى رضاك عن جودة المنتجات والخامات؟</th><th>كيف ترى أسعار منتجاتنا مقارنة بجودتها؟</th><th>كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟</th><th>هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟</th><th>من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟</th><th>ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟</th><th>هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟</th><th>ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="btn" id="surveyDetails">عرض</button></td></tr></tbody></table></div><div class="card survey-detail" id="surveyDetail"><h3>تفاصيل رد الاستبيان</h3><div class="rows"><div class="rowline"><span>كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟</span><strong>—</strong></div><div class="rowline"><span>كيف قمت بالشراء من LUX WEAR؟</span><strong>—</strong></div><div class="rowline"><span>كيف تعرّفت على LUX WEAR لأول مرة؟</span><strong>—</strong></div><div class="rowline"><span>ما مدى رضاك عن جودة المنتجات والخامات؟</span><strong>—</strong></div><div class="rowline"><span>كيف ترى أسعار منتجاتنا مقارنة بجودتها؟</span><strong>—</strong></div><div class="rowline"><span>كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟</span><strong>—</strong></div><div class="rowline"><span>هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟</span><strong>—</strong></div><div class="rowline"><span>من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟</span><strong>—</strong></div><div class="rowline"><span>ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟</span><strong>—</strong></div><div class="rowline"><span>هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟</span><strong>—</strong></div><div class="rowline"><span>ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟</span><strong>—</strong></div></div></div></section><section class="view" id="engagement">
  <style>
- #engagement{color:#f2e6dc}
- #engagement .engagement-shell{background:radial-gradient(ellipse at 50% 0%,#3a2923 0,#1a1310 38%,#100d0c 78%);color:#f2e6dc;border:1px solid #594237;border-radius:16px;padding:18px;min-height:620px}
+ #engagement{color:var(--text)}
+ #engagement .engagement-shell{background:linear-gradient(145deg,#15171b,#101114);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px;min-height:620px}
  #engagement .engagement-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
- #engagement .engagement-head h2{font-size:21px;margin:0 0 6px;color:#f2e6dc}
- #engagement .engagement-sub{font-size:11px;color:#b7a398}
- #engagement .engagement-brand{font-size:11px;letter-spacing:2px;color:#c8957d;margin-bottom:7px;font-weight:bold}
+ #engagement .engagement-head h2{font-size:21px;margin:0 0 6px;color:var(--text)}
+ #engagement .engagement-sub{font-size:11px;color:var(--muted)}
+ #engagement .engagement-brand{font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:7px;font-weight:bold}
  #engagement .engagement-period{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
- #engagement .engagement-period label{display:block;font-size:10px;color:#b7a398;margin-bottom:5px}
- #engagement .engagement-period input{background:#1b1512;border:1px solid #594237;border-radius:9px;padding:9px;color:#e0b59d;min-width:130px}
- #engagement .engagement-period .btn{background:#a77a66;color:#fff;border:1px solid #a77a66;border-radius:9px;padding:10px 12px;font-size:11px}
- #engagement .engagement-period .btn.secondary{background:#1b1512;color:#e0b59d;border-color:#594237}
+ #engagement .engagement-period label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+ #engagement .engagement-period input{background:#101215;border:1px solid #383a3e;border-radius:9px;padding:9px;color:var(--text);min-width:130px}
+ #engagement .engagement-period .btn{background:#24211b;color:var(--gold2);border:1px solid #5b4930;border-radius:9px;padding:10px 12px;font-size:11px}
+ #engagement .engagement-period .btn.secondary{background:#15171b;color:var(--gold2);border-color:var(--border)}
  #engagement .engagement-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
- #engagement .engagement-stat{background:#1b1512;border:1px solid #594237;border-radius:12px;padding:14px;min-width:0}
- #engagement .engagement-stat .label{font-size:10px;color:#b7a398}
- #engagement .engagement-stat .num{font-size:25px;font-weight:bold;color:#e0b59d;margin:11px 0 5px}
- #engagement .engagement-stat .foot{font-size:10px;color:#b7a398}
+ #engagement .engagement-stat{background:#15171b;border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+ #engagement .engagement-stat .label{font-size:10px;color:var(--muted)}
+ #engagement .engagement-stat .num{font-size:25px;font-weight:bold;color:var(--gold2);margin:11px 0 5px}
+ #engagement .engagement-stat .foot{font-size:10px;color:var(--muted)}
  #engagement .engagement-middle{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
- #engagement .engagement-panel{background:#1b1512;border:1px solid #594237;border-radius:12px;padding:15px;min-width:0}
+ #engagement .engagement-panel{background:#15171b;border:1px solid var(--border);border-radius:12px;padding:15px;min-width:0}
  #engagement .engagement-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}
- #engagement .engagement-panel-title{font-size:13px;font-weight:bold;color:#f2e6dc}
- #engagement .engagement-panel-head small{font-size:10px;color:#b7a398}
- #engagement .engagement-bars{height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;border-bottom:1px solid #594237;padding:0 4px}
+ #engagement .engagement-panel-title{font-size:13px;font-weight:bold;color:var(--text)}
+ #engagement .engagement-panel-head small{font-size:10px;color:var(--muted)}
+ #engagement .engagement-bars{height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;border-bottom:1px solid var(--border);padding:0 4px}
  #engagement .engagement-bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;flex:1;min-width:0}
- #engagement .engagement-bar{width:min(25px,70%);min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e0b59d,#c8957d)}
- #engagement .engagement-bar-label{font-size:9px;color:#b7a398;white-space:nowrap}
+ #engagement .engagement-bar{width:min(25px,70%);min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--gold2),#98764b)}
+ #engagement .engagement-bar-label{font-size:9px;color:var(--muted);white-space:nowrap}
  #engagement .engagement-source{margin:13px 0}
  #engagement .engagement-source-top{display:flex;align-items:center;gap:9px}
- #engagement .engagement-dot{width:9px;height:9px;border-radius:50%;background:#c8957d;flex-shrink:0}
+ #engagement .engagement-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex-shrink:0}
  #engagement .engagement-source-name{font-size:11px;flex:1}
- #engagement .engagement-source-value{font-size:11px;font-weight:bold;color:#e0b59d}
- #engagement .engagement-track{height:5px;background:#241a16;border-radius:5px;margin-top:7px;overflow:hidden}
- #engagement .engagement-fill{height:100%;background:linear-gradient(90deg,#c8957d,#c8957d);border-radius:5px}
+ #engagement .engagement-source-value{font-size:11px;font-weight:bold;color:var(--gold2)}
+ #engagement .engagement-track{height:5px;background:#292a2e;border-radius:5px;margin-top:7px;overflow:hidden}
+ #engagement .engagement-fill{height:100%;background:linear-gradient(90deg,#98764b,var(--gold2));border-radius:5px}
  #engagement .engagement-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
- #engagement .engagement-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #594237;font-size:10px}
+ #engagement .engagement-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);font-size:10px}
  #engagement .engagement-line:last-child{border:0}
- #engagement .engagement-line b{color:#e0b59d;white-space:nowrap}
- #engagement .engagement-rank{display:inline-flex;align-items:center;justify-content:center;background:#241a16;color:#e0b59d;border-radius:6px;width:22px;height:22px;margin-left:7px;flex-shrink:0}
- #engagement .engagement-notice{font-size:10px;color:#b7a398;margin-top:12px}
+ #engagement .engagement-line b{color:var(--gold2);white-space:nowrap}
+ #engagement .engagement-rank{display:inline-flex;align-items:center;justify-content:center;background:#24211b;color:var(--gold2);border-radius:6px;width:22px;height:22px;margin-left:7px;flex-shrink:0}
+ #engagement .engagement-notice{font-size:10px;color:var(--muted);margin-top:12px}
  @media(max-width:760px){#engagement .engagement-shell{padding:12px}#engagement .engagement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#engagement .engagement-middle{grid-template-columns:1fr}#engagement .engagement-bottom{grid-template-columns:1fr}#engagement .engagement-head h2{font-size:18px}#engagement .engagement-period{width:100%}#engagement .engagement-period>div{flex:1}#engagement .engagement-period input{width:100%;min-width:0}}
  </style>
  <div class="engagement-shell">
