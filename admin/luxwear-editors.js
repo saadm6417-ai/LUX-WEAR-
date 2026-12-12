@@ -43,8 +43,21 @@ if(session){
   $('careConfirmOk').textContent=confirmLabel;
   $('careConfirmOk').classList.toggle('danger',danger);
   $('careConfirmIcon').textContent=danger?'!':'✓';
+  $('careConfirmCancel').style.display='';
+  $('careConfirmOk').style.flex='1';
   $('careConfirmModal').style.display='flex';
   return new Promise(resolve=>{careConfirmResolve=resolve;});
+ }
+ function showCareMessage(title,description,danger=true){
+  $('careConfirmTitle').textContent=title;
+  $('careConfirmText').textContent=description;
+  $('careConfirmIcon').textContent=danger?'!':'i';
+  $('careConfirmOk').textContent='حسنًا';
+  $('careConfirmOk').classList.toggle('danger',danger);
+  $('careConfirmCancel').style.display='none';
+  $('careConfirmOk').style.flex='1 1 100%';
+  careConfirmResolve=null;
+  $('careConfirmModal').style.display='flex';
  }
  function closeCareConfirm(result){
   $('careConfirmModal').style.display='none';
@@ -99,11 +112,12 @@ if(session){
   if(!$('cgCode').value.trim())missing.unshift('كود العناية فارغ، برجاء إدخاله.');
   if(!$('cgName').value.trim()&&!$('cgNameEn').value.trim())missing.push('اسم المنتج مطلوب بالعربية والإنجليزية.');
   const box=$('careValidation');
+  box.hidden=true;box.textContent='';
   if(missing.length){
-   box.innerHTML='<strong>لا يمكن الحفظ قبل استكمال البيانات التالية:</strong><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-   box.hidden=false;return false;
+   showCareMessage('لا يمكن حفظ التعليمات','يرجى استكمال الخانات التالية قبل الحفظ:\n\n'+missing.map((x,i)=>(i+1)+'. '+x).join('\n'),true);
+   return false;
   }
-  box.hidden=true;box.textContent='';return true;
+  return true;
  }
  $('careArabicTab').onclick=()=>setCareLanguage('ar');
  $('careEnglishTab').onclick=()=>setCareLanguage('en');
@@ -132,11 +146,10 @@ if(session){
   let duplicateQuery=supabase.from('care_guides').select('id').ilike('code',row.code);
   if(editingCare)duplicateQuery=duplicateQuery.neq('id',editingCare.id);
   const {data:duplicates,error:duplicateError}=await duplicateQuery.limit(1);
-  if(duplicateError){msg('careNotice','تعذر التحقق من عدم تكرار الكود: '+duplicateError.message);console.error(duplicateError);return;}
+  if(duplicateError){showCareMessage('تعذر التحقق من الكود','حدثت مشكلة أثناء التأكد من أن الكود غير مستخدم.\nبرجاء المحاولة مرة أخرى.',true);console.error(duplicateError);return;}
   if(duplicates?.length){
-   const validation=$('careValidation');
-   validation.innerHTML='<strong>كود العناية مستخدم بالفعل.</strong><ul><li>برجاء إدخال كود مختلف قبل الحفظ.</li></ul>';
-   validation.hidden=false;$('cgCode').focus();return;
+   showCareMessage('كود العناية مستخدم بالفعل','الكود "'+row.code+'" مسجل من قبل.\nبرجاء إدخال كود مختلف للمتابعة.',true);
+   $('cgCode').focus();return;
   }
   const actionName=editingCare?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
   const publishState=row.is_active?'نشر الكود وإتاحته للعملاء':'حفظ الكود كمسودة دون إظهاره للعملاء';
