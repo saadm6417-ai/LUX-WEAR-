@@ -35,11 +35,19 @@
 <script src="./supabase-config.js?v=20261129"></script><script>
 (async()=>{
  const client=window.luxwearSupabase;if(!client){console.warn('LUX WEAR: Supabase client unavailable for business hours.');return}
- const lang=localStorage.getItem('luxwear_language')||'ar',cards=[...document.querySelectorAll('.day')],mainStatus=document.getElementById('mainStatus');
+ let lang=localStorage.getItem('luxwear_language')||'ar';const cards=[...document.querySelectorAll('.day')],mainStatus=document.getElementById('mainStatus');
  const defaults={store_status_mode:'auto',store_manual_status:'open',store_status_visible:'true',store_message_open_ar:'المتجر مفتوح الآن، أهلاً وسهلاً بك ♥️',store_message_open_en:'We are open now. Welcome! ♥️',store_message_closed_ar:'المتجر مغلق الآن، ننتظرك خلال مواعيد العمل ♥️',store_message_closed_en:'We are currently closed. See you during our business hours! ♥️',store_holiday_enabled:'false',store_holiday_message_ar:'اليوم إجازة، ننتظرك في أقرب يوم عمل.',store_holiday_message_en:'We are closed for the day. See you on our next working day.',store_show_next_open:'true',store_show_close_time:'true'};
  let hours=[],settings={...defaults};
  const parse=t=>{if(!t)return 0;const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
  const fmt=n=>{n=((n%1440)+1440)%1440;const h=Math.floor(n/60),m=n%60,s=h<12?(lang==='ar'?'صباحًا':'AM'):(lang==='ar'?'مساءً':'PM');return (h%12||12)+':'+String(m).padStart(2,'0')+' '+s};
+ function applyLanguage(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  const language=document.getElementById('language');if(language)language.textContent=lang==='ar'?'English':'العربية';
+  const title=document.getElementById('headingTitle');if(title)title.textContent=lang==='ar'?'مواعيد العمل':'Business Hours';
+  const thanks=document.getElementById('thanks');if(thanks)thanks.textContent=lang==='ar'?'شكراً لاختيارك':'Thank you for choosing us';
+  const tagline=document.getElementById('tagline');if(tagline)tagline.textContent=lang==='ar'?'نسعد بخدمتك دائماً':'We are always happy to serve you';
+  status();
+ }
  const msg=(open,holiday)=>{if(holiday&&settings.store_holiday_enabled==='true')return lang==='ar'?settings.store_holiday_message_ar:settings.store_holiday_message_en;return open?(lang==='ar'?settings.store_message_open_ar:settings.store_message_open_en):(lang==='ar'?settings.store_message_closed_ar:settings.store_message_closed_en)};
  function status(){
   if(!hours.length||!mainStatus)return;
@@ -60,9 +68,9 @@
   const [hr,sr]=await Promise.all([client.from('store_hours').select('*').order('day_of_week'),client.from('site_settings').select('*')]);
   if(!hr.error&&hr.data?.length)hours=hr.data;
   if(!sr.error)(sr.data||[]).forEach(x=>{if(Object.prototype.hasOwnProperty.call(settings,x.setting_key))settings[x.setting_key]=String(x.setting_value)});
-  status();
+  applyLanguage();
  }catch(e){console.error('Unable to load LUX WEAR business hours:',e)}
- document.getElementById('language')?.addEventListener('click',()=>setTimeout(status,0));
+ document.getElementById('language')?.addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);applyLanguage()});
  setInterval(status,30000);
 })();
 </script>
