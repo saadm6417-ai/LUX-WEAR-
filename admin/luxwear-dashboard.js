@@ -359,7 +359,7 @@ if (session) {
       return pageNames[value]||pageNames['/'+base]||pageNames[base]||'صفحة أخرى';
     }
     function sourceLabel(host){
-      const value=String(host||'').trim().toLowerCase().replace(/^www\\./,'');
+      const value=String(host||'').trim().toLowerCase();
       if(!value)return 'دخول مباشر / غير معروف';
       if(value.includes('facebook')||value==='fb.me'||value==='m.facebook.com')return 'فيسبوك';
       if(value.includes('instagram'))return 'إنستجرام';
