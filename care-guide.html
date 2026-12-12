@@ -44,7 +44,7 @@ async function show(scroll=true){
  if(!client){$('careError').textContent=lang==='ar'?'تعذر الاتصال بالخدمة حاليًا. حاول مرة أخرى بعد قليل.':'The service is temporarily unavailable. Please try again.';$('careError').style.display='block';return;}
  const button=$('findCare');button.disabled=true;
  try{
-  const {data:g,error}=await client.from('care_guides').select('code,product_name,material,washing_instructions,drying_instructions,ironing_instructions,warnings,is_active').eq('code',code).eq('is_active',true).maybeSingle();
+  const {data:g,error}=await client.from('care_guides').select('code,product_name,material,washing_instructions,drying_instructions,ironing_instructions,warnings,is_active').ilike('code',code).eq('is_active',true).maybeSingle();
   if(error)throw error;
   if(!g){$('careError').textContent=words[lang].error;$('careError').style.display='block';return;}
   $('careName').textContent=g.product_name|| (en?'Care instructions':'تعليمات العناية');
