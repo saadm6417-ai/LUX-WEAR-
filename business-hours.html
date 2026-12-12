@@ -31,16 +31,40 @@
 <article class="day" data-day="4"><b class="name" data-ar="الخميس" data-en="Thursday">الخميس</b><span class="time">12:00 PM – 12:30 AM</span><span class="status hidden-status"></span></article>
 <article class="day" data-day="5"><b class="name" data-ar="الجمعة" data-en="Friday">الجمعة</b><span class="time">1:00 PM – 1:30 AM</span><span class="status hidden-status"></span></article>
 </section><footer class="footer"><div class="ornament">✦</div><strong>LUX WEAR</strong><div class="ornament">✦</div><p id="thanks">شكراً لاختيارك</p><p id="tagline">نسعد بخدمتك دائماً</p></footer></main>
-<script>(()=>{
-const weeklyHours={0:{open:720,close:30},1:{open:720,close:30},2:{open:720,close:30},3:{open:720,close:30},4:{open:720,close:30},5:{open:780,close:90},6:{open:720,close:30}};
-let lang=localStorage.getItem('luxwear_language')||'ar';const cards=[...document.querySelectorAll('.day')],mainStatus=document.getElementById('mainStatus');
-const words={ar:{title:'مواعيد العمل',open:'المتجر مفتوح الآن، أهلاً وسهلاً بك ♥️',closed:'المتجر مغلق الآن، في انتظارك غداً يا صديقي ♥️',isClosed:'مغلق',isOpen:'مفتوح',closing:'يغلق عند',thanks:'شكراً لاختيارك',tagline:'نسعد بخدمتك دائماً'},en:{title:'Business Hours',open:'We are open now. Welcome! ♥️',closed:'We are currently closed. See you tomorrow! ♥️',isClosed:'Closed',isOpen:'Open',closing:'Closes at',thanks:'Thank you for choosing us',tagline:'We are always happy to serve you'}};
-function formatTime(total){const n=((total%1440)+1440)%1440,h=Math.floor(n/60),m=n%60,suffix=h<12?(lang==='ar'?'صباحًا':'AM'):(lang==='ar'?'مساءً':'PM');return `${h%12||12}:${String(m).padStart(2,'0')} ${suffix}`}
-function renderLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.getElementById('language').textContent=lang==='ar'?'English':'العربية';document.getElementById('headingTitle').textContent=words[lang].title;document.getElementById('thanks').textContent=words[lang].thanks;document.getElementById('tagline').textContent=words[lang].tagline;cards.forEach(c=>{const n=c.querySelector('.name');n.textContent=n.dataset[lang];const day=Number(c.dataset.day),hours=weeklyHours[day];c.querySelector('.time').textContent=`\u2066${formatTime(hours.open)}\u2069 - \u2066${formatTime(hours.close)}\u2069`});updateStatus()}
-function updateStatus(){const now=new Date(),today=now.getDay(),minute=now.getHours()*60+now.getMinutes(),prev=(today+6)%7;let open=false,until=0;if(minute>=weeklyHours[today].open){open=true;until=1440-minute+weeklyHours[today].close}else if(minute<weeklyHours[prev].close){open=true;until=weeklyHours[prev].close-minute}
-cards.forEach(c=>{const isToday=Number(c.dataset.day)===today;c.classList.toggle('today',isToday);c.classList.toggle('closed-day',isToday&&!open);const b=c.querySelector('.status');b.className='status hidden-status';b.textContent='';if(!isToday)return;b.className='status';if(!open){b.classList.add('closed');b.textContent=words[lang].isClosed}else if(until<=60){b.classList.add('soon');b.textContent=`${words[lang].closing} ${formatTime(minute+until)}`}else b.textContent=words[lang].isOpen});mainStatus.classList.toggle('closed',!open);mainStatus.textContent=open?words[lang].open:words[lang].closed}
-document.getElementById('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);renderLanguage()});renderLanguage();setInterval(updateStatus,30000);
-})();</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
-<script src="./supabase-config.js?v=20261129"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="./supabase-config.js?v=20261129"></script><script>
+(async()=>{
+ const client=window.luxwearSupabase;if(!client){console.warn('LUX WEAR: Supabase client unavailable for business hours.');return}
+ const lang=localStorage.getItem('luxwear_language')||'ar',cards=[...document.querySelectorAll('.day')],mainStatus=document.getElementById('mainStatus');
+ const defaults={store_status_mode:'auto',store_manual_status:'open',store_status_visible:'true',store_message_open_ar:'المتجر مفتوح الآن، أهلاً وسهلاً بك ♥️',store_message_open_en:'We are open now. Welcome! ♥️',store_message_closed_ar:'المتجر مغلق الآن، ننتظرك خلال مواعيد العمل ♥️',store_message_closed_en:'We are currently closed. See you during our business hours! ♥️',store_holiday_enabled:'false',store_holiday_message_ar:'اليوم إجازة، ننتظرك في أقرب يوم عمل.',store_holiday_message_en:'We are closed for the day. See you on our next working day.',store_show_next_open:'true',store_show_close_time:'true'};
+ let hours=[],settings={...defaults};
+ const parse=t=>{if(!t)return 0;const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+ const fmt=n=>{n=((n%1440)+1440)%1440;const h=Math.floor(n/60),m=n%60,s=h<12?(lang==='ar'?'صباحًا':'AM'):(lang==='ar'?'مساءً':'PM');return (h%12||12)+':'+String(m).padStart(2,'0')+' '+s};
+ const msg=(open,holiday)=>{if(holiday&&settings.store_holiday_enabled==='true')return lang==='ar'?settings.store_holiday_message_ar:settings.store_holiday_message_en;return open?(lang==='ar'?settings.store_message_open_ar:settings.store_message_open_en):(lang==='ar'?settings.store_message_closed_ar:settings.store_message_closed_en)};
+ function status(){
+  if(!hours.length||!mainStatus)return;
+  const now=new Date(),today=now.getDay(),minute=now.getHours()*60+now.getMinutes(),todayRow=hours.find(x=>Number(x.day_of_week)===today),prevRow=hours.find(x=>Number(x.day_of_week)===(today+6)%7);
+  let open=false,holiday=!!todayRow?.is_closed,remaining=0,nextText='';
+  if(settings.store_status_mode==='manual')open=settings.store_manual_status==='open';
+  else if(todayRow&&!todayRow.is_closed){const from=parse(todayRow.open_time),to=parse(todayRow.close_time);if(to>from&&minute>=from&&minute<to){open=true;remaining=to-minute}else if(to<=from&&minute>=from){open=true;remaining=1440-minute+to}}
+  if(settings.store_status_mode!=='manual'&&!open&&prevRow&&!prevRow.is_closed){const from=parse(prevRow.open_time),to=parse(prevRow.close_time);if(to<=from&&minute<to){open=true;remaining=to-minute;holiday=false}}
+  cards.forEach(c=>{const day=Number(c.dataset.day),row=hours.find(x=>Number(x.day_of_week)===day),isToday=day===today;c.classList.toggle('today',isToday);c.classList.toggle('closed-day',isToday&&!open);const name=c.querySelector('.name'),time=c.querySelector('.time'),badge=c.querySelector('.status');if(row&&time){time.textContent=row.is_closed?(lang==='ar'?'إجازة':'Closed'):(fmt(parse(row.open_time))+' – '+fmt(parse(row.close_time)))}if(name&&row){name.textContent=lang==='ar'?row.day_name_ar:row.day_name_en}if(badge){badge.className='status hidden-status';badge.textContent='';if(isToday){badge.className='status';if(!open){badge.classList.add('closed');badge.textContent=lang==='ar'?'مغلق':'Closed'}else if(remaining<=60){badge.classList.add('soon');badge.textContent=(lang==='ar'?'يغلق عند ':'Closes at ')+fmt(minute+remaining)}else badge.textContent=lang==='ar'?'مفتوح':'Open'}}});
+  mainStatus.classList.toggle('closed',!open);
+  if(settings.store_status_visible!=='true'){mainStatus.hidden=true;return}
+  mainStatus.hidden=false;let text=msg(open,holiday);
+  if(open&&settings.store_show_close_time==='true'&&remaining>0)text+=' · '+(lang==='ar'?'يغلق عند ':'Closes at ')+fmt(minute+remaining);
+  if(!open&&settings.store_show_next_open==='true'){for(let d=1;d<=7;d++){const row=hours.find(x=>Number(x.day_of_week)===(today+d)%7);if(row&&!row.is_closed){nextText=(lang==='ar'?' · يفتح ':' · Opens ')+fmt(parse(row.open_time));break}}text+=nextText}
+  mainStatus.textContent=text;
+ }
+ try{
+  const [hr,sr]=await Promise.all([client.from('store_hours').select('*').order('day_of_week'),client.from('site_settings').select('*')]);
+  if(!hr.error&&hr.data?.length)hours=hr.data;
+  if(!sr.error)(sr.data||[]).forEach(x=>{if(Object.prototype.hasOwnProperty.call(settings,x.setting_key))settings[x.setting_key]=String(x.setting_value)});
+  status();
+ }catch(e){console.error('Unable to load LUX WEAR business hours:',e)}
+ document.getElementById('language')?.addEventListener('click',()=>setTimeout(status,0));
+ setInterval(status,30000);
+})();
+</script>
 <script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
