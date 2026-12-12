@@ -342,6 +342,35 @@ if (session) {
     if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
     const fmt=n=>Number(n||0).toLocaleString('en-US');
     const safe=value=>esc(value);
+    const pageNames={
+      '/':'الرئيسية','/index.html':'الرئيسية','index.html':'الرئيسية',
+      '/business-hours.html':'مواعيد العمل','business-hours.html':'مواعيد العمل',
+      '/care-guide.html':'تعليمات العناية بالقطعة','care-guide.html':'تعليمات العناية بالقطعة',
+      '/customer-review.html':'تقييمك يهمنا','customer-review.html':'تقييمك يهمنا',
+      '/policy.html':'سياسة الاستبدال والاسترجاع والضمان','policy.html':'سياسة الاستبدال والاسترجاع والضمان',
+      '/privacy.html':'سياسة الخصوصية','privacy.html':'سياسة الخصوصية',
+      '/terms.html':'الشروط والأحكام','terms.html':'الشروط والأحكام'
+    };
+    function pageLabel(path){
+      let value=String(path||'').trim();
+      try{value=decodeURIComponent(value);}catch(_){}
+      value=value.split('?')[0].split('#')[0].replace(/\\/g,'/');
+      const base=value.split('/').filter(Boolean).pop()||'/';
+      return pageNames[value]||pageNames['/'+base]||pageNames[base]||'صفحة أخرى';
+    }
+    function sourceLabel(host){
+      const value=String(host||'').trim().toLowerCase().replace(/^www\\./,'');
+      if(!value)return 'دخول مباشر / غير معروف';
+      if(value.includes('facebook')||value==='fb.me'||value==='m.facebook.com')return 'فيسبوك';
+      if(value.includes('instagram'))return 'إنستجرام';
+      if(value.includes('tiktok'))return 'تيك توك';
+      if(value.includes('whatsapp')||value==='wa.me')return 'واتساب';
+      if(value.includes('google'))return 'جوجل';
+      if(value.includes('youtube')||value==='youtu.be')return 'يوتيوب';
+      if(value.includes('t.me')||value.includes('telegram'))return 'تيليجرام';
+      if(value.includes('bing'))return 'بينج';
+      return 'مواقع أخرى';
+    }
     async function readAll(table,columns,start,end){
       const all=[];let offset=0;const size=1000;
       while(true){
@@ -360,7 +389,7 @@ if (session) {
     }
     async function load(){
       if(notice)notice.textContent='جارٍ تحميل تقرير أداء الموقع...';
-      [ 'engagementVisitors','engagementSessions','engagementViews','engagementClicks' ].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
+      ['engagementVisitors','engagementSessions','engagementViews','engagementClicks'].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
       const a=from?.value?new Date(from.value+'T00:00:00'):null;
       let b=to?.value?new Date(to.value+'T00:00:00'):null;if(b)b.setDate(b.getDate()+1);
       if(a&&b&&b<=a){if(notice)notice.textContent='تاريخ النهاية يجب أن يكون بعد تاريخ البداية أو مساويًا له.';return;}
@@ -375,22 +404,30 @@ if (session) {
         $('engagementSessions').textContent=fmt(sessions);
         $('engagementViews').textContent=fmt(views.length);
         $('engagementClicks').textContent=fmt(events.length);
-        const pageMap=new Map();views.forEach(r=>pageMap.set(r.page_path,(pageMap.get(r.page_path)||0)+1));
+        const pageMap=new Map();
+        views.forEach(r=>{const label=pageLabel(r.page_path);pageMap.set(label,(pageMap.get(label)||0)+1);});
         const pages=[...pageMap.entries()].sort((x,y)=>y[1]-x[1]).slice(0,10);
-        $('engagementPages').innerHTML=rowsHtml(pages.map(([path,count])=>({path,count})),[
-          r=>safe(r.path),r=>fmt(r.count),r=>views.length?Math.round(r.count/views.length*100)+'%':'0%'
+        $('engagementPages').innerHTML=rowsHtml(pages.map(([page,count])=>({page,count})),[
+          r=>'<strong>'+safe(r.page)+'</strong>',r=>'<strong>'+fmt(r.count)+'</strong>',r=>(views.length?Math.round(r.count/views.length*100):0).toLocaleString('en-US')+'%'
         ],'لا توجد مشاهدات مسجلة في الفترة المحددة.');
-        const sourceMap=new Map();views.forEach(r=>{const host=r.referrer_host||'دخول مباشر / غير معروف';sourceMap.set(host,(sourceMap.get(host)||0)+1);});
+        const sourceMap=new Map();
+        views.forEach(r=>{const label=sourceLabel(r.referrer_host);sourceMap.set(label,(sourceMap.get(label)||0)+1);});
         const sources=[...sourceMap.entries()].sort((x,y)=>y[1]-x[1]).slice(0,10);
         $('engagementSources').innerHTML=rowsHtml(sources.map(([source,count])=>({source,count})),[
-          r=>safe(r.source),r=>fmt(r.count)
+          r=>safe(r.source),r=>'<strong>'+fmt(r.count)+'</strong>'
         ],'لا توجد مصادر دخول مسجلة.');
-        const actionMap=new Map();events.forEach(r=>{const key=r.element_label+'||'+r.page_path;const item=actionMap.get(key)||{label:r.element_label,path:r.page_path,count:0};item.count++;actionMap.set(key,item);});
+        const actionMap=new Map();
+        events.forEach(r=>{
+          const label=String(r.element_label||'تفاعل بدون اسم').trim()||'تفاعل بدون اسم';
+          const page=pageLabel(r.page_path);
+          const key=label+'||'+page;
+          const item=actionMap.get(key)||{label,page,count:0};item.count++;actionMap.set(key,item);
+        });
         const actions=[...actionMap.values()].sort((x,y)=>y.count-x.count).slice(0,15);
         $('engagementActions').innerHTML=rowsHtml(actions,[
-          r=>safe(r.label),r=>safe(r.path),r=>fmt(r.count)
+          r=>safe(r.label),r=>safe(r.page),r=>'<strong>'+fmt(r.count)+'</strong>'
         ],'لا توجد نقرات مسجلة حتى الآن.');
-        if(notice)notice.textContent='تم تحميل التقرير بنجاح. يتم احتساب الزوار والجلسات بمعرّفات عشوائية مجهولة، ولا يتم جمع بيانات النماذج الشخصية.'+(views.length>=50000||events.length>=50000?' تم الوصول إلى حد 50,000 سجل؛ قلّل الفترة لنتائج أدق.':'');
+        if(notice)notice.textContent='تم تحميل التقرير بنجاح. الزوار والجلسات محسوبون بمعرّفات عشوائية مجهولة، ولا يتم جمع بيانات النماذج الشخصية.'+(views.length>=50000||events.length>=50000?' تم الوصول إلى حد 50,000 سجل؛ قلّل الفترة لنتائج أدق.':'');
       }catch(error){
         console.error('LUX WEAR engagement report:',error);
         if(notice)notice.textContent='تعذر تحميل التقرير: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. تأكد من تنفيذ ملف website-analytics-setup.sql في Supabase.';
