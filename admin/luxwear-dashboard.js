@@ -476,9 +476,8 @@ if (session) {
         views.forEach(row=>{const label=pageLabel(row.page_path);pageCounts.set(label,(pageCounts.get(label)||0)+1);});
         const pages=pageItems.map(item=>({page:item.label,count:pageCounts.get(item.label)||0}));
         $('engagementPages').innerHTML=rowsHtml(pages,[
-          r=>'<strong>'+safe(r.page)+'</strong>',
-          r=>'<strong>'+fmt(r.count)+'</strong>',
-          r=>{const pct=views.length?Math.round(r.count/views.length*100):0;return '<div class="engagement-share"><span class="engagement-share-value">'+pct.toLocaleString('en-US')+'%</span><span class="engagement-share-track"><span class="engagement-share-fill" style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></span></div>';}
+          r=>{const pct=views.length?Math.round(r.count/views.length*100):0;return '<div class="engagement-page-info"><strong>'+safe(r.page)+'</strong><div class="engagement-page-share"><span class="engagement-share-value">'+pct.toLocaleString('en-US')+'%</span><span class="engagement-share-track"><span class="engagement-share-fill" style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></span></div></div>';},
+          r=>'<strong>'+fmt(r.count)+'</strong>'
         ],'لا توجد صفحات مسجلة.');
 
         const sourceMap=new Map();
