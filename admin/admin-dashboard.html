@@ -593,13 +593,15 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  <div class="care-modal" id="careEditor" style="display:none" role="dialog" aria-modal="true" aria-labelledby="careEditorTitle">
   <div class="care-dialog">
    <div class="care-dialog-head"><div><span class="care-eyebrow">LUX WEAR · CARE CODE</span><h3 id="careEditorTitle">تعليمات المنتج</h3></div><button class="care-close" id="careClose" type="button" aria-label="إغلاق">×</button></div>
+   <div class="care-form-grid" dir="rtl">
+    <div class="care-field" style="grid-column:1/-1"><label for="cgCode">كود العناية</label><input id="cgCode" autocomplete="off" placeholder="مثال: LW-101"></div>
+   </div>
    <div class="care-language-tabs" role="tablist" aria-label="لغة تعليمات العناية">
     <button type="button" class="active" id="careArabicTab" data-care-language="ar">العربية</button>
     <button type="button" id="careEnglishTab" data-care-language="en">English</button>
    </div>
    <div id="careArabicFields" class="care-language-fields" dir="rtl">
     <div class="care-form-grid">
-     <div class="care-field"><label for="cgCode">كود العناية</label><input id="cgCode" autocomplete="off" placeholder="مثال: LW-101"></div>
      <div class="care-field"><label for="cgName">اسم المنتج (عربي)</label><input id="cgName" placeholder="اسم المنتج"></div>
      <div class="care-field"><label for="cgMaterial">الخامة (عربي)</label><input id="cgMaterial" placeholder="نوع الخامة"></div>
     </div>
