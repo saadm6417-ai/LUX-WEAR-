@@ -558,7 +558,7 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 </section>
 <section class="view" id="care">
  <div class="care-page-head">
-  <div><div class="care-eyebrow">LUX WEAR · CARE MANAGEMENT</div><h2>تعليمات العناية بالقطع</h2><div class="sub">إدارة أكواد العناية وتعليمات الغسيل والتنظيف والتجفيف لكل خامة، بالعربية والإنجليزية بشكل مستقل.</div></div>
+  <div><div class="care-eyebrow">LUX WEAR · CARE MANAGEMENT</div><h2>تعليمات العناية بالقطع</h2><div class="sub">إدارة أكواد العناية وتعليمات الغسيل والتنظيف والتجفيف لكل خامة باللغة العربية.</div></div>
   <div class="care-head-mark" aria-hidden="true">✧</div>
  </div>
  <div class="care-stats">
@@ -576,27 +576,17 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
    <div class="care-form-grid">
     <div class="care-field"><label for="cgCode">كود العناية</label><input id="cgCode" autocomplete="off" placeholder="مثال: LW-101"></div>
     <div class="care-field"><label for="cgName">اسم المنتج (عربي)</label><input id="cgName" placeholder="اسم المنتج"></div>
-    <div class="care-field"><label for="cgNameEn">Product name (English)</label><input id="cgNameEn" placeholder="Product name"></div>
     <div class="care-field"><label for="cgMaterial">الخامة (عربي)</label><input id="cgMaterial" placeholder="نوع الخامة"></div>
-    <div class="care-field"><label for="cgMaterialEn">Material (English)</label><input id="cgMaterialEn" placeholder="Material"></div>
    </div>
-   <div class="care-language-title">تعليمات العناية</div>
-   <div class="care-language-tabs"><button type="button" class="active" data-care-lang="ar">العربية</button><button type="button" data-care-lang="en">English</button></div>
    <div class="care-lang-panel" id="careArabicPanel">
     <div class="care-field"><label for="cgWash">تعليمات الغسيل والتنظيف</label><textarea id="cgWash" rows="3"></textarea></div>
     <div class="care-field"><label for="cgDry">تعليمات التجفيف</label><textarea id="cgDry" rows="2"></textarea></div>
     <div class="care-field"><label for="cgIron">تعليمات الكي</label><textarea id="cgIron" rows="2"></textarea></div>
     <div class="care-field"><label for="cgWarnings">تحذيرات وملاحظات إضافية</label><textarea id="cgWarnings" rows="2"></textarea></div>
    </div>
-   <div class="care-lang-panel" id="careEnglishPanel" style="display:none">
-    <div class="care-field"><label for="cgWashEn">Washing and cleaning instructions</label><textarea id="cgWashEn" rows="3"></textarea></div>
-    <div class="care-field"><label for="cgDryEn">Drying instructions</label><textarea id="cgDryEn" rows="2"></textarea></div>
-    <div class="care-field"><label for="cgIronEn">Ironing instructions</label><textarea id="cgIronEn" rows="2"></textarea></div>
-    <div class="care-field"><label for="cgWarningsEn">Warnings and additional notes</label><textarea id="cgWarningsEn" rows="2"></textarea></div>
-   </div>
    <label class="care-active-toggle"><input type="checkbox" id="cgActive" checked> نشر الكود وإتاحته للعملاء</label>
    <div class="care-editor-actions"><button class="btn primary" id="careSave" type="button">حفظ التعليمات</button><button class="btn" id="careCancel" type="button">إلغاء</button></div>
-   <div class="care-editor-hint">يتم حفظ المحتوى العربي والإنجليزي كلٌ على حدة، دون ترجمة تلقائية.</div>
+   <div class="care-editor-hint">اكتب تعليمات العناية باللغة العربية، ويمكن للعميل ترجمة صفحة الموقع إلى الإنجليزية.</div>
   </div>
  </div>
  <div class="care-preview-card" id="carePreview">
