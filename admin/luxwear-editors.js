@@ -41,6 +41,7 @@ if(session){
   $('careConfirmTitle').textContent=title;
   $('careConfirmText').textContent=description;
   $('careConfirmOk').textContent=confirmLabel;
+  $('careConfirmOk').classList.remove('message-ok');
   $('careConfirmOk').classList.toggle('danger',danger);
   $('careConfirmIcon').textContent=danger?'!':'✓';
   $('careConfirmCancel').style.display='';
@@ -53,11 +54,15 @@ if(session){
   $('careConfirmText').textContent=description;
   $('careConfirmIcon').textContent=danger?'!':'i';
   $('careConfirmOk').textContent='حسنًا';
-  $('careConfirmOk').classList.toggle('danger',danger);
+  $('careConfirmOk').classList.remove('danger');
+  $('careConfirmOk').classList.add('message-ok');
   $('careConfirmCancel').style.display='none';
   $('careConfirmOk').style.flex='1 1 100%';
   careConfirmResolve=null;
+  const focused=document.activeElement;
+  if(focused&&focused!==document.body&&typeof focused.blur==='function')focused.blur();
   $('careConfirmModal').style.display='flex';
+  $('careConfirmOk').focus({preventScroll:true});
  }
  function closeCareConfirm(result){
   $('careConfirmModal').style.display='none';
@@ -130,7 +135,7 @@ if(session){
   $('careEditor').style.setProperty('display','flex','important');
   $('careEditorTitle').textContent=row?'تعديل تعليمات العناية':'إضافة كود عناية جديد';
   $('careEditor').scrollTop=0;
-  $('cgCode').focus();
+  if(!window.matchMedia('(pointer: coarse)').matches)$('cgCode').focus();
  }
  function closeCare(){$('careEditor').style.setProperty('display','none','important')}
  $('careNew').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openCare(null);});
