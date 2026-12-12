@@ -1,11 +1,10 @@
 /* LUX WEAR anonymous website analytics.
-   Stores only a random browser visitor ID, tab session ID, path, and referrer host.
-   No names, phone numbers, IP addresses, query strings, or full referrer URLs. */
+   Records page views and button/link clicks only. Never reads form fields or personal input. */
 (function () {
   'use strict';
   const db = window.luxwearSupabase;
   if (!db || typeof db.from !== 'function') {
-    console.warn('LUX WEAR analytics: Supabase is not available; page view was not recorded.');
+    console.warn('LUX WEAR analytics: Supabase is not available; tracking skipped.');
     return;
   }
   function makeId() {
@@ -23,30 +22,49 @@
         storage.setItem(key, value);
       }
       return value;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
-  let visitorId, sessionId;
-  try {
-    visitorId = getId(window.localStorage, 'luxwear_analytics_visitor_v1');
-    sessionId = getId(window.sessionStorage, 'luxwear_analytics_session_v1');
-  } catch (_) {}
+  const visitorId = getId(window.localStorage, 'luxwear_analytics_visitor_v1');
+  const sessionId = getId(window.sessionStorage, 'luxwear_analytics_session_v1');
   if (!visitorId || !sessionId) {
-    console.warn('LUX WEAR analytics: browser storage is unavailable; skipped this view to avoid inaccurate visitor counts.');
+    console.warn('LUX WEAR analytics: browser storage unavailable; tracking skipped.');
     return;
   }
-  const path = (window.location.pathname || '/').slice(0, 512);
+  const pagePath = (window.location.pathname || '/').slice(0, 512);
   let referrerHost = '';
-  try {
-    if (document.referrer) referrerHost = new URL(document.referrer).hostname.slice(0, 255);
-  } catch (_) {}
+  try { if (document.referrer) referrerHost = new URL(document.referrer).hostname.slice(0, 255); } catch (_) {}
   db.from('website_page_views').insert({
-    visitor_id: visitorId,
-    session_id: sessionId,
-    page_path: path,
+    visitor_id: visitorId, session_id: sessionId, page_path: pagePath,
     referrer_host: referrerHost || null
   }).then(({ error }) => {
-    if (error) console.warn('LUX WEAR analytics: page view was not recorded.', error.message);
+    if (error) console.warn('LUX WEAR analytics: page view not recorded.', error.message);
   }).catch(error => console.warn('LUX WEAR analytics: page view request failed.', error));
+
+  // Track only the visible label and type of clicked controls; never inspect form values.
+  document.addEventListener('click', event => {
+    const target = event.target && event.target.closest
+      ? event.target.closest('a,button,[role="button"],input[type="submit"]') : null;
+    if (!target || target.disabled || target.getAttribute('aria-hidden') === 'true') return;
+    const label = String(target.dataset.analyticsLabel || target.getAttribute('aria-label') ||
+      target.getAttribute('title') || target.innerText || target.textContent || target.id || '')
+      .replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!label) return;
+    let destinationHost = null;
+    if (target.tagName === 'A' && target.href) {
+      try {
+        const destination = new URL(target.href, window.location.href);
+        if (destination.hostname !== window.location.hostname) destinationHost = destination.hostname.slice(0, 255);
+      } catch (_) {}
+    }
+    db.from('website_events').insert({
+      visitor_id: visitorId, session_id: sessionId, page_path: pagePath,
+      event_type: 'click',
+      element_type: target.tagName.toLowerCase() === 'input' ? 'submit' : target.tagName.toLowerCase(),
+      element_label: label,
+      element_id: String(target.id || '').slice(0, 120) || null,
+      destination_host: destinationHost
+    }).then(({ error }) => {
+      if (error) console.warn('LUX WEAR analytics: click not recorded.', error.message);
+    }).catch(error => console.warn('LUX WEAR analytics: click request failed.', error));
+  }, true);
 })();
