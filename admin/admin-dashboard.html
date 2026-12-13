@@ -706,7 +706,7 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
   </div>
   <div class="hours-save-bar"><div class="hours-save-copy"><span class="hours-save-symbol">✓</span><div><strong>كل شيء جاهز؟</strong><small>احفظ التغييرات لتطبيقها على الموقع مباشرة.</small></div></div><button type="button" class="btn primary" id="hoursSaveAll">حفظ جميع التعديلات <span>←</span></button></div>
  </div>
- <div class="hours-confirm-modal" id="hoursConfirmModal" role="dialog" aria-modal="true" aria-labelledby="hoursConfirmTitle"><div class="hours-confirm-box"><div class="hours-confirm-icon" id="hoursConfirmIcon">?</div><h3 id="hoursConfirmTitle">تأكيد العملية</h3><p id="hoursConfirmText">هل تريد تنفيذ العملية؟</p><div class="hours-confirm-actions"><button type="button" class="btn" id="hoursConfirmCancel">رجوع</button><button type="button" class="btn primary" id="hoursConfirmOk">تأكيد</button></div></div></div>
+ <div class="hours-confirm-modal" id="hoursConfirmModal" role="dialog" aria-modal="true" aria-labelledby="hoursConfirmTitle"><div class="hours-confirm-box"><button type="button" class="hours-confirm-close" id="hoursConfirmClose" aria-label="إغلاق">×</button><div class="hours-confirm-icon" id="hoursConfirmIcon">?</div><h3 id="hoursConfirmTitle">تأكيد العملية</h3><p id="hoursConfirmText">هل تريد تنفيذ العملية؟</p><div class="hours-confirm-actions"><button type="button" class="btn" id="hoursConfirmCancel">رجوع</button><button type="button" class="btn primary" id="hoursConfirmOk">تأكيد</button></div></div></div>
 </section><section class="view" id="content"><h2>محتوى الصفحات</h2><div class="sub">تحرير محتوى الصفحات المحفوظ في قاعدة البيانات مع الحفاظ على بنية البيانات الحالية.</div><div class="notice" id="contentNotice">جارٍ تحميل محتوى الصفحات...</div><div class="filters"><select id="contentSelect"><option value="">اختر الصفحة</option></select></div><div class="card" id="contentEditor" style="display:none"><label>عنوان الصفحة</label><input id="contentTitle"><label>المحتوى (JSON)</label><textarea id="contentPayload" rows="16" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="contentPublished"> منشور</label><button class="btn primary" id="contentSave">حفظ التعديلات</button></div><div class="notice">محرر JSON يحافظ على الحقول الموجودة كما هي؛ لا يترجم أو يغيّر الإنجليزية تلقائيًا.</div><div class="card"><h3>إعدادات الموقع</h3><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></div></section><section class="view" id="policy"><h2>السياسات والضمان</h2><div class="sub">تحرير سجل السياسة الموجود في محتوى الموقع.</div><div class="notice" id="policyNotice">جارٍ تحميل السياسة...</div><div class="card" id="policyEditor" style="display:none"><label>عنوان السياسة</label><input id="policyTitle"><label>المحتوى (JSON)</label><textarea id="policyPayload" rows="18" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="policyPublished"> منشور</label><button class="btn primary" id="policySave">حفظ السياسة</button></div></section>
 <section class="view" id="store"><h2>إدارة المتجر الإلكتروني</h2><div class="sub">إدارة المنتجات والمخزون والطلبات وإعدادات المتجر، مع حفظ البيانات مركزيًا في قاعدة بيانات LUX WEAR.</div>
 <div class="stats"><div class="card stat"><span class="label">المنتجات المسجلة</span><div class="num" id="storeProductCount">0</div></div><div class="card stat"><span class="label">المنتجات المنشورة</span><div class="num" id="storePublishedCount">0</div></div><div class="card stat"><span class="label">قيمة المخزون (تقريبية)</span><div class="num" id="storeStockValue">0</div></div><div class="card stat"><span class="label">طلبات المتجر</span><div class="num" id="storeOrderCount">0</div></div></div>
@@ -897,5 +897,56 @@ document.addEventListener('pointerdown',event=>{
 @media(max-width:390px){#hours .hours-stats{gap:5px}#hours .hours-stat{padding:10px 7px}#hours .hours-stat-top{font-size:8px}#hours .hours-stat strong{font-size:17px}#hours .hours-tabs button span{display:none}#hours .hours-day-card{min-height:105px}}
 
 
+
+/* LUX WEAR · approved weekly-hours layout refinement */
+#hours .hours-day-grid{display:flex!important;flex-direction:column!important;gap:10px!important}
+#hours .hours-day-card{width:100%;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:15px 17px!important;text-align:right!important;border:1px solid rgba(212,154,165,.42)!important;border-radius:13px!important;background:linear-gradient(110deg,#1b1a1d 0%,#211c20 100%)!important;transform:none!important}
+#hours .hours-day-card:hover{transform:translateY(-1px)!important;border-color:rgba(212,154,165,.72)!important;background:linear-gradient(110deg,#242024 0%,#292126 100%)!important}
+#hours .hours-day-card.selected{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px rgba(198,163,106,.2)!important;background:linear-gradient(110deg,#29231d 0%,#241e20 100%)!important}
+#hours .hours-day-card .hours-day-info{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;flex:1}
+#hours .hours-day-card strong{font-size:16px!important;color:#f4eee8!important;font-weight:700}
+#hours .hours-day-card small{font-size:13px!important;color:#c2b8b3!important;line-height:1.8!important;min-height:0!important}
+#hours .hours-day-badge{margin-top:2px!important;padding:5px 10px!important;font-size:11px!important}
+#hours .hours-day-edit{order:2;flex:0 0 auto;border:1px solid rgba(198,163,106,.55)!important;border-radius:8px!important;background:rgba(198,163,106,.12)!important;color:var(--gold2)!important;padding:9px 16px!important;font-size:13px!important;font-weight:700!important;min-width:78px}
+#hours .hours-day-edit:hover{background:rgba(198,163,106,.22)!important;border-color:var(--gold)!important}
+#hours .hours-day-modal-close,#hours .hours-confirm-close{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,154,165,.5);background:#211d20;color:#e1c38e;font-size:22px;line-height:1;cursor:pointer;transition:.2s}
+#hours .hours-day-modal-close:hover,#hours .hours-confirm-close:hover{background:#3a2a2d;border-color:var(--gold)}
+#hours .hours-confirm-box{position:relative;padding:30px 25px 25px!important}
+#hours .hours-confirm-close{position:absolute;left:14px;top:14px}
+#hours .hours-confirm-box h3{font-size:19px!important}
+#hours .hours-confirm-box p{font-size:14px!important}
+#hours .hours-confirm-actions .btn{font-size:13px!important;min-height:42px!important}
+#hours .hours-page-head .hours-head-copy h2{font-size:27px!important}
+#hours .hours-head-copy p,#hours .hours-panel-heading p{font-size:13px!important}
+#hours .hours-stat-top{font-size:13px!important}
+#hours .hours-stat strong{font-size:29px!important}
+#hours .hours-stat small{font-size:11px!important}
+#hours .hours-tabs button{font-size:13px!important;padding:11px 14px!important}
+#hours .hours-panel-heading h3{font-size:20px!important}
+#hours .hours-panel-foot p,#hours .hours-notice{font-size:12px!important}
+#hours .hours-day-modal-head h3{font-size:20px!important}
+#hours .hours-day-modal-head p,#hours .hours-hint{font-size:12px!important}
+#hours .hours-day-holiday strong{font-size:13px!important}
+#hours .hours-day-holiday small{font-size:11px!important}
+#hours .hours-period-top{font-size:13px!important}
+#hours .hours-period label,#hours .hours-form-grid label{font-size:12px!important}
+#hours .hours-period input,#hours .hours-day-modal-box input,#hours .hours-editor-card input,#hours .hours-editor-card select,#hours .hours-editor-card textarea{font-size:14px!important;min-height:42px}
+#hours .hours-day-modal-tools .btn,#hours .hours-day-modal-actions .btn,#hours .hours-copy-btn,#hours .hours-save-bar .btn,#hours .hours-editor-card .btn{font-size:13px!important}
+#hours .hours-save-copy strong{font-size:14px!important}
+#hours .hours-save-copy small{font-size:11px!important}
+@media(max-width:760px){
+ #hours .hours-day-grid{display:flex!important;flex-direction:column!important;gap:9px!important}
+ #hours .hours-day-card{padding:13px 12px!important;gap:9px!important}
+ #hours .hours-day-card strong{font-size:15px!important}
+ #hours .hours-day-card small{font-size:12px!important}
+ #hours .hours-day-edit{min-width:72px;padding:9px 12px!important;font-size:12px!important}
+ #hours .hours-page-head .hours-head-copy h2{font-size:23px!important}
+ #hours .hours-stat-top{font-size:11px!important}
+ #hours .hours-stat strong{font-size:23px!important}
+ #hours .hours-stat small{font-size:9px!important}
+ #hours .hours-tabs button{font-size:12px!important}
+ #hours .hours-panel-heading h3{font-size:18px!important}
+ #hours .hours-day-modal-box{width:calc(100% - 16px)!important}
+}
 </style>
 </body></html>
