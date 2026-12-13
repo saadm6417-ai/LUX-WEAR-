@@ -178,14 +178,41 @@ if(session){
  he('hoursCopySunday').onclick=async()=>{if(!await hConfirm('نسخ مواعيد الأحد','سيتم استبدال مواعيد باقي الأيام بمواعيد الأحد. هل تريد المتابعة؟','نسخ المواعيد'))return;for(let i=1;i<7;i++)hConfig.weekly[i]=JSON.parse(JSON.stringify(hConfig.weekly[0]));hDaysRender();hStats();hNote('تم نسخ مواعيد الأحد إلى باقي الأيام في المسودة.')};
  he('hoursSpecialType').onchange=()=>he('hoursSpecialTimes').hidden=he('hoursSpecialType').value!=='custom';
  he('hoursAddSpecial').onclick=()=>{let name=he('hoursSpecialName').value.trim(),from=he('hoursSpecialFrom').value,to=he('hoursSpecialTo').value||from,type=he('hoursSpecialType').value,open=he('hoursSpecialOpen').value,close=he('hoursSpecialClose').value;if(!name||!from||!to||to<from||(type==='custom'&&(!open||!close||open===close))){hNote('راجع اسم الاستثناء والتواريخ والأوقات المطلوبة.');return}hConfig.specials.push({id:'sp-'+Date.now(),name,from,to,type,open,close});he('hoursSpecialName').value='';he('hoursSpecialFrom').value='';he('hoursSpecialTo').value='';hSpecialRender();hStats();hNote('تمت إضافة الاستثناء إلى المسودة.')};
- document.querySelectorAll('[data-hours-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-hours-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-hours-panel]').forEach(x=>x.classList.toggle('active',x.dataset.hoursPanel===b.dataset.hoursTab))});
+ const hTabButtons=[...document.querySelectorAll('[data-hours-tab]')],hPanels=[...document.querySelectorAll('[data-hours-panel]')];
+ function hShowTab(name){hTabButtons.forEach(x=>{const active=x.dataset.hoursTab===name;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});hPanels.forEach(x=>{const active=x.dataset.hoursPanel===name;x.classList.toggle('active',active);x.style.display=active?'block':'none'});}
+ hTabButtons.forEach(b=>{b.type='button';b.setAttribute('role','tab');b.onclick=event=>{event.preventDefault();event.stopPropagation();hShowTab(b.dataset.hoursTab)}});hShowTab('weekly');
  for(const id of ['hoursManualClosed','hoursManualFrom','hoursManualTo','hoursClosedMessageAr','hoursClosedMessageEn','hoursMsgArOpen','hoursMsgArSoon','hoursMsgArClosed','hoursMsgEnOpen','hoursMsgEnSoon','hoursMsgEnClosed','hoursHighlightToday','hoursAutoRefresh','hoursOvernight'])he(id).addEventListener('change',hRead);
  async function hGet(key){let {data,error}=await supabase.from('site_settings').select('setting_value').eq('setting_key',key).maybeSingle();if(error)throw error;return data?.setting_value??''}
  async function hPut(key,value){let {data,error}=await supabase.from('site_settings').select('setting_key').eq('setting_key',key).maybeSingle();if(error)throw error;let result=data?await supabase.from('site_settings').update({setting_value:value}).eq('setting_key',key):await supabase.from('site_settings').insert({setting_key:key,setting_value:value});if(result.error)throw result.error}
- async function hLoad(){try{hNote('جارٍ تحميل المواعيد الحالية من الموقع...');let [{data:rows,error},raw]=await Promise.all([supabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time').order('day_of_week'),hGet('store_hours_advanced')]);if(error)throw error;if(!rows||rows.length!==7)throw new Error('سجلات جدول store_hours لا تحتوي على الأيام السبعة.');let v=raw?JSON.parse(raw):null;if(v?.weekly?.length===7)hConfig=hNormalize(v);else{hConfig=hDefault();hConfig.weekly=hDays.map(([n,id])=>{let r=rows.find(x=>+x.day_of_week===id);return r?{closed:!!r.is_closed,periods:r.is_closed?[]:[{from:String(r.open_time).slice(0,5),to:String(r.close_time).slice(0,5)}]}:{closed:true,periods:[]}})}let draft=await hGet('store_hours_draft');if(draft){try{let d=JSON.parse(draft);if(d.weekly?.length===7)hConfig=hNormalize(d)}catch(e){console.warn(e)}}hFill();hDaysRender();hSpecialRender();hHistoryRender();hStats();hNote(draft?'تم تحميل آخر مسودة محفوظة. لم يتم نشرها للعملاء.':'تم تحميل مواعيد العمل الحالية بنجاح.')}catch(e){console.error(e);hNote('تعذر تحميل المواعيد: '+e.message)}}
+ async function hLoad(){
+  // Render the seven-day editor immediately; database/settings failures must not hide the day cards.
+  hDaysRender();hStats();hNote('جارٍ تحميل المواعيد الحالية من الموقع...');
+  try{
+   const {data:rows,error}=await supabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time').order('day_of_week');
+   if(error)throw error;
+   if(!rows||rows.length!==7)throw new Error('سجلات جدول store_hours لا تحتوي على الأيام السبعة.');
+   const loaded=hDays.map(([name,id])=>{const r=rows.find(x=>Number(x.day_of_week)===id);if(!r)throw new Error('اليوم '+name+' غير موجود في جدول store_hours.');return {closed:!!r.is_closed,periods:r.is_closed?[]:[{from:String(r.open_time||'12:00').slice(0,5),to:String(r.close_time||'23:30').slice(0,5)}]}});
+   hConfig.weekly=loaded;
+   // Advanced settings and drafts are optional; failure here must not block the weekly schedule.
+   try{
+    const raw=await hGet('store_hours_advanced');
+    if(raw){const parsed=typeof raw==='string'?JSON.parse(raw):raw;if(parsed?.weekly?.length===7)hConfig=hNormalize(parsed)}
+   }catch(e){console.warn('Advanced business-hours settings could not be loaded:',e)}
+   try{
+    const draftRaw=await hGet('store_hours_draft');
+    if(draftRaw){const draft=typeof draftRaw==='string'?JSON.parse(draftRaw):draftRaw;if(draft?.weekly?.length===7)hConfig=hNormalize(draft)}
+   }catch(e){console.warn('Business-hours draft could not be loaded:',e)}
+   hFill();hDaysRender();hSpecialRender();hHistoryRender();hStats();
+   hNote('تم تحميل مواعيد العمل. راجع الجدول قبل إجراء أي تعديل.');
+  }catch(e){
+   console.error('Business-hours weekly schedule load failed:',e);
+   hFill();hDaysRender();hSpecialRender();hHistoryRender();hStats();
+   hNote('تعذر تحميل المواعيد المنشورة من قاعدة البيانات: '+e.message+' — يعرض القسم البيانات الافتراضية مؤقتًا، ولا تنشرها قبل مراجعة الاتصال.');
+  }
+ }
  async function hDraft(){hRead();let b=he('hoursSaveDraft');b.disabled=true;b.textContent='جارٍ الحفظ...';try{await hPut('store_hours_draft',JSON.stringify(hConfig));hNote('تم حفظ المسودة في قاعدة البيانات. لم تتغير المواعيد المنشورة.');he('hoursSaveState').textContent='تم حفظ مسودة غير منشورة.'}catch(e){hNote('تعذر حفظ المسودة: '+e.message)}b.disabled=false;b.textContent='حفظ كمسودة'}
  async function hPublish(){hRead();if(hConfig.weekly.some(x=>!x.closed&&(!x.periods.length||x.periods.some(p=>!p.from||!p.to||p.from===p.to)))){hNote('راجع الجدول الأسبوعي؛ كل يوم مفتوح يجب أن يحتوي على فترة صحيحة.');return}if(hConfig.manualCloseFrom&&hConfig.manualCloseTo&&hConfig.manualCloseTo<hConfig.manualCloseFrom){hNote('نهاية الإغلاق المؤقت يجب أن تكون بعد وقت البداية.');return}if(!await hConfirm('تأكيد نشر مواعيد العمل','سيتم تحديث المواعيد والرسائل الظاهرة للعملاء على الموقع الرسمي. هل تريد النشر الآن؟','نشر المواعيد'))return;let b=he('hoursPublish');b.disabled=true;b.textContent='جارٍ النشر...';try{let {data:rows,error}=await supabase.from('store_hours').select('day_of_week');if(error)throw error;if(!rows||rows.length!==7)throw new Error('تعذر التحقق من سجلات الأيام السبعة.');for(let [name,id] of hDays){let v=hConfig.weekly[id],p=v.periods[0]||{from:'12:00',to:'12:00'};let res=await supabase.from('store_hours').update({is_closed:v.closed,open_time:p.from,close_time:p.to}).eq('day_of_week',id);if(res.error)throw res.error}hConfig.history.unshift({action:'نشر مواعيد العمل وتحديث إعدادات الموقع',by:session?.user?.email||'مدير المتجر',at:new Date().toISOString()});hConfig.history=hConfig.history.slice(0,20);await hPut('store_hours_advanced',JSON.stringify(hConfig));try{await hPut('store_hours_draft','')}catch(e){console.warn(e)}hHistoryRender();hNote('تم نشر مواعيد العمل بنجاح. ستظهر التغييرات للعملاء على صفحة الموقع.');he('hoursSaveState').textContent='آخر نشر: '+new Date().toLocaleString('ar-EG')}catch(e){console.error(e);hNote('فشل نشر المواعيد: '+e.message+' — لم يتم تأكيد اكتمال النشر.')}b.disabled=false;b.textContent='نشر المواعيد'}
- he('hoursSaveDraft').onclick=hDraft;he('hoursPublish').onclick=hPublish;he('hoursSpecialType').dispatchEvent(new Event('change'));hLoad();
+ he('hoursSaveDraft').onclick=hDraft;he('hoursPublish').onclick=hPublish;he('hoursSpecialType').dispatchEvent(new Event('change'));hDaysRender();hStats();hLoad();
 
  await Promise.all([loadCare(),loadContent(),loadPolicy(),loadSettings()]);
 }
