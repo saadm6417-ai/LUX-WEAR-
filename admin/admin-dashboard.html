@@ -1093,5 +1093,116 @@ document.addEventListener('pointerdown',event=>{
  #hours .hours-panel-heading h3{font-size:18px!important}
  #hours .hours-day-modal-box{width:calc(100% - 16px)!important}
 }
+
+/* LUX WEAR working-hours redesign: clean compact layout, preserving existing controls and data bindings */
+#hours{--h-line:rgba(198,163,106,.20);--h-accent:#c6a36a;--h-accent-soft:#e1c38e;color:#f1eee8}
+#hours .hours-page-head{border:0;border-bottom:1px solid var(--h-line);padding:4px 2px 20px;margin-bottom:18px}
+#hours .hours-eyebrow{color:#b99a73;letter-spacing:1.5px}
+#hours .hours-eyebrow-dot{background:#c6a36a;box-shadow:0 0 10px #c6a36666}
+#hours .hours-head-copy h2{font-size:24px;color:#f1eee8;margin:9px 0 7px}
+#hours .hours-head-copy p{color:#a6a198;font-size:12px}
+#hours .hours-brand-mark{width:auto;height:auto;flex:0 0 auto;border:1px solid #66543e;border-radius:30px;background:#1b1c1a;box-shadow:none;padding:11px 16px;gap:7px}
+#hours .hours-brand-mark>span{font-size:20px}
+#hours .hours-brand-mark small{font:700 10px/1.35 Georgia;letter-spacing:1px}
+#hours .hours-stats{gap:10px;margin-bottom:17px}
+#hours .hours-stat{padding:15px 16px;border:1px solid #30312d;border-radius:14px;background:#1b1c1a;box-shadow:none}
+#hours .hours-stat:after{display:none}
+#hours .hours-stat-top{color:#aaa49a;font-size:11px}
+#hours .hours-stat-top i{width:25px;height:25px;border-radius:8px;background:#c6a36a12;color:#c6a36a}
+#hours .hours-stat strong{font-size:25px;color:#e1c38e;margin:9px 0 4px}
+#hours .hours-stat small{font-size:10px;color:#8f8b83}
+#hours .hours-workspace{border:1px solid #30312d;border-radius:16px;background:#191a18;padding:16px;box-shadow:none}
+#hours .hours-tabs-wrap{display:block;padding-bottom:13px;border-bottom:1px solid #30312d}
+#hours .hours-tabs-caption{justify-content:space-between;margin-bottom:12px}
+#hours .hours-tabs-caption>div{font-size:13px}
+#hours .hours-caption-mark,#hours .hours-tabs button span{color:#c6a36a}
+#hours .hours-tabs{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#hours .hours-tabs::-webkit-scrollbar{display:none}
+#hours .hours-tabs button{white-space:nowrap;border:1px solid #393a36;border-radius:10px;background:#20211e;color:#c3bdb3;padding:11px 13px;font-size:11px}
+#hours .hours-tabs button.active{background:#352d25;border-color:#a98b66;color:#f0d5b1;box-shadow:none}
+#hours .hours-notice{border:1px solid #5c4a31;border-radius:10px;background:#c6a36a0c;color:#d3c2a8;padding:10px 12px}
+#hours .hours-panel{padding:17px 1px 4px}
+#hours .hours-panel-heading{align-items:center;margin-bottom:15px}
+#hours .hours-panel-kicker{color:#a88b66;letter-spacing:1.2px}
+#hours .hours-panel-heading h3{font-size:17px;color:#eee9e2}
+#hours .hours-panel-heading p{color:#99948a}
+#hours .hours-copy-btn{background:#29251f!important;border-color:#62513d!important;color:#dec19a!important}
+#hours .hours-week-layout{display:block}
+#hours .hours-week-days{width:100%;min-width:0}
+#hours .hours-day-grid{display:grid;grid-template-columns:1fr;gap:9px}
+#hours .hours-day-card{min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border:1px solid #343530;border-radius:12px;background:#20211f;transform:none!important;box-shadow:none;text-align:right}
+#hours .hours-day-card:hover{border-color:#716047;background:#25241f}
+#hours .hours-day-card.selected{border-color:#b99a73;background:#302923;box-shadow:inset 0 0 0 1px #b99a7322}
+#hours .hours-day-info{display:grid;grid-template-columns:minmax(65px,.45fr) minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0}
+#hours .hours-day-card strong{font-size:13px;color:#eee9e2}
+#hours .hours-day-card small{font-size:11px;color:#aaa49a;line-height:1.5;min-height:0;overflow-wrap:anywhere}
+#hours .hours-day-badge{margin:0;padding:5px 8px;background:#426c5928;color:#a9c5a4;font-size:9px;white-space:nowrap}
+#hours .hours-day-badge.off{background:#75494b30;color:#d99a9c}
+#hours .hours-day-edit{border:1px solid #51483e;border-radius:9px;background:transparent;color:#d4bea2;padding:8px 13px;font-size:11px;min-width:58px}
+#hours .hours-day-edit:hover{border-color:#b99a73;background:#b99a7310}
+#hours .hours-panel-foot{padding:11px 13px;border:1px solid #343530;border-radius:10px;background:#20211e;margin-top:12px}
+#hours .hours-panel-foot p{color:#aaa49a;font-size:10px}
+#hours .hours-editor-card{border:1px solid #343530;border-radius:13px;background:#20211e;padding:16px}
+#hours .hours-editor-card label{color:#c3bdb3}
+#hours .hours-editor-card input:not([type=checkbox]),#hours .hours-editor-card select{border-color:#45443d;border-radius:9px;background:#121311}
+#hours .hours-holiday-item{border-color:#393a34;border-radius:10px;background:#20211e}
+#hours .hours-holiday-item strong{color:#eee9e2}
+#hours .hours-setting-copy strong{color:#eee9e2}
+#hours .hours-save-bar{border:1px solid #5c4a31;border-radius:12px;background:rgba(35,33,29,.97);box-shadow:0 10px 30px #0004}
+#hours .hours-save-symbol{background:#c6a36a18;color:#e1c38e}
+#hours .hours-save-copy strong{color:#eee9e2}
+#hours .hours-save-copy small{color:#aaa49a}
+#hours .hours-save-bar .btn.primary{min-width:165px}
+#hours .hours-day-modal,#hours .hours-confirm-modal{background:rgba(0,0,0,.74);backdrop-filter:blur(6px)}
+#hours .hours-day-modal-box,#hours .hours-confirm-box{border:1px solid #806b4e;border-radius:16px;background:#20211e;box-shadow:0 22px 65px #000a}
+#hours .hours-day-modal-head h3,#hours .hours-confirm-box h3{color:#e1c38e}
+#hours .hours-day-modal-head p,#hours .hours-hint,#hours .hours-confirm-box p{color:#aaa49a}
+#hours .hours-day-holiday{border:1px solid #393a34;border-radius:10px;background:#292a25}
+#hours .hours-day-holiday strong{color:#eee9e2}
+#hours .hours-day-holiday small{color:#aaa49a}
+#hours .hours-period{border:1px solid #393a34;border-radius:10px;background:#252621}
+#hours .hours-period input{border:1px solid #45443d;border-radius:8px;background:#121311;color:#eee9e2}
+#hours .hours-confirm-icon{border:1px solid #806b4e;background:#c6a36a12;color:#e1c38e}
+#hours .hours-confirm-actions .btn{min-width:95px;min-height:36px;padding:8px 12px;font-size:11px}
+#hours .btn{border-radius:9px}
+#hours .btn.primary{background:#c6a36a!important;border-color:#c6a36a!important;color:#17130f!important}
+#hours .btn:not(.primary){border-color:#51483e;background:#24241f;color:#d4bea2}
+@media(max-width:900px){
+ #hours .hours-day-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ #hours .hours-page-head{padding-top:4px;padding-bottom:16px}
+ #hours .hours-head-copy h2{font-size:21px}
+ #hours .hours-brand-mark{padding:9px 12px;border-radius:25px}
+ #hours .hours-brand-mark>span{font-size:17px}
+ #hours .hours-stats{gap:7px}
+ #hours .hours-stat{padding:11px 9px;border-radius:12px}
+ #hours .hours-stat-top{font-size:9px}
+ #hours .hours-stat-top i{width:21px;height:21px}
+ #hours .hours-stat strong{font-size:19px}
+ #hours .hours-stat small{font-size:8px}
+ #hours .hours-workspace{padding:11px;border-radius:13px}
+ #hours .hours-tabs{display:flex;grid-template-columns:none;width:100%}
+ #hours .hours-tabs button{padding:10px 11px;font-size:10px}
+ #hours .hours-panel{padding-top:14px}
+ #hours .hours-panel-heading{align-items:flex-start;flex-direction:column}
+ #hours .hours-day-card{padding:11px 10px;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #hours .hours-day-info{grid-template-columns:65px minmax(0,1fr) auto;gap:7px}
+ #hours .hours-day-card strong{font-size:12px}
+ #hours .hours-day-card small{font-size:10px}
+ #hours .hours-day-badge{font-size:8px;padding:4px 6px}
+ #hours .hours-day-edit{min-width:53px;padding:8px 9px;font-size:10px}
+ #hours .hours-save-bar{bottom:8px;padding:10px;gap:9px}
+ #hours .hours-save-copy{gap:7px}
+ #hours .hours-save-copy strong{font-size:10px}
+ #hours .hours-save-copy small{font-size:9px}
+ #hours .hours-save-bar .btn.primary{min-width:0;padding:11px 12px;font-size:10px}
+ #hours .hours-form-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:390px){
+ #hours .hours-day-info{grid-template-columns:58px minmax(0,1fr);gap:6px}
+ #hours .hours-day-badge{grid-column:2;justify-self:start}
+}
+
 </style>
 </body></html>
