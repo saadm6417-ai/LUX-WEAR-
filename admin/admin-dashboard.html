@@ -309,7 +309,129 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #care .care-validation{margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(197,121,121,.55);border-radius:10px;background:rgba(120,45,45,.12);color:#e8aaa5;font-size:12px;line-height:1.9}
 #care .care-validation ul{margin:5px 0 0;padding-inline-start:20px}
 #care .care-validation li{margin:2px 0}
-\n#hours .hours-week-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:14px;align-items:start}\n#hours .hours-week-days{min-width:0;padding:14px;background:linear-gradient(145deg,#1d1a1b,#141517);border:1px solid var(--hb);border-radius:15px}\n#hours .hours-week-days .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}\n#hours .hours-week-days .hours-panel-foot{margin-top:10px}\n#hours .hours-day-modal{display:none;position:relative;inset:auto;z-index:auto;background:transparent;backdrop-filter:none;align-items:stretch;justify-content:stretch;padding:0;min-width:0}\n#hours .hours-day-modal.open{display:block}\n#hours .hours-day-modal-box{width:100%;max-height:none;overflow:visible;padding:18px;background:radial-gradient(ellipse at 90% 0,rgba(212,154,165,.10),transparent 48%),linear-gradient(145deg,#211d1e,#151619);border:1px solid var(--hb);border-radius:15px;box-shadow:none}\n#hours .hours-day-modal-head h3{font-size:17px}\n#hours .hours-day-modal-actions{justify-content:stretch}\n#hours .hours-day-modal-actions button{flex:1}\n@media(max-width:900px){#hours .hours-week-layout{grid-template-columns:1fr}}\n@media(max-width:560px){#hours .hours-week-days .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#hours .hours-day-modal-box{padding:15px}}\n</style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
+\n#hours .hours-week-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:14px;align-items:start}\n#hours .hours-week-days{min-width:0;padding:14px;background:linear-gradient(145deg,#1d1a1b,#141517);border:1px solid var(--hb);border-radius:15px}\n#hours .hours-week-days .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}\n#hours .hours-week-days .hours-panel-foot{margin-top:10px}\n#hours .hours-day-modal{display:none;position:relative;inset:auto;z-index:auto;background:transparent;backdrop-filter:none;align-items:stretch;justify-content:stretch;padding:0;min-width:0}\n#hours .hours-day-modal.open{display:block}\n#hours .hours-day-modal-box{width:100%;max-height:none;overflow:visible;padding:18px;background:radial-gradient(ellipse at 90% 0,rgba(212,154,165,.10),transparent 48%),linear-gradient(145deg,#211d1e,#151619);border:1px solid var(--hb);border-radius:15px;box-shadow:none}\n#hours .hours-day-modal-head h3{font-size:17px}\n#hours .hours-day-modal-actions{justify-content:stretch}\n#hours .hours-day-modal-actions button{flex:1}\n@media(max-width:900px){#hours .hours-week-layout{grid-template-columns:1fr}}\n@media(max-width:560px){#hours .hours-week-days .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#hours .hours-day-modal-box{padding:15px}}\n
+/* LUX WEAR · Store hours complete redesign */
+#hours{--h-accent:#cda6a5;--h-accent2:#e5c8b8;--h-line:rgba(211,163,163,.22);--h-panel:rgba(27,23,25,.94);padding-bottom:34px}
+#hours .hours-page-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 2px 22px;border-bottom:1px solid var(--h-line);margin-bottom:20px}
+#hours .hours-eyebrow{display:flex;align-items:center;gap:8px;color:#cda6a5;font-size:10px;letter-spacing:2px;font-weight:700}
+#hours .hours-eyebrow>span:not(.hours-eyebrow-dot){opacity:.55}
+#hours .hours-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#d9b7ad;box-shadow:0 0 12px #d9b7ad}
+#hours .hours-head-copy h2{font-size:25px;margin:11px 0 7px;color:#f4eee9}
+#hours .hours-head-copy p{margin:0;color:#aaa0a0;font-size:12px;line-height:1.8}
+#hours .hours-brand-mark{width:66px;height:66px;flex:0 0 66px;border:1px solid rgba(212,154,165,.4);border-radius:19px;background:linear-gradient(145deg,#2b2225,#171619);display:flex;align-items:center;justify-content:center;gap:4px;color:#d8b4a9;box-shadow:inset 0 0 20px #d5a4a40b}
+#hours .hours-brand-mark>span{font-size:31px}
+#hours .hours-brand-mark small{font:700 8px/1.4 Georgia;letter-spacing:1px}
+#hours .hours-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px}
+#hours .hours-stat{position:relative;overflow:hidden;padding:17px 18px;border:1px solid var(--h-line);border-radius:15px;background:linear-gradient(145deg,rgba(42,32,35,.9),rgba(20,20,23,.96));min-width:0}
+#hours .hours-stat:after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#dfb8ad,transparent)}
+#hours .hours-stat-top{display:flex;align-items:center;justify-content:space-between;color:#bdb0ae;font-size:11px}
+#hours .hours-stat-top i{font-style:normal;width:29px;height:29px;border-radius:9px;background:#d2a7a514;color:#d9b5aa;display:grid;place-items:center}
+#hours .hours-stat strong{display:block;color:#f0d2c6;font-size:27px;margin:10px 0 3px;font-weight:700}
+#hours .hours-stat strong b{font:inherit}
+#hours .hours-stat strong em{font-style:normal;color:#857a7a;font-size:14px}
+#hours .hours-stat small{font-size:10px;color:#827a7c}
+#hours .hours-workspace{border:1px solid var(--h-line);border-radius:19px;background:linear-gradient(150deg,rgba(28,24,26,.98),rgba(15,16,19,.98));padding:18px;box-shadow:0 15px 45px #0002}
+#hours .hours-tabs-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid var(--h-line)}
+#hours .hours-tabs-caption{display:flex;align-items:center;gap:13px}
+#hours .hours-tabs-caption>div{display:flex;align-items:center;gap:9px;color:#eee4df;font-size:12px}
+#hours .hours-caption-mark{color:#d7b0a7;font-size:18px}
+#hours .hours-tabs-caption>small{font-size:9px;color:#807779;letter-spacing:1.5px}
+#hours .hours-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#hours .hours-tabs button{border:1px solid transparent;border-radius:9px;background:transparent;color:#a99fa0;padding:10px 13px;font-size:11px;transition:.2s}
+#hours .hours-tabs button span{color:#cba4a0;margin-left:6px}
+#hours .hours-tabs button:hover{background:#2b2225;color:#f0d8d1}
+#hours .hours-tabs button.active{background:linear-gradient(135deg,#3a2a2d,#292225);border-color:rgba(212,154,165,.36);color:#f1d9d1;box-shadow:inset 0 0 16px #d7a6a40a}
+#hours .hours-notice{padding:10px 13px;border:1px solid rgba(212,154,165,.18);border-radius:10px;background:#d4a0a508;color:#c6b7b4;margin:13px 0;font-size:11px}
+#hours .hours-panel{display:none;padding:18px 2px 5px}
+#hours .hours-panel.active{display:block}
+#hours .hours-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
+#hours .hours-panel-kicker{display:block;color:#b58c8d;font-size:9px;letter-spacing:1.8px;margin-bottom:7px}
+#hours .hours-panel-heading h3{font-size:18px;color:#f0e6e1;margin:0 0 6px}
+#hours .hours-panel-heading p{font-size:11px;color:#958b8d;margin:0;line-height:1.8}
+#hours .hours-panel-heading>.btn{white-space:nowrap}
+#hours .hours-copy-btn{border-color:rgba(212,154,165,.35)!important;background:#d3a5a50d!important;color:#e0c0b8!important}
+#hours .hours-week-layout{display:block}
+#hours .hours-day-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#hours .hours-day-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:116px;padding:15px;border:1px solid rgba(212,154,165,.2);border-radius:13px;background:linear-gradient(145deg,#211d20,#17181b);color:#eee7e2;text-align:right;transition:.2s}
+#hours .hours-day-card:hover{transform:translateY(-2px);border-color:rgba(212,154,165,.55);background:#292124}
+#hours .hours-day-card.selected{border-color:#c99d9e;background:linear-gradient(145deg,#39292d,#211c20);box-shadow:0 0 0 1px #c99d9e22,inset 0 0 20px #d4a0a40a}
+#hours .hours-day-card strong{font-size:14px;color:#f1dfd9}
+#hours .hours-day-card small{font-size:10px;color:#aaa0a0;line-height:1.7;min-height:18px}
+#hours .hours-day-badge{margin-top:auto;padding:5px 9px;border-radius:20px;background:#426c5930;color:#9bc9ad;font-size:9px}
+#hours .hours-day-badge.off{background:#75494b38;color:#d99a9c}
+#hours .hours-panel-foot{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid rgba(212,154,165,.14);border-radius:11px;background:#d4a0a506;margin-top:14px}
+#hours .hours-foot-icon{color:#d0a8a3;font-size:16px}
+#hours .hours-panel-foot p{margin:0;color:#a99fa0;font-size:10px;line-height:1.9}
+#hours .hours-special-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+#hours .hours-editor-card{padding:18px;border:1px solid rgba(212,154,165,.2);border-radius:14px;background:linear-gradient(145deg,#211d20,#17181b);min-width:0}
+#hours .hours-form-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+#hours .hours-form-title>span{width:32px;height:32px;border-radius:10px;background:#d4a0a516;color:#dfb9ae;display:grid;place-items:center;font-size:19px}
+#hours .hours-form-title strong{display:block;color:#eee2dd;font-size:13px}
+#hours .hours-form-title small{display:block;color:#897f80;font-size:10px;margin-top:4px}
+#hours .hours-editor-card label{display:block;color:#c3b6b4;font-size:10px;margin:0 0 12px}
+#hours .hours-editor-card input:not([type=checkbox]),#hours .hours-editor-card select{display:block;width:100%;min-width:0;margin-top:7px;padding:11px 12px;border:1px solid #48383c;border-radius:9px;background:#111215;color:#eee8e3;font-size:12px}
+#hours .hours-editor-card input:focus,#hours .hours-editor-card select:focus{outline:none;border-color:#c99d9e;box-shadow:0 0 0 2px #c99d9e1c}
+#hours .hours-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#hours .hours-form-card>.btn{width:100%;margin-top:4px}
+#hours .hours-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+#hours .hours-list-heading strong{display:block;color:#eee2dd;font-size:13px}
+#hours .hours-list-heading small{display:block;color:#897f80;font-size:10px;margin-top:4px}
+#hours .hours-list-icon{color:#d4a9a2;font-size:21px}
+#hours .hours-holiday-list{display:grid;gap:9px}
+#hours .hours-holiday-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(212,154,165,.16);border-radius:11px;background:#d4a0a506}
+#hours .hours-holiday-item strong{display:block;color:#e9dcd7;font-size:12px}
+#hours .hours-holiday-item small{display:block;color:#988e8f;font-size:10px;margin-top:5px;line-height:1.7}
+#hours .hours-holiday-item .btn{padding:7px 10px;color:#d99a9c;border-color:#75494b;background:#75494b18}
+#hours .hours-status-card{max-width:760px}
+#hours .hours-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#hours .hours-setting-copy strong{display:block;color:#f0e4df;font-size:14px}
+#hours .hours-setting-copy small{display:block;color:#968b8d;font-size:10px;margin-top:5px}
+#hours .hours-switch{position:relative;width:48px;height:27px;margin:0!important;flex:0 0 48px}
+#hours .hours-switch input{opacity:0;width:0;height:0}
+#hours .hours-switch span{position:absolute;inset:0;border-radius:30px;background:#484044;cursor:pointer;transition:.2s}
+#hours .hours-switch span:before{content:"";position:absolute;width:19px;height:19px;top:4px;right:4px;border-radius:50%;background:#cfc2bd;transition:.2s}
+#hours .hours-switch input:checked+span{background:#8b5c62}
+#hours .hours-switch input:checked+span:before{transform:translateX(-21px);background:#f0d3c9}
+#hours .hours-status-divider{height:1px;background:var(--h-line);margin:18px 0}
+#hours .hours-field-label{max-width:100%}
+#hours #hoursEditStatus{margin-top:2px}
+#hours .hours-message-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#hours .hours-language-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+#hours .hours-language-title>span{width:35px;height:35px;border-radius:11px;background:#d4a0a516;color:#e2bdb3;display:grid;place-items:center;font-weight:700}
+#hours .hours-language-title h3{margin:0;color:#f0e4df;font-size:13px}
+#hours .hours-language-title small{display:block;color:#8f8587;font-size:10px;margin-top:4px}
+#hours .hours-editor-card input:disabled{opacity:.72;cursor:not-allowed}
+#hours .hours-save-bar{position:sticky;bottom:12px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 16px;margin-top:18px;border:1px solid rgba(212,154,165,.32);border-radius:13px;background:rgba(34,27,30,.96);backdrop-filter:blur(14px);box-shadow:0 10px 35px #0005}
+#hours .hours-save-copy{display:flex;align-items:center;gap:11px}
+#hours .hours-save-symbol{width:31px;height:31px;border-radius:10px;background:#8b6b5030;color:#e3c6b9;display:grid;place-items:center}
+#hours .hours-save-copy strong{display:block;color:#f0e4df;font-size:12px}
+#hours .hours-save-copy small{display:block;color:#9a9091;font-size:10px;margin-top:4px}
+#hours .hours-save-bar .btn.primary{min-width:190px}
+#hours .hours-day-modal,#hours .hours-confirm-modal{backdrop-filter:blur(7px);background:rgba(0,0,0,.76)}
+#hours .hours-day-modal-box,#hours .hours-confirm-box{border:1px solid rgba(212,154,165,.42);border-radius:19px;background:linear-gradient(155deg,#2b2226,#151619);box-shadow:0 25px 80px #000b}
+#hours .hours-day-modal-head h3{color:#f2e5df}
+#hours .hours-day-modal-head p,#hours .hours-hint{color:#a99b9c}
+#hours .hours-day-holiday{border:1px solid rgba(212,154,165,.2);border-radius:11px;background:#d4a0a508;padding:12px}
+#hours .hours-day-holiday strong{color:#eadbd6}
+#hours .hours-day-holiday small{color:#9e9294}
+#hours .hours-period{border:1px solid rgba(212,154,165,.18);border-radius:12px;background:#d4a0a506;padding:13px;margin-top:10px}
+#hours .hours-period-top{color:#e2c5bc}
+#hours .hours-period input{background:#111215;color:#eee8e3;border:1px solid #48383c;border-radius:8px;padding:10px}
+#hours .hours-confirm-box{text-align:center;padding:25px}
+#hours .hours-confirm-icon{border:1px solid rgba(212,154,165,.35);background:#d4a0a516;color:#e6c2b8}
+#hours .hours-confirm-box h3{color:#f1e3de}
+#hours .hours-confirm-box p{color:#b3a7a7;line-height:1.9}
+#hours .hours-confirm-actions{display:flex;justify-content:center;gap:8px;margin-top:20px}
+#hours .hours-confirm-actions .btn{min-width:112px;min-height:38px}
+#hours .btn{border-radius:9px}
+#hours .btn.primary{background:linear-gradient(135deg,#d2aaa3,#b9898b)!important;border-color:#d2aaa3!important;color:#21191a!important}
+#hours .btn:not(.primary){border-color:rgba(212,154,165,.3);background:#d4a0a508;color:#d9c5c1}
+#hours .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:900px){#hours .hours-day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#hours .hours-special-layout{grid-template-columns:1fr}}
+@media(max-width:760px){#hours .hours-page-head{padding-top:8px}#hours .hours-head-copy h2{font-size:21px}#hours .hours-brand-mark{width:54px;height:54px;flex-basis:54px}#hours .hours-stats{gap:7px}#hours .hours-stat{padding:12px 10px}#hours .hours-stat-top{font-size:9px}#hours .hours-stat-top i{width:23px;height:23px}#hours .hours-stat strong{font-size:20px}#hours .hours-stat small{font-size:8px}#hours .hours-workspace{padding:11px;border-radius:14px}#hours .hours-tabs-wrap{align-items:stretch;gap:10px}#hours .hours-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#hours .hours-tabs button{padding:10px 7px;font-size:10px}#hours .hours-tabs-caption{justify-content:space-between}#hours .hours-panel{padding:14px 1px 4px}#hours .hours-panel-heading{align-items:flex-start;flex-direction:column}#hours .hours-panel-heading>.btn{width:100%}#hours .hours-day-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#hours .hours-day-card{min-height:112px;padding:12px}#hours .hours-message-grid{grid-template-columns:1fr}#hours .hours-save-bar{align-items:stretch;flex-direction:column}#hours .hours-save-bar .btn{width:100%;min-width:0}#hours .hours-day-modal-box{width:calc(100% - 24px);max-height:88dvh;overflow:auto;padding:18px}#hours .hours-day-modal-actions{display:flex;gap:8px}#hours .hours-day-modal-actions .btn{flex:1}#hours .hours-confirm-actions .btn{min-width:0;flex:0 1 112px}}
+@media(max-width:390px){#hours .hours-stats{gap:5px}#hours .hours-stat{padding:10px 7px}#hours .hours-stat-top{font-size:8px}#hours .hours-stat strong{font-size:17px}#hours .hours-tabs button span{display:none}#hours .hours-day-card{min-height:105px}}
+
+</style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
 /* Compact matching actions inside the table action column */
 .follower-history-actions{display:none!important}
@@ -869,20 +991,20 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 </section><section class="view" id="hours">
  <div class="hours-page-head">
   <div class="hours-head-copy">
-   <div class="hours-eyebrow">LUX WEAR <span>·</span> STORE MANAGEMENT</div>
+   <div class="hours-eyebrow"><span class="hours-eyebrow-dot"></span> LUX WEAR <span>·</span> STORE MANAGEMENT</div>
    <h2>إدارة مواعيد العمل</h2>
-   <p>إدارة ساعات استقبال العملاء، الإجازات، وحالة المتجر من مكان واحد.</p>
+   <p>كل تفاصيل ساعات العمل والإجازات وحالة المتجر ورسائل الموقع في مساحة واحدة.</p>
   </div>
   <div class="hours-brand-mark"><span>◷</span><small>LUX<br>WEAR</small></div>
  </div>
  <div class="hours-stats">
-  <article class="hours-stat"><div class="hours-stat-top"><span>حالة المتجر</span><i>◉</i></div><strong id="hoursStoreState">—</strong><small>حسب الجدول الحالي</small></article>
-  <article class="hours-stat"><div class="hours-stat-top"><span>أيام العمل</span><i>▦</i></div><strong id="hoursWorkingDays">—</strong><small>أيام العمل أسبوعيًا</small></article>
+  <article class="hours-stat"><div class="hours-stat-top"><span>حالة المتجر</span><i>◉</i></div><strong id="hoursStoreState">—</strong><small>حالة التشغيل الحالية</small></article>
+  <article class="hours-stat"><div class="hours-stat-top"><span>أيام العمل</span><i>▦</i></div><strong><b id="hoursWorkingDays">—</b><em> / 7</em></strong><small>عدد أيام العمل أسبوعيًا</small></article>
   <article class="hours-stat"><div class="hours-stat-top"><span>الإجازات والاستثناءات</span><i>◇</i></div><strong id="hoursHolidayCount">0</strong><small>المواعيد الخاصة المسجلة</small></article>
  </div>
  <div class="hours-workspace">
   <div class="hours-tabs-wrap">
-   <div class="hours-tabs-caption"><span>إعدادات المتجر</span><small>STORE SETTINGS</small></div>
+   <div class="hours-tabs-caption"><div><span class="hours-caption-mark">✧</span><strong>إعدادات المتجر</strong></div><small>STORE SETTINGS</small></div>
    <div class="hours-tabs" role="tablist" aria-label="إعدادات مواعيد العمل">
     <button type="button" class="active" data-hours-tab="week"><span>▦</span> الجدول الأسبوعي</button>
     <button type="button" data-hours-tab="special"><span>◇</span> الإجازات والمناسبات</button>
@@ -890,61 +1012,61 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
     <button type="button" data-hours-tab="messages"><span>✧</span> رسائل الموقع</button>
    </div>
   </div>
-  <div class="notice" id="hoursNotice">جارٍ تحميل المواعيد...</div>
+  <div class="notice hours-notice" id="hoursNotice" role="status">جارٍ تحميل المواعيد...</div>
   <div class="hours-panel active" data-hours-panel="week">
    <div class="hours-panel-heading">
-    <div><span class="hours-panel-kicker">WEEKLY SCHEDULE</span><h3>الجدول الأسبوعي</h3><p>تابع مواعيد كل يوم. اضغط على بطاقة اليوم لفتح نافذة التعديل المستقلة.</p></div>
-    <button type="button" class="btn hours-copy-btn" id="hoursCopyDay"><span>▣</span> نسخ مواعيد اليوم</button>
+    <div><span class="hours-panel-kicker">01 / WEEKLY SCHEDULE</span><h3>الجدول الأسبوعي</h3><p>اختر اليوم لعرض فتراته وتعديل مواعيده أو تحديده إجازة.</p></div>
+    <button type="button" class="btn hours-copy-btn" id="hoursCopyDay"><span>▣</span> نسخ مواعيد اليوم لباقي الأيام</button>
    </div>
-<div class="hours-week-layout">
+   <div class="hours-week-layout">
     <div class="hours-week-days">
-   <div class="hours-day-grid" id="hoursDayGrid"></div>
-   <div class="hours-panel-foot"><span class="hours-foot-icon">ⓘ</span><p>يمكنك إضافة أكثر من فترة عمل في اليوم الواحد، أو تحديد اليوم إجازة. التعديلات تظل مؤقتة حتى تضغط على «حفظ جميع التعديلات».</p></div>
+     <div class="hours-day-grid" id="hoursDayGrid"></div>
+     <div class="hours-panel-foot"><span class="hours-foot-icon">ⓘ</span><p>يمكن إضافة أكثر من فترة عمل في اليوم الواحد. جميع التعديلات تظل مسودة داخل اللوحة حتى تضغط على «حفظ جميع التعديلات».</p></div>
     </div>
- <div class="hours-day-modal" id="hoursDayModal" role="region" aria-labelledby="hoursDayModalTitle">
-  <div class="hours-day-modal-box">
-   <div class="hours-day-modal-head"><div><span class="hours-eyebrow">LUX WEAR · DAY SETTINGS</span><h3 id="hoursDayModalTitle">تعديل مواعيد اليوم</h3><p>حدد فترات العمل أو اجعل هذا اليوم إجازة.</p></div><button type="button" class="hours-day-modal-close" id="hoursDayModalClose" aria-label="إغلاق">×</button></div>
-   <label class="hours-day-holiday"><input id="hoursDayClosed" type="checkbox"><span><strong>اعتبار اليوم إجازة</strong><small>عند التفعيل سيتم حذف فترات العمل من هذا اليوم.</small></span></label>
-   <div id="hoursDayModalPeriods" class="hours-periods"></div>
-   <div class="hours-day-modal-tools"><button type="button" class="btn" id="hoursDayAddPeriod">＋ إضافة فترة عمل</button></div>
-   <div class="hours-day-modal-actions"><button type="button" class="btn" id="hoursDayCancel">إلغاء</button><button type="button" class="btn primary" id="hoursDaySave">حفظ اليوم</button></div>
-   <p class="hours-hint">حفظ اليوم هنا لا ينشره مباشرة. استخدم زر «حفظ جميع التعديلات» لتطبيق كل التغييرات على الموقع.</p>
-  </div>
- </div>
+   </div>
+   <div class="hours-day-modal" id="hoursDayModal" role="region" aria-labelledby="hoursDayModalTitle">
+    <div class="hours-day-modal-box">
+     <div class="hours-day-modal-head"><div><span class="hours-eyebrow">LUX WEAR · DAY SETTINGS</span><h3 id="hoursDayModalTitle">تعديل مواعيد اليوم</h3><p>حدد فترات العمل أو اجعل هذا اليوم إجازة.</p></div><button type="button" class="hours-day-modal-close" id="hoursDayModalClose" aria-label="إغلاق">×</button></div>
+     <label class="hours-day-holiday"><input id="hoursDayClosed" type="checkbox"><span><strong>اعتبار اليوم إجازة</strong><small>عند التفعيل سيتم حذف فترات العمل من مسودة هذا اليوم.</small></span></label>
+     <div id="hoursDayModalPeriods" class="hours-periods"></div>
+     <div class="hours-day-modal-tools"><button type="button" class="btn" id="hoursDayAddPeriod">＋ إضافة فترة عمل</button></div>
+     <div class="hours-day-modal-actions"><button type="button" class="btn" id="hoursDayCancel">إلغاء</button><button type="button" class="btn primary" id="hoursDaySave">حفظ اليوم</button></div>
+     <p class="hours-hint">سيتم الاحتفاظ بتعديلات اليوم مؤقتًا، ولن تظهر للعملاء إلا بعد حفظ جميع التعديلات.</p>
+    </div>
    </div>
   </div>
   <div class="hours-panel" data-hours-panel="special">
-   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">SPECIAL DATES</span><h3>الإجازات والمواعيد الاستثنائية</h3><p>حدد المناسبات والإجازات أو مواعيد العمل المختلفة دون التأثير على الجدول الأسبوعي.</p></div></div>
-   <div class="hours-editor-card hours-form-card">
-    <div class="hours-form-title"><span>＋</span><div><strong>إضافة استثناء جديد</strong><small>حدد بيانات المناسبة والفترة المطلوبة</small></div></div>
-    <label>اسم المناسبة<input id="hoursHolidayName" type="text" placeholder="مثال: إجازة عيد الفطر"></label>
-    <div class="hours-form-grid"><label>من تاريخ<input id="hoursHolidayFrom" type="date"></label><label>إلى تاريخ<input id="hoursHolidayTo" type="date"></label></div>
-    <label>نوع الاستثناء<select id="hoursHolidayType"><option value="closed">إغلاق كامل</option><option value="custom">مواعيد مختلفة</option></select></label>
-    <div id="hoursHolidayCustom" hidden class="hours-form-grid"><label>من الساعة<input id="hoursHolidayOpen" type="time" value="12:00"></label><label>إلى الساعة<input id="hoursHolidayClose" type="time" value="00:30"></label></div>
-    <button type="button" class="btn primary" id="hoursAddHoliday">＋ إضافة الاستثناء</button>
+   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">02 / SPECIAL DATES</span><h3>الإجازات والمواعيد الاستثنائية</h3><p>أضف إجازة أو ساعات مختلفة لتاريخ محدد دون تغيير الجدول الأسبوعي المعتاد.</p></div></div>
+   <div class="hours-special-layout">
+    <div class="hours-editor-card hours-form-card">
+     <div class="hours-form-title"><span>＋</span><div><strong>إضافة استثناء جديد</strong><small>بيانات المناسبة والفترة المطلوبة</small></div></div>
+     <label>اسم المناسبة<input id="hoursHolidayName" type="text" placeholder="مثال: إجازة عيد الفطر"></label>
+     <div class="hours-form-grid"><label>من تاريخ<input id="hoursHolidayFrom" type="date"></label><label>إلى تاريخ<input id="hoursHolidayTo" type="date"></label></div>
+     <label>نوع الاستثناء<select id="hoursHolidayType"><option value="closed">إغلاق كامل</option><option value="custom">مواعيد عمل مختلفة</option></select></label>
+     <div id="hoursHolidayCustom" hidden class="hours-form-grid"><label>من الساعة<input id="hoursHolidayOpen" type="time" value="12:00"></label><label>إلى الساعة<input id="hoursHolidayClose" type="time" value="00:30"></label></div>
+     <button type="button" class="btn primary" id="hoursAddHoliday">＋ إضافة الاستثناء</button>
+    </div>
+    <div class="hours-special-list-wrap"><div class="hours-list-heading"><div><strong>الاستثناءات المسجلة</strong><small>المواعيد الخاصة المحفوظة في إعداداتك</small></div><span class="hours-list-icon">◇</span></div><div id="hoursHolidayList" class="hours-holiday-list"></div></div>
    </div>
-   <div class="hours-list-heading"><strong>الاستثناءات المسجلة</strong><small>قائمة الإجازات والمواعيد الخاصة</small></div>
-   <div id="hoursHolidayList" class="hours-holiday-list"></div>
   </div>
   <div class="hours-panel" data-hours-panel="status">
-   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">LIVE STORE STATUS</span><h3>التحكم في حالة المتجر</h3><p>يمكنك إغلاق المتجر مؤقتًا دون حذف أو تغيير مواعيد العمل الأسبوعية.</p></div></div>
+   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">03 / LIVE STORE STATUS</span><h3>التحكم في حالة المتجر</h3><p>أوقف استقبال العملاء مؤقتًا مع الاحتفاظ بالجدول الأسبوعي كما هو.</p></div></div>
    <div class="hours-editor-card hours-status-card">
-    <div class="hours-setting-row"><div class="hours-setting-copy"><strong>الإغلاق المؤقت</strong><small>إيقاف استقبال العملاء مؤقتًا</small></div><label class="hours-switch"><input id="hoursManualClose" type="checkbox"><span></span></label></div>
+    <div class="hours-setting-row"><div class="hours-setting-copy"><strong>الإغلاق المؤقت</strong><small>إظهار حالة المتجر كمغلق مؤقتًا على الموقع</small></div><label class="hours-switch"><input id="hoursManualClose" type="checkbox"><span></span></label></div>
     <div class="hours-status-divider"></div>
     <label class="hours-field-label">رسالة حالة الإغلاق<input id="hoursClosedMessage" type="text" value="نعتذر، المتجر مغلق مؤقتًا."></label>
-    <button type="button" class="btn" id="hoursEditStatus">تعديل إعدادات الحالة</button>
+    <button type="button" class="btn" id="hoursEditStatus">تعديل رسالة الإغلاق</button>
    </div>
   </div>
   <div class="hours-panel" data-hours-panel="messages">
-   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">WEBSITE MESSAGES</span><h3>رسائل الموقع</h3><p>تحكم مستقل في النصوص العربية والإنجليزية التي تظهر للعملاء حسب حالة المتجر.</p></div><button type="button" class="btn" id="hoursEditMessages">تعديل الرسائل</button></div>
+   <div class="hours-panel-heading"><div><span class="hours-panel-kicker">04 / WEBSITE MESSAGES</span><h3>رسائل الموقع</h3><p>تحكم مستقل في النصوص العربية والإنجليزية التي تظهر للعملاء حسب حالة المتجر.</p></div><button type="button" class="btn" id="hoursEditMessages">تعديل الرسائل</button></div>
    <div class="hours-message-grid">
     <div class="hours-editor-card"><div class="hours-language-title"><span>ع</span><div><h3>اللغة العربية</h3><small>رسائل واجهة الموقع بالعربية</small></div></div><label>مفتوح الآن<input id="hoursMsgOpenAr" value="المتجر مفتوح الآن، أهلاً وسهلاً بك ♥️" disabled></label><label>سيغلق قريبًا<input id="hoursMsgSoonAr" value="يغلق عند" disabled></label><label>مغلق الآن<input id="hoursMsgClosedAr" value="المتجر مغلق الآن، في انتظارك غداً يا صديقي ♥️" disabled></label></div>
     <div class="hours-editor-card"><div class="hours-language-title"><span>EN</span><div><h3>English</h3><small>Website messages in English</small></div></div><label>Open now<input id="hoursMsgOpenEn" value="We are open now. Welcome! ♥️" disabled></label><label>Closing soon<input id="hoursMsgSoonEn" value="Closes at" disabled></label><label>Closed<input id="hoursMsgClosedEn" value="We are currently closed. See you tomorrow! ♥️" disabled></label></div>
    </div>
   </div>
-  <div class="hours-save-bar"><div class="hours-save-copy"><span class="hours-save-symbol">✓</span><div><strong>جاهز لتطبيق التغييرات؟</strong><small>راجع الإعدادات ثم احفظ لنشرها على الموقع.</small></div></div><button type="button" class="btn primary" id="hoursSaveAll">حفظ جميع التعديلات <span>←</span></button></div>
+  <div class="hours-save-bar"><div class="hours-save-copy"><span class="hours-save-symbol">✓</span><div><strong>كل شيء جاهز؟</strong><small>احفظ التغييرات لتطبيقها على الموقع مباشرة.</small></div></div><button type="button" class="btn primary" id="hoursSaveAll">حفظ جميع التعديلات <span>←</span></button></div>
  </div>
-
  <div class="hours-confirm-modal" id="hoursConfirmModal" role="dialog" aria-modal="true" aria-labelledby="hoursConfirmTitle"><div class="hours-confirm-box"><div class="hours-confirm-icon" id="hoursConfirmIcon">?</div><h3 id="hoursConfirmTitle">تأكيد العملية</h3><p id="hoursConfirmText">هل تريد تنفيذ العملية؟</p><div class="hours-confirm-actions"><button type="button" class="btn" id="hoursConfirmCancel">رجوع</button><button type="button" class="btn primary" id="hoursConfirmOk">تأكيد</button></div></div></div>
 </section><section class="view" id="content"><h2>محتوى الصفحات</h2><div class="sub">تحرير محتوى الصفحات المحفوظ في قاعدة البيانات مع الحفاظ على بنية البيانات الحالية.</div><div class="notice" id="contentNotice">جارٍ تحميل محتوى الصفحات...</div><div class="filters"><select id="contentSelect"><option value="">اختر الصفحة</option></select></div><div class="card" id="contentEditor" style="display:none"><label>عنوان الصفحة</label><input id="contentTitle"><label>المحتوى (JSON)</label><textarea id="contentPayload" rows="16" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="contentPublished"> منشور</label><button class="btn primary" id="contentSave">حفظ التعديلات</button></div><div class="notice">محرر JSON يحافظ على الحقول الموجودة كما هي؛ لا يترجم أو يغيّر الإنجليزية تلقائيًا.</div><div class="card"><h3>إعدادات الموقع</h3><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></div></section><section class="view" id="policy"><h2>السياسات والضمان</h2><div class="sub">تحرير سجل السياسة الموجود في محتوى الموقع.</div><div class="notice" id="policyNotice">جارٍ تحميل السياسة...</div><div class="card" id="policyEditor" style="display:none"><label>عنوان السياسة</label><input id="policyTitle"><label>المحتوى (JSON)</label><textarea id="policyPayload" rows="18" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="policyPublished"> منشور</label><button class="btn primary" id="policySave">حفظ السياسة</button></div></section>
 <section class="view" id="store"><h2>إدارة المتجر الإلكتروني</h2><div class="sub">إدارة المنتجات والمخزون والطلبات وإعدادات المتجر، مع حفظ البيانات مركزيًا في قاعدة بيانات LUX WEAR.</div>
