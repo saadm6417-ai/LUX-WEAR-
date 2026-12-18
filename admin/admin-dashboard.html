@@ -421,6 +421,20 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  background:rgba(198,163,106,.12)!important;
 }
 
+/* Confirmation box finish: square corners and rose-gold success mark */
+#hours .hours-confirm-box,
+#care .care-confirm-box{
+ border-radius:0!important;
+}
+#hours .hours-confirm-icon,
+#care .care-confirm-icon{
+ border-radius:50%!important;
+ background:linear-gradient(145deg,#e7b9bf,#c98291)!important;
+ border:1px solid #efcbd0!important;
+ color:#26191d!important;
+ box-shadow:0 0 0 3px rgba(212,154,165,.12),0 5px 16px rgba(212,154,165,.18)!important;
+}
+
 
 /* Comprehensive hours settings/history additions; keep all non-day cards unchanged */
 #hours .hours-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
