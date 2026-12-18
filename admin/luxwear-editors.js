@@ -71,6 +71,7 @@ if(session){
  }
  $('careConfirmOk').onclick=()=>closeCareConfirm(true);
  $('careConfirmCancel').onclick=()=>closeCareConfirm(false);
+ $('careConfirmClose').onclick=()=>closeCareConfirm(false);
  $('careConfirmModal').addEventListener('click',event=>{if(event.target===$('careConfirmModal')&&!careMessageLock)closeCareConfirm(false)});
  const careFields={cgCode:'code',cgName:'product_name',cgMaterial:'material',cgWash:'washing_instructions',cgDry:'drying_instructions',cgIron:'ironing_instructions',cgWarnings:'warnings',cgNameEn:'product_name_en',cgMaterialEn:'material_en',cgWashEn:'washing_instructions_en',cgDryEn:'drying_instructions_en',cgIronEn:'ironing_instructions_en',cgWarningsEn:'warnings_en'};
  function setCareLanguage(language){
