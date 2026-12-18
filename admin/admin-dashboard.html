@@ -631,6 +631,26 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #hours .hours-day-modal-box,#hours .hours-confirm-box{background:#1b1d21;border:1px solid #5c4a31;color:var(--text);border-radius:17px}
 @media(max-width:760px){#hours .lw-hours-head{align-items:flex-start}#hours .lw-hours-summary{gap:8px}#hours .lw-hours-metric{padding:12px 10px}#hours .lw-hours-metric strong{font-size:21px}#hours .lw-hours-metric span,#hours .lw-hours-metric small{font-size:9px}#hours .lw-hours-day-grid{grid-template-columns:1fr}#hours .hours-panel{padding:14px}#hours .lw-hours-two-col{grid-template-columns:1fr}#hours .lw-hours-savebar{align-items:stretch;flex-direction:column}#hours .lw-hours-savebar>div:last-child{display:flex;gap:8px}#hours .lw-hours-savebar .btn{flex:1}#hours .lw-hours-panel-head{align-items:flex-start}#hours .lw-hours-action{font-size:10px;padding:9px}#hours .lw-hours-fields{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){#hours .lw-hours-head h2{font-size:20px}#hours .lw-hours-brand{padding:9px 11px;font-size:10px}#hours .hours-day-card{flex-wrap:wrap}#hours .hours-day-card small{min-width:100px}}
+
+/* Hours management: slightly larger section tabs and clearer typography */
+#hours .lw-hours-tabs button{
+  min-height:48px;
+  padding:14px 19px;
+  font-size:14px;
+  font-weight:600;
+}
+#hours .lw-hours-head h2{font-size:25px}
+#hours .lw-hours-head p{font-size:13px}
+#hours .lw-hours-panel-head h3,#hours .lw-hours-panel-head h4{font-size:16px}
+#hours .lw-hours-panel-head p{font-size:12px}
+#hours .lw-hours-notice{font-size:12px}
+@media(max-width:600px){
+  #hours .lw-hours-tabs button{
+    min-height:49px;
+    padding:14px 17px;
+    font-size:14px;
+  }
+}
 </style>
 <style id="luxwear-remove-blue-tap-flash">
 /* Remove the browser's blue tap flash without changing button colors or layout. */
