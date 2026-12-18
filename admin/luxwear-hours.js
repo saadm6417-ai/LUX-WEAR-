@@ -11,17 +11,26 @@ const htime=t=>{if(!t)return'—';let [h,m]=t.split(':').map(Number);return (h%1
 const shifted=t=>{if(!t)return t;let [h,m]=t.split(':').map(Number);return String((h+1)%24).padStart(2,'0')+':'+String(m).padStart(2,'0')};
 const shownTime=(t,on)=>htime(on?shifted(t):t);
 function sameValue(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function detail(label,before,after){pending.add(label+': '+before+' ← '+after)}
+function periodText(day){if(day?.closed)return'إجازة';return (day?.periods||[]).map(p=>htime(p.from)+' إلى '+htime(p.to)).join('، ')||'بدون مواعيد'}
 function refreshPending(){
  pending.clear();
  if(!originalCfg)return;
  const base=originalCfg,cur=cfg;
- days.forEach(([name,id])=>{if(!sameValue(base.weekly?.[id],cur.weekly?.[id]))pending.add('تعديل مواعيد '+name)});
- if(!sameValue(base.specials,cur.specials))pending.add('تغييرات الإجازات والاستثناءات');
- if(['manualClosed','manualCloseFrom','manualCloseTo','closeReason'].some(k=>!sameValue(base[k],cur[k])))pending.add('إعدادات الغلق المؤقت');
- if(['closedMessageAr','closedMessageEn'].some(k=>!sameValue(base[k],cur[k])))pending.add('رسائل الغلق المؤقت');
- for(const lang of ['ar','en'])for(const key of ['open','soon','closed'])if(!sameValue(base.messages?.[lang]?.[key],cur.messages?.[lang]?.[key]))pending.add('رسائل حالة المتجر');
- if(!sameValue(base.prayer,cur.prayer))pending.add('مواعيد الصلاة وإعداداتها');
- if(!sameValue(base.settings,cur.settings))pending.add('إعدادات عرض ومواعيد العمل');
+ days.forEach(([name,id])=>{if(!sameValue(base.weekly?.[id],cur.weekly?.[id]))detail('مواعيد '+name,periodText(base.weekly?.[id]),periodText(cur.weekly?.[id]))});
+ const baseSpecials=base.specials||[],curSpecials=cur.specials||[];
+ for(const item of curSpecials){const before=baseSpecials.find(x=>x.id===item.id);if(!before)pending.add('إضافة استثناء «'+item.name+'»: '+item.from+' إلى '+item.to+'، '+htime(item.open)+' إلى '+htime(item.close));else if(!sameValue(before,item))pending.add('تعديل الاستثناء «'+item.name+'»: '+JSON.stringify(before)+' ← '+JSON.stringify(item))}
+ for(const item of baseSpecials){if(!curSpecials.some(x=>x.id===item.id))pending.add('حذف الاستثناء «'+item.name+'» ('+item.from+(item.to!==item.from?' إلى '+item.to:'')+')')}
+ const fields=[['manualClosed','حالة الغلق المؤقت',v=>v?'مفعل':'غير مفعل'],['manualCloseFrom','بداية الغلق المؤقت',v=>v||'غير محدد'],['manualCloseTo','نهاية الغلق المؤقت',v=>v||'غير محدد'],['closeReason','سبب الغلق',v=>v||'—']];
+ fields.forEach(([key,label,fmt])=>{if(!sameValue(base[key],cur[key]))detail(label,fmt(base[key]),fmt(cur[key]))});
+ for(const key of ['closedMessageAr','closedMessageEn'])if(!sameValue(base[key],cur[key]))detail(key==='closedMessageAr'?'رسالة الغلق بالعربية':'رسالة الغلق بالإنجليزية',base[key]||'—',cur[key]||'—');
+ const messageNames={open:'رسالة حالة «مفتوح»',soon:'رسالة حالة «قرب الإغلاق»',closed:'رسالة حالة «مغلق»'};
+ for(const lang of ['ar','en'])for(const key of ['open','soon','closed'])if(!sameValue(base.messages?.[lang]?.[key],cur.messages?.[lang]?.[key]))detail(messageNames[key]+(lang==='ar'?' بالعربية':' بالإنجليزية'),base.messages?.[lang]?.[key]||'—',cur.messages?.[lang]?.[key]||'—');
+ const prayerLabels={summerTime:'توقيت الصلاة الصيفي',messageAr:'رسالة إغلاق الصلاة بالعربية',returnAr:'رسالة العودة بالعربية',messageEn:'رسالة إغلاق الصلاة بالإنجليزية',returnEn:'رسالة العودة بالإنجليزية'};
+ for(const [key,label] of Object.entries(prayerLabels))if(!sameValue(base.prayer?.[key],cur.prayer?.[key]))detail(label,String(base.prayer?.[key]??'—'),String(cur.prayer?.[key]??'—'));
+ for(let i=0;i<prayerNames.length;i++){const a=base.prayer?.items?.[i]||{},b=cur.prayer?.items?.[i]||{};if(!sameValue(a,b))detail('إعدادات صلاة '+prayerNames[i],(a.enabled===false?'غير مفعلة':'مفعلة')+'، '+htime(a.time)+'، '+a.duration+' دقيقة',(b.enabled===false?'غير مفعلة':'مفعلة')+'، '+htime(b.time)+'، '+b.duration+' دقيقة')}
+ const settingLabels={summerWork:'توقيت العمل الصيفي',highlightToday:'تمييز اليوم الحالي',autoRefresh:'التحديث التلقائي',handleOvernight:'احتساب فترات العمل الممتدة لليوم التالي'};
+ for(const [key,label] of Object.entries(settingLabels))if(!sameValue(base.settings?.[key],cur.settings?.[key]))detail(label,base.settings?.[key]?'مفعل':'غير مفعل',cur.settings?.[key]?'مفعل':'غير مفعل');
  $('hoursSaveState').textContent=pending.size?'لديك '+pending.size+' تعديل غير منشور.':'لا توجد تعديلات غير منشورة.';
 }
 function mark(){refreshPending()}
