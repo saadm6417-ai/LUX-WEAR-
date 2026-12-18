@@ -1280,4 +1280,102 @@ document.addEventListener('pointerdown',event=>{
 #hours .hours-review-entry{padding:10px;border:1px solid var(--hx-line);border-radius:8px;margin:7px 0;background:#d49aa507;font-size:11px;line-height:1.8;color:#e7d9de}
 @media(max-width:760px){#hours .lw-hours-head{align-items:flex-start}#hours .lw-hours-head h2{font-size:21px}#hours .lw-hours-summary{gap:6px}#hours .lw-hours-metric{padding:10px 8px}#hours .lw-hours-metric span{font-size:9px}#hours .lw-hours-metric strong{font-size:18px}#hours .lw-hours-metric small{font-size:8px}#hours .lw-hours-workspace{padding:10px}#hours .lw-hours-tabs button{font-size:10px;padding:9px 10px}#hours .lw-hours-two-col{grid-template-columns:1fr}#hours .lw-hours-fields{grid-template-columns:1fr 1fr}#hours .hours-day-card{padding:10px;gap:7px}#hours .hours-day-card strong{font-size:12px}#hours .hours-day-card small{font-size:10px}#hours .hours-day-edit{min-width:54px;padding:8px 9px;font-size:10px}#hours .hours-prayer-row{grid-template-columns:55px minmax(70px,1fr) minmax(70px,1fr) 25px;gap:5px;padding:8px 6px}#hours .hours-prayer-row strong{font-size:10px}#hours .hours-prayer-row input[type=time],#hours .hours-prayer-row input[type=number]{font-size:10px;padding:7px 3px}#hours .lw-hours-savebar{align-items:stretch;flex-direction:column}#hours .lw-hours-savebar .btn{width:100%}}
 @media(max-width:390px){#hours .lw-hours-fields{grid-template-columns:1fr}#hours .hours-prayer-row{grid-template-columns:48px minmax(60px,1fr) minmax(60px,1fr) 22px}}
+</style>
+<style id="lux-hours-site-palette-refine">
+/* Match the public LUX WEAR site palette exactly */
+#hours{
+ --hx-bg:#100d0c;--hx-card:#1b1512;--hx-card2:#241a16;
+ --hx-accent:#c8957d;--hx-accent2:#e0b59d;--hx-text:#f2e6dc;
+ --hx-muted:#b7a398;--hx-line:#594237;
+ color:var(--hx-text);
+}
+#hours .lw-hours-head h2,#hours .lw-hours-panel-head h3,
+#hours .lw-hours-metric strong,#hours .lw-hours-card h4,
+#hours .lw-hours-setting-row strong,#hours .hours-day-card strong,
+#hours .hours-prayer-row strong,#hours .hours-holiday-item strong,
+#hours .hours-history-item strong{color:var(--hx-text)}
+#hours .lw-hours-eyebrow,#hours .lw-hours-metric strong,
+#hours .lw-hours-brand,#hours .hours-day-modal-head h3,
+#hours .hours-confirm-box h3,#hours .hours-prayer-row strong{color:var(--hx-accent2)}
+#hours .lw-hours-head p,#hours .lw-hours-metric span,
+#hours .lw-hours-metric small,#hours .lw-hours-panel-head p,
+#hours .lw-hours-setting-row small,#hours .hours-day-card small,
+#hours .lw-hours-footnote,#hours .lw-hours-notice,
+#hours .hours-day-modal-head p,#hours .hours-day-holiday small,
+#hours .hours-list-heading small,#hours .hours-prayer-row label,
+#hours .hours-confirm-box p,#hours .hours-holiday-item small,
+#hours .hours-history-item small{color:var(--hx-muted)}
+#hours .lw-hours-brand{background:linear-gradient(140deg,#241a16,#100d0c);border-color:var(--hx-line)}
+#hours .lw-hours-metric,#hours .lw-hours-workspace,
+#hours .lw-hours-card,#hours .hours-day-card,
+#hours .hours-period,#hours .hours-prayer-row,
+#hours .hours-holiday-item,#hours .hours-history-item{
+ background:linear-gradient(145deg,#241a16,#1b1512);
+ border-color:var(--hx-line);box-shadow:none
+}
+#hours .lw-hours-tabs{border-color:var(--hx-line)}
+#hours .lw-hours-tabs button{background:#1b1512;border-color:#594237;color:#cbb9ae}
+#hours .lw-hours-tabs button.active{background:linear-gradient(135deg,#493126,#2c211b);border-color:#c8957d;color:#f2e6dc}
+#hours .lw-hours-notice,#hours .lw-hours-footnote,
+#hours .hours-day-holiday{background:#241a16;border-color:#594237;color:#d4b8a8}
+#hours .lw-hours-workspace .btn:not(.primary),
+#hours .hours-day-edit,#hours .hours-day-modal-close{
+ background:#241a16;border-color:#765744;color:#e0b59d
+}
+#hours .lw-hours-workspace .btn.primary,
+#hours .hours-day-modal-actions .btn.primary,
+#hours .hours-confirm-actions .btn.primary{
+ background:linear-gradient(135deg,#e0b59d,#c8957d)!important;
+ border:1px solid #c8957d!important;color:#211510!important
+}
+#hours .hours-day-badge{background:#34483b;color:#c1ddc7}
+#hours .hours-day-badge.off{background:#51302a;color:#e6b8a8}
+#hours .lw-hours-setting-row{background:#241a16;border-color:#594237}
+#hours .hours-switch span{background:#594237}
+#hours .hours-switch input:checked+span{background:#c8957d}
+#hours .hours-switch span:before{background:#f2e6dc}
+#hours .lw-hours-fields input,#hours .lw-hours-fields select,
+#hours .lw-hours-card input,#hours .hours-period-fields input,
+#hours .hours-prayer-row input[type=time],
+#hours .hours-prayer-row input[type=number]{
+ background:#100d0c;border-color:#594237;color:#f2e6dc
+}
+#hours .lw-hours-fields input:focus,#hours .lw-hours-fields select:focus,
+#hours .lw-hours-card input:focus,#hours .hours-period-fields input:focus{
+ outline:none;border-color:#c8957d;box-shadow:0 0 0 2px #c8957d20
+}
+#hours .hours-day-modal-box,#hours .hours-confirm-box{
+ background:linear-gradient(155deg,#241a16,#100d0c);
+ border-color:#594237
+}
+#hours .hours-day-modal{background:rgba(9,8,7,.78)}
+#hours .hours-period{padding:9px 11px;margin:7px 0;border-radius:9px}
+#hours .hours-period-top{margin-bottom:6px;color:#e0b59d;font-size:10px}
+#hours .hours-period-fields{gap:8px}
+#hours .hours-period-fields label{font-size:9px;color:#b7a398}
+#hours .hours-period-fields input{margin-top:4px;padding:7px 9px;height:39px;font-size:12px;border-radius:7px}
+#hours .hours-day-modal-box{width:min(450px,calc(100vw - 28px));padding:15px 16px;max-height:86dvh}
+#hours .hours-day-modal-head{margin-bottom:10px}
+#hours .hours-day-modal-head h3{font-size:16px}
+#hours .hours-day-modal-head p{font-size:10px;margin:0}
+#hours .hours-day-holiday{padding:8px 10px;margin-bottom:9px}
+#hours .hours-day-holiday strong{font-size:10px}
+#hours .hours-day-holiday small{font-size:9px}
+#hours .hours-list-heading{margin:9px 0}
+#hours .hours-list-heading strong{font-size:11px}
+#hours .hours-list-heading .btn{padding:7px 10px;font-size:10px}
+#hours .hours-day-modal-actions{margin-top:12px}
+#hours .hours-day-modal-actions .btn{padding:9px 12px;font-size:11px;min-height:36px}
+#hours .hours-prayer-preview{border-color:#594237}
+#hours .lw-hours-prayer-preview{background:radial-gradient(ellipse at 50% 0%,#3a2923,#100d0c 72%);border-color:#594237}
+#hours .lw-hours-savebar{background:rgba(27,21,18,.97);border-color:#765744}
+#hours .lw-hours-savebar strong{color:#f2e6dc}
+#hours .hours-review-entry{background:#241a16;border-color:#594237;color:#f2e6dc}
+@media(max-width:520px){
+ #hours .hours-day-modal-box{width:min(430px,calc(100vw - 24px));padding:13px}
+ #hours .hours-period{padding:8px 9px}
+ #hours .hours-period-fields{gap:7px}
+ #hours .hours-period-fields input{height:36px;padding:6px 7px;font-size:11px}
+ #hours .hours-day-modal-actions .btn{flex:1}
+}
 </style></body></html>
