@@ -43,7 +43,7 @@ function renderPrayers(){$('hoursPrayerGrid').innerHTML=prayerNames.map((name,i)
 function renderSpecials(){$('hoursSpecialList').innerHTML=cfg.specials.length?cfg.specials.map(x=>'<div class="hours-holiday-item"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.from)+(x.to!==x.from?' — '+esc(x.to):'')+' · '+(x.type==='closed'?'إغلاق كامل':'مواعيد مختلفة')+' · '+htime(x.open)+' – '+htime(x.close)+'</small></div><button class="btn" type="button" data-delete-special="'+esc(x.id)+'">حذف</button></div>').join(''):'<p class="hours-hint">لا توجد إجازات أو استثناءات مسجلة.</p>'}
 function renderHistory(){const cutoff=Date.now()-30*24*60*60*1000;const recent=(Array.isArray(cfg.history)?cfg.history:[]).filter(x=>{const t=Date.parse(x.at);return Number.isFinite(t)&&t>=cutoff&&t<=Date.now()}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));const shown=historyExpanded?recent:recent.slice(0,3);$('hoursHistoryList').innerHTML=shown.length?shown.map(x=>'<div class="hours-history-item"><div><strong>'+esc(x.action)+'</strong><small>'+esc(x.by||'مدير المتجر')+'</small></div><time>'+new Date(x.at).toLocaleString('ar-EG')+'</time></div>').join(''):'<p class="hours-hint">لا توجد تعديلات منشورة خلال آخر 30 يومًا.</p>';const toggle=$('hoursHistoryToggle');if(toggle){toggle.style.display=recent.length>3?'inline-block':'none';toggle.textContent=historyExpanded?'عرض أقل':'عرض المزيد'}}
 $('hoursHistoryToggle')?.addEventListener('click',()=>{historyExpanded=!historyExpanded;renderHistory()});
-function fill(){ $('hoursSummerWork').checked=!!cfg.settings.summerWork;$('hoursManualClosed').checked=cfg.manualClosed;$('hoursManualFrom').value=cfg.manualCloseFrom||'';$('hoursManualTo').value=cfg.manualCloseTo||'';$('hoursCloseReason').value=cfg.closeReason||'غلق مؤقت';$('hoursCloseReasonInput').value=$('hoursCloseReason').value;$('hoursCloseReasonInput').readOnly=true;$('hoursCloseReasonSuggestions').hidden=true;$('hoursClosedMessageAr').value=cfg.closedMessageAr;$('hoursClosedMessageEn').value=cfg.closedMessageEn;for(let l of ['ar','en'])for(let k of ['open','soon','closed'])$('hoursMsg'+(l==='ar'?'Ar':'En')+k[0].toUpperCase()+k.slice(1)).value=cfg.messages[l][k];$('hoursPrayerMsgAr').value=cfg.prayer.messageAr;$('hoursPrayerReturnAr').value=cfg.prayer.returnAr;$('hoursPrayerMsgEn').value=cfg.prayer.messageEn;$('hoursPrayerReturnEn').value=cfg.prayer.returnEn;$('hoursHighlightToday').checked=cfg.settings.highlightToday;$('hoursAutoRefresh').checked=cfg.settings.autoRefresh;$('hoursOvernight').checked=cfg.settings.handleOvernight;renderDays();renderPrayers();renderSpecials();renderHistory();stats()}
+function fill(){ $('hoursSummerWork').checked=!!cfg.settings.summerWork;$('hoursManualClosed').checked=cfg.manualClosed;$('hoursManualFrom').value=cfg.manualCloseFrom||'';$('hoursManualTo').value=cfg.manualCloseTo||'';$('hoursCloseReason').value=cfg.closeReason||'غلق مؤقت';$('hoursCloseReasonInput').value=$('hoursCloseReason').value;$('hoursClosedMessageAr').value=cfg.closedMessageAr;$('hoursClosedMessageEn').value=cfg.closedMessageEn;for(let l of ['ar','en'])for(let k of ['open','soon','closed'])$('hoursMsg'+(l==='ar'?'Ar':'En')+k[0].toUpperCase()+k.slice(1)).value=cfg.messages[l][k];$('hoursPrayerMsgAr').value=cfg.prayer.messageAr;$('hoursPrayerReturnAr').value=cfg.prayer.returnAr;$('hoursPrayerMsgEn').value=cfg.prayer.messageEn;$('hoursPrayerReturnEn').value=cfg.prayer.returnEn;$('hoursHighlightToday').checked=cfg.settings.highlightToday;$('hoursAutoRefresh').checked=cfg.settings.autoRefresh;$('hoursOvernight').checked=cfg.settings.handleOvernight;renderDays();renderPrayers();renderSpecials();renderHistory();stats()}
 function openDay(i){dayIndex=i;let saved=cfg.weekly[i].periods||[];if(!saved.length&&cfg.weekly[i].closed)saved=originalCfg?.weekly?.[i]?.periods||[];periodDraft=saved.length?saved.map(p=>({...p})):[{from:'12:00',to:'23:30'}];$('hoursDayTitle').textContent='تعديل مواعيد '+days[i][0];$('hoursDaySubtitle').textContent='حدد حالة اليوم وفترات العمل الخاصة به.';$('hoursDayClosed').checked=cfg.weekly[i].closed;renderPeriods();$('hoursDayModal').style.display='flex'}
 function renderPeriods(){$('hoursPeriods').innerHTML=periodDraft.map((p,i)=>'<div class="hours-period"><div class="hours-period-top"><strong>فترة العمل '+(i+1)+'</strong><button class="btn" type="button" data-remove-period="'+i+'">حذف الفترة</button></div><div class="hours-period-fields"><label>وقت الفتح<input type="time" data-period-from="'+i+'" value="'+esc(p.from)+'"></label><label>وقت الغلق<input type="time" data-period-to="'+i+'" value="'+esc(p.to)+'"></label></div></div>').join('')||'<p class="hours-hint">لا توجد فترات. أضف فترة أو حدد اليوم إجازة.</p>'}
 function confirmBox(title,body,yes='تأكيد'){ $('hoursConfirmTitle').textContent=title;$('hoursConfirmText').textContent=body;$('hoursConfirmOk').textContent=yes;$('hoursConfirmCancel').style.display='';$('hoursConfirmOk').style.flex='';$('hoursConfirmModal').style.display='flex';return new Promise(resolve=>confirmResolve=resolve)}
@@ -69,32 +69,8 @@ $('hoursSummerWork').onchange=()=>{cfg.settings.summerWork=$('hoursSummerWork').
 $('hoursSummerPrayer').onchange=()=>{cfg.prayer.summerTime=$('hoursSummerPrayer').checked;mark('تغيير توقيت الصلاة إلى '+(cfg.prayer.summerTime?'الصيفي (تقديم ساعة)':'الشتوي (الوقت الأصلي)'))};
 $('hoursPrayerGrid').addEventListener('change',e=>{let t=e.target,i;if(t.dataset.prayerTime!==undefined){i=+t.dataset.prayerTime;cfg.prayer.items[i].time=t.value;mark('تعديل موعد صلاة '+prayerNames[i]+' إلى '+shownTime(cfg.prayer.items[i].time,cfg.prayer.summerTime))}else if(t.dataset.prayerDuration!==undefined){i=+t.dataset.prayerDuration;cfg.prayer.items[i].duration=Math.max(1,Math.min(180,Number(t.value)||1));mark('تعديل مدة إغلاق صلاة '+prayerNames[i]+' إلى '+cfg.prayer.items[i].duration+' دقيقة')}else if(t.dataset.prayerEnabled!==undefined){i=+t.dataset.prayerEnabled;cfg.prayer.items[i].enabled=t.checked;mark((t.checked?'تفعيل':'إيقاف')+' صلاة '+prayerNames[i])}});
 $('hoursManualClosed').onchange=()=>{readForm();mark()};
-const reasonInput=$('hoursCloseReasonInput'),reasonMenu=$('hoursCloseReasonSuggestions'),reasonToggle=$('hoursCloseReasonToggle');
-let customReasonMode=false;
-function toggleReasonMenu(force){reasonMenu.hidden=typeof force==='boolean'?!force:!reasonMenu.hidden;reasonToggle.setAttribute('aria-expanded',String(!reasonMenu.hidden))}
-reasonToggle.addEventListener('click',()=>toggleReasonMenu());
-reasonMenu.addEventListener('click',e=>{
- const option=e.target.closest('[data-reason]');
- if(!option)return;
- if(option.dataset.reason==='__other__'){
-  customReasonMode=true;
-  reasonInput.value='';
-  reasonInput.readOnly=false;
-  toggleReasonMenu(false);
-  reasonInput.focus();
-  return;
- }
- customReasonMode=false;
- reasonInput.value=option.dataset.reason;
- reasonInput.readOnly=true;
- toggleReasonMenu(false);
- readForm();
- mark();
-});
-reasonInput.addEventListener('input',()=>{if(customReasonMode){readForm();mark()}});
-document.addEventListener('click',e=>{
- if(!e.target.closest('.hours-reason-wrap'))toggleReasonMenu(false);
-});
+const reasonInput=$('hoursCloseReasonInput');
+reasonInput.addEventListener('input',()=>{readForm();mark()});
 ['hoursManualFrom','hoursManualTo','hoursCloseReason','hoursClosedMessageAr','hoursClosedMessageEn','hoursMsgArOpen','hoursMsgArSoon','hoursMsgArClosed','hoursMsgEnOpen','hoursMsgEnSoon','hoursMsgEnClosed','hoursPrayerMsgAr','hoursPrayerReturnAr','hoursPrayerMsgEn','hoursPrayerReturnEn','hoursHighlightToday','hoursAutoRefresh','hoursOvernight'].forEach(id=>$(id).addEventListener('change',()=>{readForm();mark()}));
 document.querySelectorAll('[data-hours-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-hours-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-hours-panel]').forEach(p=>{let active=p.dataset.hoursPanel===b.dataset.hoursTab;p.classList.toggle('active',active)})}));
 $('hoursConfirmOk').onclick=()=>closeConfirm(true);$('hoursConfirmCancel').onclick=()=>closeConfirm(false);$('hoursConfirmClose').onclick=()=>closeConfirm(false);$('hoursConfirmModal').addEventListener('click',e=>{if(e.target===$('hoursConfirmModal'))closeConfirm(false)});
