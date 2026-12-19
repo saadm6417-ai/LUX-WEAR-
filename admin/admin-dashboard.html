@@ -892,7 +892,42 @@ button:focus:not(:focus-visible),
  <div class="lw-hours-workspace"><div class="lw-hours-tabs" role="tablist"><button class="active" data-hours-tab="weekly" type="button">مواعيد العمل</button><button data-hours-tab="prayer" type="button">مواعيد الصلاة</button><button data-hours-tab="specials" type="button">الإجازات والاستثناءات</button><button data-hours-tab="closure" type="button">حالة المتجر</button><button data-hours-tab="messages" type="button">رسائل الموقع</button><button data-hours-tab="settings" type="button">السجل والإعدادات</button></div>
  <div class="lw-hours-notice" id="hoursNotice">جارٍ تحميل مواعيد المتجر...</div>
  <div class="hours-panel active" data-hours-panel="weekly"><div class="lw-hours-panel-head"><div><h3>جدول مواعيد الأسبوع</h3><p>بطاقات الأيام ومواعيد الفتح والغلق.</p></div></div><div class="lw-hours-setting-row"><div><strong>التوقيت الصيفي</strong><small>تقديم الساعة ساعة واحدة. إيقافه يعيد التوقيت الشتوي.</small></div><label class="hours-switch"><input id="hoursSummerWork" type="checkbox"><span></span></label></div><div class="lw-hours-day-grid" id="hoursDayGrid"></div><div class="lw-hours-footnote">يمكن إضافة أكثر من فترة عمل لليوم الواحد أو إغلاق اليوم بالكامل. المواعيد الأصلية محفوظة دون تغيير.</div></div>
- <div class="hours-panel" data-hours-panel="prayer"><div class="lw-hours-panel-head"><div><h3>مواعيد الصلاة</h3><p>تُحدَّد مواقيت الصلوات تلقائيًا لمدينة العبور، ويبدأ الغلق بعد الأذان بخمس دقائق. حدّد مدة الغلق وفعّل الصلوات التي تريدها فقط.</p></div></div><div class="lw-hours-prayer-grid" id="hoursPrayerGrid"></div><div class="lw-hours-footnote">يتم تحديث مواقيت الصلاة تلقائيًا حسب التوقيت المحلي لمدينة العبور (Africa/Cairo). الصلوات غير المفعّلة لا تؤثر على حالة المتجر.</div><div class="lw-hours-card"><h4>معاينة رسالة العميل</h4><div class="lw-hours-prayer-preview"><div class="prayer-moon">☾</div><strong>مغلق للصلاة</strong><p>سنعود لاستقبالكم الساعة 6:31 م</p><b>00:18:42</b><small>الوقت المتبقي على عودة العمل</small></div></div></div>
+ <div class="hours-panel" data-hours-panel="prayer">
+ <div class="lw-prayer-shell">
+  <section class="lw-prayer-hero">
+   <svg class="lw-prayer-art" viewBox="0 0 260 190" aria-hidden="true">
+    <path d="M183 20a43 43 0 1 0 39 64 38 38 0 0 1-39-64Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M16 171h225M28 171v-48h22v48m-17-48q6-26 11-26t11 26m18 48v-66h48v66m-42-66q18-51 36 0m-18 0V82m62 89v-38h32v38m-26-38q10-31 20 0" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M107 105V66m-12 39q12-43 24 0m-12-39V52" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="m43 37 4 8 8 3-8 3-4 8-3-8-8-3 8-3 3-8Zm91 9 3 6 6 2-6 2-3 6-2-6-6-2 6-2 2-6Z" fill="currentColor"/>
+    <circle cx="76" cy="28" r="2" fill="currentColor"/><circle cx="119" cy="19" r="1.7" fill="currentColor"/>
+   </svg>
+   <div class="lw-prayer-hero-head">
+    <div><span class="lw-prayer-brand">LUX WEAR</span><h3>مواقيت الصلاة</h3><p>مدينة العبور، مصر · توقيت القاهرة</p></div>
+    <span class="lw-prayer-crescent" aria-hidden="true">☾</span>
+   </div>
+   <div class="lw-prayer-divider" aria-hidden="true">✦　✧　✦</div>
+   <div class="lw-prayer-summary">
+    <div><small>الصلاة القادمة</small><strong id="prayerNextName">جارٍ تحميل المواقيت</strong></div>
+    <div><small>وقت الأذان</small><strong id="prayerNextAdhan">—</strong></div>
+    <div><small>بداية الإغلاق</small><strong id="prayerNextStart">—</strong></div>
+   </div>
+  </section>
+  <section class="lw-prayer-table-card">
+   <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">☪</span><div><h4>جدول مواقيت الصلاة</h4><p>مواعيد الأذان والإغلاق اليومي</p></div></div><span class="lw-prayer-live-tag">تحديث تلقائي يوميًا</span></div>
+   <div class="lw-hours-prayer-grid" id="hoursPrayerGrid"></div>
+   <div class="lw-prayer-table-note">بداية الإغلاق بعد الأذان بـ 5 دقائق · مدة الإغلاق قابلة للتعديل لكل صلاة</div>
+  </section>
+  <section class="lw-prayer-settings-card">
+   <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">✧</span><div><h4>إعدادات حساب المواقيت</h4><p>مصدر الحساب والمنطقة الزمنية</p></div></div></div>
+   <div class="lw-prayer-setting"><span>المدينة</span><strong>مدينة العبور</strong></div>
+   <div class="lw-prayer-setting"><span>طريقة الحساب</span><strong>الهيئة المصرية العامة للمساحة</strong></div>
+   <div class="lw-prayer-setting"><span>التأخير بعد الأذان</span><strong>5 دقائق</strong></div>
+   <div class="lw-prayer-setting"><span>تحديث المواقيت</span><strong>تلقائي يوميًا</strong></div>
+   <div class="lw-hours-footnote">يتم تحديث مواقيت الصلاة تلقائيًا حسب التوقيت المحلي لمدينة العبور (Africa/Cairo). الصلوات غير المفعّلة لا تؤثر على حالة المتجر.</div>
+  </section>
+ </div>
+ </div>
  <div class="hours-panel" data-hours-panel="specials"><div class="lw-hours-panel-head"><div><h3>الإجازات والاستثناءات</h3><p>إضافة إجازة أو تغيير مواعيد يوم محدد دون تعديل الجدول الأسبوعي.</p></div></div><div class="lw-hours-two-col"><div class="lw-hours-card"><h4>إضافة استثناء جديد</h4><div class="lw-hours-fields"><label>اسم الإجازة / الاستثناء<input id="hoursSpecialName" maxlength="70" placeholder="مثال: إجازة رسمية"></label><label>من تاريخ<input id="hoursSpecialFrom" type="date" required></label><label>إلى تاريخ<input id="hoursSpecialTo" type="date" required></label><label>نوع الاستثناء<select id="hoursSpecialType"><option value="closed">إغلاق كامل / إجازة</option><option value="custom">مواعيد عمل مختلفة</option></select></label><div class="lw-hours-fields-span" id="hoursSpecialTimes"><label>وقت بداية الاستثناء<input id="hoursSpecialOpen" type="time" value="12:00"></label><label>وقت نهاية الاستثناء<input id="hoursSpecialClose" type="time" value="23:30"></label></div></div><button class="btn primary" id="hoursAddSpecial" type="button">＋ إضافة الاستثناء</button></div><div class="lw-hours-card"><h4>الاستثناءات المسجلة</h4><div id="hoursSpecialList"></div></div></div></div>
  <div class="hours-panel" data-hours-panel="closure"><div class="lw-hours-panel-head"><div><h3>حالة المتجر</h3><p>الغلق المؤقت والتحكم في موعد العودة والرسالة التي تظهر للعميل.</p></div></div><div class="lw-hours-card"><div class="lw-hours-setting-row"><div><strong>تفعيل الغلق المؤقت</strong><small>إظهار حالة المتجر مغلقًا خلال المدة المحددة.</small></div><label class="hours-switch"><input id="hoursManualClosed" type="checkbox"><span></span></label></div><div class="lw-hours-fields"><label class="hours-reason-wrap">سبب الغلق<div class="hours-reason-control"><input id="hoursCloseReasonInput" type="text" maxlength="100" placeholder="اختر سبب الغلق" readonly autocomplete="off"><button id="hoursCloseReasonToggle" class="hours-reason-toggle" type="button" aria-label="عرض اقتراحات أسباب الغلق" aria-expanded="false"><span aria-hidden="true"></span></button></div><div id="hoursCloseReasonSuggestions" class="hours-reason-suggestions" hidden><button type="button" data-reason="غلق مؤقت">غلق مؤقت</button><button type="button" data-reason="صيانة بالمحل">صيانة بالمحل</button><button type="button" data-reason="أعمال تجديد أو تجهيزات">أعمال تجديد أو تجهيزات</button><button type="button" data-reason="جرد بالمحل">جرد بالمحل</button><button type="button" data-reason="ظروف طارئة">ظروف طارئة</button><button type="button" data-reason="انقطاع الكهرباء">انقطاع الكهرباء</button><button type="button" data-reason="عطل فني أو مشكلة بالنظام">عطل فني أو مشكلة بالنظام</button><button type="button" data-reason="إعادة ترتيب وتجهيز المحل">إعادة ترتيب وتجهيز المحل</button><button type="button" data-reason="إجازة رسمية">إجازة رسمية</button><button type="button" data-reason="إجازة خاصة">إجازة خاصة</button><button type="button" data-reason="ظروف جوية">ظروف جوية</button><button type="button" data-reason="ظروف خارجة عن الإرادة">ظروف خارجة عن الإرادة</button><button type="button" data-reason="مغلق خارج مواعيد العمل">مغلق خارج مواعيد العمل</button><button type="button" data-reason="__other__">أخرى</button></div><input id="hoursCloseReason" type="hidden"></label><label>بداية الغلق<input id="hoursManualFrom" type="datetime-local"></label><label>نهاية الغلق / موعد العودة<input id="hoursManualTo" type="datetime-local"></label><label>رسالة إضافية بالعربية<input id="hoursClosedMessageAr" maxlength="180"></label><label>رسالة إضافية بالإنجليزية<input id="hoursClosedMessageEn" maxlength="180" dir="ltr"></label></div><button class="btn primary hours-closure-draft-btn" id="hoursSaveClosureDraft" type="button">حفظ بيانات الغلق كمسودة</button></div></div>
  <div class="hours-panel" data-hours-panel="messages"><div class="lw-hours-panel-head"><div><h3>رسائل الموقع</h3><p>تعديل الرسائل بالعربية والإنجليزية بشكل مستقل.</p></div></div><div class="lw-hours-two-col"><div class="lw-hours-card"><div class="lw-hours-language">عربي <span>رسائل الموقع</span></div><label>رسالة المتجر مفتوح الآن<input id="hoursMsgArOpen" maxlength="180"></label><label>رسالة قرب موعد الإغلاق<input id="hoursMsgArSoon" maxlength="100"></label><label>رسالة المتجر مغلق<input id="hoursMsgArClosed" maxlength="180"></label><label>رسالة الغلق للصلاة<input id="hoursPrayerMsgAr" maxlength="180"></label><label>رسالة موعد العودة<input id="hoursPrayerReturnAr" maxlength="120"></label></div><div class="lw-hours-card" dir="ltr"><div class="lw-hours-language">ENGLISH <span>Site messages</span></div><label>Store is open<input id="hoursMsgEnOpen" maxlength="180" dir="ltr"></label><label>Closing soon<input id="hoursMsgEnSoon" maxlength="100" dir="ltr"></label><label>Store is closed<input id="hoursMsgEnClosed" maxlength="180" dir="ltr"></label><label>Prayer closure<input id="hoursPrayerMsgEn" maxlength="180" dir="ltr"></label><label>Return message<input id="hoursPrayerReturnEn" maxlength="120" dir="ltr"></label></div></div></div>
@@ -1679,5 +1714,55 @@ document.addEventListener('pointerdown',event=>{
 #hours .hours-prayer-status input{width:16px;height:16px;margin:0;accent-color:var(--gold);}
 #hours .hours-prayer-status:has(input:checked){color:var(--green);}
 @media(max-width:620px){#hours .hours-prayer-row{min-width:590px;}}
+
+/* LUX WEAR prayer panel — approved layout, existing dashboard theme */
+#hours .lw-prayer-shell{display:grid;gap:14px;color:var(--text)}
+#hours .lw-prayer-hero,#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text)}
+#hours .lw-prayer-hero{padding:19px;background:linear-gradient(135deg,var(--panel2),var(--panel) 68%);isolation:isolate}
+#hours .lw-prayer-art{position:absolute;left:8px;top:0;width:190px;height:155px;color:var(--gold);opacity:.17;z-index:-1;pointer-events:none}
+#hours .lw-prayer-hero-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+#hours .lw-prayer-brand{font-size:10px;letter-spacing:2px;color:var(--gold2);font-weight:700}
+#hours .lw-prayer-hero-head h3{margin:8px 0 5px;color:var(--text);font-size:20px}
+#hours .lw-prayer-hero-head p,#hours .lw-prayer-section-head p{margin:0;color:var(--muted);font-size:11px}
+#hours .lw-prayer-crescent{font-size:38px;color:var(--gold2);line-height:1}
+#hours .lw-prayer-divider{text-align:center;color:var(--gold);font-size:12px;margin:13px 0 11px;opacity:.9}
+#hours .lw-prayer-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;position:relative}
+#hours .lw-prayer-summary>div{min-width:0;padding:11px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--panel) 76%,transparent)}
+#hours .lw-prayer-summary small{display:block;color:var(--muted);font-size:10px}
+#hours .lw-prayer-summary strong{display:block;margin-top:7px;color:var(--gold2);font-size:16px;font-variant-numeric:tabular-nums}
+#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:16px}
+#hours .lw-prayer-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#hours .lw-prayer-section-head>div{display:flex;align-items:center;gap:10px}
+#hours .lw-prayer-section-head h4{margin:0 0 4px;color:var(--text);font-size:14px}
+#hours .lw-prayer-section-icon{font-size:22px;color:var(--gold2)}
+#hours .lw-prayer-live-tag{padding:5px 9px;border:1px solid var(--border);border-radius:20px;color:var(--gold2);font-size:10px;white-space:nowrap}
+#hours .lw-hours-prayer-grid{display:grid;gap:0;margin:0;overflow-x:auto}
+#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(66px,.72fr) repeat(3,minmax(78px,1fr)) minmax(75px,.75fr);gap:8px;align-items:center;padding:13px 8px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
+#hours .hours-prayer-row:last-child{border-bottom:0}
+#hours .hours-prayer-row strong{font-size:12px;color:var(--text)}
+#hours .hours-prayer-row.hours-prayer-head{padding-top:7px;padding-bottom:9px;color:var(--muted)}
+#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px;color:var(--muted);font-weight:500}
+#hours .hours-prayer-time{display:block;color:var(--gold2);font-size:12px;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hours .hours-prayer-row label{font-size:10px;color:var(--muted)}
+#hours .hours-prayer-row input[type=number]{width:100%;min-width:0;margin-top:3px;padding:7px 5px;border:1px solid var(--border);border-radius:7px;background:var(--panel2);color:var(--text);font-size:11px}
+#hours .hours-prayer-status{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}
+#hours .hours-prayer-status input{width:15px;height:15px;margin:0;accent-color:var(--gold)}
+#hours .hours-prayer-status:has(input:checked){color:var(--green)}
+#hours .lw-prayer-table-note{padding-top:12px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:10px;line-height:1.7}
+#hours .lw-prayer-setting{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);font-size:12px}
+#hours .lw-prayer-setting:last-of-type{border-bottom:0}
+#hours .lw-prayer-setting span{color:var(--muted)}
+#hours .lw-prayer-setting strong{color:var(--gold2);text-align:left}
+#hours .lw-prayer-settings-card .lw-hours-footnote{margin-top:12px}
+@media(max-width:620px){
+ #hours .lw-prayer-hero{padding:15px}
+ #hours .lw-prayer-summary{gap:6px}
+ #hours .lw-prayer-summary>div{padding:8px}
+ #hours .lw-prayer-summary strong{font-size:13px}
+ #hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:12px}
+ #hours .lw-prayer-live-tag{font-size:9px;padding:4px 6px}
+ #hours .lw-hours-prayer-grid{overflow-x:auto}
+ #hours .hours-prayer-row{min-width:570px}
+}
 </style>
 </body></html>
