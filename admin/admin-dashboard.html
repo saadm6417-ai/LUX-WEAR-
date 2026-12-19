@@ -963,9 +963,10 @@ button:focus:not(:focus-visible),
     <label>خط الطول (Longitude)<input id="hoursPrayerLongitude" type="number" step="0.000001" min="-180" max="180" value="31.4505" dir="ltr"></label>
     <label>التأخير بعد الأذان (دقيقة)<input id="hoursPrayerDelay" type="number" min="0" max="120" step="1" value="5"></label>
    </div>
-   <div class="lw-prayer-settings-actions"><span id="hoursPrayerEditHint" aria-hidden="true"></span><div class="lw-prayer-settings-buttons"><button class="btn primary" id="hoursPrayerEdit" type="button">تعديل</button><button class="btn primary" id="hoursPrayerSave" type="button" hidden>حفظ</button><button class="btn" id="hoursPrayerCancel" type="button" hidden>إلغاء</button></div></div>
+   
    <div class="lw-prayer-setting"><span>طريقة الحساب</span><strong>الهيئة المصرية العامة للمساحة (AlAdhan · Method 5)</strong></div>
    <div class="lw-prayer-setting"><span>تحديث المواقيت</span><strong>تلقائي يوميًا</strong></div>
+   <div class="lw-prayer-settings-actions"><span id="hoursPrayerEditHint" aria-hidden="true"></span><div class="lw-prayer-settings-buttons"><button class="btn primary" id="hoursPrayerEdit" type="button">تعديل</button><button class="btn primary" id="hoursPrayerSave" type="button" hidden>حفظ</button><button class="btn" id="hoursPrayerCancel" type="button" hidden>إلغاء</button></div></div>
    
   </section>  
 
@@ -1835,5 +1836,10 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-prayer-shell{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;gap:12px!important}
 #hours .lw-prayer-hero,#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{border:1px solid rgba(212,154,165,.38)!important;outline:0!important;box-shadow:none!important;border-radius:14px!important}
 #hours .lw-prayer-settings-actions>span:empty{display:none!important}
+
+/* Compact edit control anchored as the final element of prayer settings. */
+#hours .lw-prayer-settings-actions{display:flex!important;justify-content:flex-end!important;align-items:center!important;margin-top:14px!important;padding-top:12px!important;border-top:1px solid rgba(212,154,165,.22)!important}
+#hours .lw-prayer-settings-buttons{display:flex!important;justify-content:flex-end!important;gap:7px!important}
+#hours .lw-prayer-settings-actions .btn{min-height:0!important;padding:6px 15px!important;font-size:11px!important;line-height:1.35!important;border-radius:8px!important}
 </style>
 </body></html>
