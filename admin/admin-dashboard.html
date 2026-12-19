@@ -1591,22 +1591,43 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-hours-tabs button{min-height:38px!important;padding:8px 11px!important;font-size:13px!important}
 @media(max-width:760px){#hours .lw-hours-tabs button{min-height:38px!important;padding:8px 10px!important;font-size:13px!important}}
 
-/* Force the error glyph even if an older cached script leaves the check character in the node. */
+/* Error state: solid red circle with a precisely centered white X. */
 #hours #hoursConfirmModal[data-validation-error="true"] .hours-confirm-icon{
+ position:relative!important;
+ display:grid!important;
+ place-items:center!important;
+ width:44px!important;
+ height:44px!important;
+ min-width:44px!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
  font-size:0!important;
- background:linear-gradient(145deg,#f0b4b4,#d96b70)!important;
- background-color:#d96b70!important;
- background-image:linear-gradient(145deg,#f0b4b4,#d96b70)!important;
- border-color:#f2c0c0!important;
- color:#4a1115!important;
- box-shadow:0 0 0 3px rgba(217,107,112,.13),0 5px 16px rgba(217,107,112,.18)!important;
+ line-height:0!important;
+ background:#d71920!important;
+ background-color:#d71920!important;
+ background-image:none!important;
+ border:1px solid #d71920!important;
+ color:#fff!important;
+ box-shadow:none!important;
 }
 #hours #hoursConfirmModal[data-validation-error="true"] .hours-confirm-icon::after{
  content:"×";
- font-size:31px!important;
- line-height:1!important;
+ display:grid!important;
+ place-items:center!important;
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ margin:0!important;
+ padding:0!important;
+ font-family:Arial,Tahoma,sans-serif!important;
+ font-size:30px!important;
  font-weight:500!important;
- color:#4a1115!important;
+ line-height:1!important;
+ text-align:center!important;
+ color:#fff!important;
+ transform:none!important;
 }
 </style>
 </body></html>
