@@ -460,42 +460,39 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #hours .hours-day-badge{padding:3px 8px!important}
 @media(max-width:760px){#hours .hours-settings-grid{grid-template-columns:1fr}#hours .hours-history-item{align-items:flex-start;flex-direction:column;gap:6px}#hours .hours-day-card{padding:8px 11px!important;gap:6px!important}}
 
-/* Prayer settings actions anchored below all fields; edit button becomes Save */
-#hours .lw-prayer-settings-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(212,154,165,.2)}
-#hours .lw-prayer-settings-actions>span{margin:0;text-align:center;line-height:1.7}
+
+/* Prayer settings: keep action controls at the bottom */
+#hours .lw-prayer-settings-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(212,154,165,.2)}
+#hours .lw-prayer-settings-actions>span{margin:0;text-align:center;line-height:1.6}
 #hours .lw-prayer-settings-buttons{display:flex;justify-content:center;align-items:center;gap:10px;width:100%}
-#hours .lw-prayer-settings-buttons .btn{min-width:130px;min-height:44px;font-size:14px;font-weight:700}
+#hours .lw-prayer-settings-buttons .btn{min-width:130px;min-height:42px;font-size:14px;font-weight:700}
 #hours .lw-prayer-settings-buttons #hoursPrayerEdit{min-width:min(100%,260px)}
-/* Prayer timetable: clearer hierarchy, roomier rows and stronger readability */
-#hours .lw-prayer-table-card{padding:22px!important}
-#hours .lw-hours-prayer-grid{gap:7px!important}
-#hours .hours-prayer-row{grid-template-columns:minmax(74px,.82fr) repeat(2,minmax(0,1fr)) minmax(82px,.82fr) minmax(90px,.9fr)!important;gap:10px!important;padding:17px 12px!important;border:1px solid rgba(212,154,165,.18)!important;border-radius:11px!important;background:rgba(255,255,255,.018)!important}
-#hours .hours-prayer-row.hours-prayer-head{background:rgba(212,154,165,.08)!important;border-color:rgba(212,154,165,.25)!important;padding:13px 12px!important}
-#hours .hours-prayer-row strong{font-size:14px!important;font-weight:700}
-#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:12px!important;font-weight:700!important;color:#d9b8bd!important}
-#hours .hours-prayer-time{font-size:14px!important;letter-spacing:0!important}
-#hours .hours-prayer-row label{font-size:12px!important}
-#hours .hours-prayer-row input[type=number]{min-height:37px!important;padding:7px 8px!important;font-size:13px!important;border-radius:8px!important}
-#hours .hours-prayer-status{gap:7px!important;font-size:12px!important}
-#hours .hours-prayer-status input{width:17px!important;height:17px!important}
+/* Original timetable layout with modestly larger, centered values */
+#hours .lw-prayer-table-card{padding:19px}
+#hours .lw-hours-prayer-grid{display:grid;gap:0;margin:0;overflow-x:hidden}
+#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(62px,.78fr) repeat(2,minmax(0,1fr)) minmax(68px,.78fr) minmax(76px,.88fr);gap:7px;align-items:center;padding:16px 7px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
+#hours .hours-prayer-row:last-child{border-bottom:0}
+#hours .hours-prayer-row strong{font-size:14px!important;color:var(--text);text-align:center}
+#hours .hours-prayer-row>span,#hours .hours-prayer-row>label{text-align:center;justify-self:center;width:100%}
+#hours .hours-prayer-row.hours-prayer-head{padding-top:7px;padding-bottom:9px;color:var(--muted)}
+#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:12px!important;color:var(--muted);font-weight:600}
+#hours .hours-prayer-time{display:block;color:var(--gold2);font-size:14px!important;font-weight:700;direction:ltr;text-align:center!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hours .hours-prayer-row label{font-size:12px;color:var(--muted)}
+#hours .hours-prayer-row input[type=number]{width:100%;min-width:0;margin-top:3px;padding:7px 5px;border:1px solid var(--border);font-size:12px;text-align:center}
+#hours .hours-prayer-status{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px}
+#hours .hours-prayer-status input{width:16px;height:16px}
 @media(max-width:620px){
- #hours .lw-prayer-table-card{padding:14px!important}
- #hours .lw-hours-prayer-grid{gap:8px!important;overflow:visible!important}
- #hours .hours-prayer-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 6px!important;padding:13px 8px!important;border-radius:10px!important;min-width:0!important}
- #hours .hours-prayer-row strong{font-size:13px!important;grid-column:1;grid-row:1}
- #hours .hours-prayer-row>span:nth-child(2){grid-column:2;grid-row:1}
- #hours .hours-prayer-row>span:nth-child(3){grid-column:3;grid-row:1}
- #hours .hours-prayer-row>label:nth-child(4){grid-column:1 / span 2;grid-row:2;display:flex;align-items:center;gap:6px;font-size:11px!important}
- #hours .hours-prayer-row>label:nth-child(4) input{width:64px!important;flex:0 0 64px}
- #hours .hours-prayer-row>label:nth-child(5){grid-column:3;grid-row:2}
- #hours .hours-prayer-row.hours-prayer-head{gap:5px!important;padding:10px 7px!important}
- #hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px!important;line-height:1.45!important}
- #hours .hours-prayer-time{font-size:12px!important;white-space:nowrap}
- #hours .hours-prayer-row label{font-size:11px!important}
- #hours .hours-prayer-status{display:flex;align-items:center;gap:4px!important;white-space:nowrap;font-size:10px!important}
- #hours .hours-prayer-status input{width:15px!important;height:15px!important}
- #hours .lw-prayer-settings-buttons{flex-direction:column;align-items:stretch}
- #hours .lw-prayer-settings-buttons .btn{width:100%;min-width:0}
+ #hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:12px}
+ #hours .lw-prayer-live-tag{font-size:9px;padding:4px 6px}
+ #hours .lw-hours-prayer-grid{overflow-x:hidden}
+ #hours .hours-prayer-row{min-width:0;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 52px 64px;gap:4px;padding:13px 3px}
+ #hours .hours-prayer-row strong{font-size:12px!important}
+ #hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px!important;line-height:1.35}
+ #hours .hours-prayer-time{font-size:12px!important;letter-spacing:-.2px}
+ #hours .hours-prayer-row input[type=number]{padding:6px 2px;font-size:11px}
+ #hours .hours-prayer-row label{font-size:10px}
+ #hours .hours-prayer-status{gap:2px;font-size:9px}
+ #hours .hours-prayer-status input{width:14px;height:14px}
 }
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
@@ -954,7 +951,7 @@ button:focus:not(:focus-visible),
   <section class="lw-prayer-table-card">
    <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">☪</span><div><h4>جدول مواقيت الصلاة</h4><p>مواعيد الأذان والإغلاق اليومي</p></div></div><span class="lw-prayer-live-tag">تحديث تلقائي يوميًا</span></div>
    <div class="lw-hours-prayer-grid" id="hoursPrayerGrid"></div>
-   <div class="lw-prayer-table-note">بداية الإغلاق بعد عدد الدقائق المحدد من الأذان · مدة الإغلاق قابلة للتعديل لكل صلاة</div>
+   
   </section>
   <section class="lw-prayer-settings-card">
    <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">✧</span><div><h4>إعدادات حساب المواقيت</h4><p>مصدر الحساب والمنطقة الزمنية</p></div></div></div>
