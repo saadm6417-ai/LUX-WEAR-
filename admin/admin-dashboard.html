@@ -421,6 +421,14 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
  background:rgba(198,163,106,.12)!important;
 }
 
+/* Validation errors use a clear red X; success/confirmation keeps the rose-gold check */
+#hours .hours-confirm-modal[data-validation-error="true"] .hours-confirm-icon{
+ background:linear-gradient(145deg,#f0b4b4,#d96b70)!important;
+ border-color:#f2c0c0!important;
+ color:#4a1115!important;
+ box-shadow:0 0 0 3px rgba(217,107,112,.13),0 5px 16px rgba(217,107,112,.18)!important;
+}
+
 /* Confirmation box finish: square corners and rose-gold success mark */
 #hours .hours-confirm-box,
 #care .care-confirm-box{
