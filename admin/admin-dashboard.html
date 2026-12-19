@@ -1014,7 +1014,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-hours.js?v=validation-error-x-20261219c"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=website-performance-rose-gold-20261212" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-hours.js?v=green-success-check-20261219d"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -1624,6 +1624,45 @@ document.addEventListener('pointerdown',event=>{
  font-family:Arial,Tahoma,sans-serif!important;
  font-size:30px!important;
  font-weight:500!important;
+ line-height:1!important;
+ text-align:center!important;
+ color:#fff!important;
+ transform:none!important;
+}
+
+/* Successful save/publish: solid green circle with a centered white check. */
+#hours #hoursConfirmModal[data-success="true"] .hours-confirm-icon{
+ position:relative!important;
+ display:grid!important;
+ place-items:center!important;
+ width:44px!important;
+ height:44px!important;
+ min-width:44px!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+ font-size:0!important;
+ line-height:0!important;
+ background:#168a4a!important;
+ background-color:#168a4a!important;
+ background-image:none!important;
+ border:1px solid #168a4a!important;
+ color:#fff!important;
+ box-shadow:none!important;
+}
+#hours #hoursConfirmModal[data-success="true"] .hours-confirm-icon::after{
+ content:"✓";
+ display:grid!important;
+ place-items:center!important;
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ margin:0!important;
+ padding:0!important;
+ font-family:Arial,Tahoma,sans-serif!important;
+ font-size:25px!important;
+ font-weight:700!important;
  line-height:1!important;
  text-align:center!important;
  color:#fff!important;
