@@ -459,6 +459,44 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #hours .hours-day-card .hours-day-info{gap:2px!important}
 #hours .hours-day-badge{padding:3px 8px!important}
 @media(max-width:760px){#hours .hours-settings-grid{grid-template-columns:1fr}#hours .hours-history-item{align-items:flex-start;flex-direction:column;gap:6px}#hours .hours-day-card{padding:8px 11px!important;gap:6px!important}}
+
+/* Prayer settings actions anchored below all fields; edit button becomes Save */
+#hours .lw-prayer-settings-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(212,154,165,.2)}
+#hours .lw-prayer-settings-actions>span{margin:0;text-align:center;line-height:1.7}
+#hours .lw-prayer-settings-buttons{display:flex;justify-content:center;align-items:center;gap:10px;width:100%}
+#hours .lw-prayer-settings-buttons .btn{min-width:130px;min-height:44px;font-size:14px;font-weight:700}
+#hours .lw-prayer-settings-buttons #hoursPrayerEdit{min-width:min(100%,260px)}
+/* Prayer timetable: clearer hierarchy, roomier rows and stronger readability */
+#hours .lw-prayer-table-card{padding:22px!important}
+#hours .lw-hours-prayer-grid{gap:7px!important}
+#hours .hours-prayer-row{grid-template-columns:minmax(74px,.82fr) repeat(2,minmax(0,1fr)) minmax(82px,.82fr) minmax(90px,.9fr)!important;gap:10px!important;padding:17px 12px!important;border:1px solid rgba(212,154,165,.18)!important;border-radius:11px!important;background:rgba(255,255,255,.018)!important}
+#hours .hours-prayer-row.hours-prayer-head{background:rgba(212,154,165,.08)!important;border-color:rgba(212,154,165,.25)!important;padding:13px 12px!important}
+#hours .hours-prayer-row strong{font-size:14px!important;font-weight:700}
+#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:12px!important;font-weight:700!important;color:#d9b8bd!important}
+#hours .hours-prayer-time{font-size:14px!important;letter-spacing:0!important}
+#hours .hours-prayer-row label{font-size:12px!important}
+#hours .hours-prayer-row input[type=number]{min-height:37px!important;padding:7px 8px!important;font-size:13px!important;border-radius:8px!important}
+#hours .hours-prayer-status{gap:7px!important;font-size:12px!important}
+#hours .hours-prayer-status input{width:17px!important;height:17px!important}
+@media(max-width:620px){
+ #hours .lw-prayer-table-card{padding:14px!important}
+ #hours .lw-hours-prayer-grid{gap:8px!important;overflow:visible!important}
+ #hours .hours-prayer-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 6px!important;padding:13px 8px!important;border-radius:10px!important;min-width:0!important}
+ #hours .hours-prayer-row strong{font-size:13px!important;grid-column:1;grid-row:1}
+ #hours .hours-prayer-row>span:nth-child(2){grid-column:2;grid-row:1}
+ #hours .hours-prayer-row>span:nth-child(3){grid-column:3;grid-row:1}
+ #hours .hours-prayer-row>label:nth-child(4){grid-column:1 / span 2;grid-row:2;display:flex;align-items:center;gap:6px;font-size:11px!important}
+ #hours .hours-prayer-row>label:nth-child(4) input{width:64px!important;flex:0 0 64px}
+ #hours .hours-prayer-row>label:nth-child(5){grid-column:3;grid-row:2}
+ #hours .hours-prayer-row.hours-prayer-head{gap:5px!important;padding:10px 7px!important}
+ #hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px!important;line-height:1.45!important}
+ #hours .hours-prayer-time{font-size:12px!important;white-space:nowrap}
+ #hours .hours-prayer-row label{font-size:11px!important}
+ #hours .hours-prayer-status{display:flex;align-items:center;gap:4px!important;white-space:nowrap;font-size:10px!important}
+ #hours .hours-prayer-status input{width:15px!important;height:15px!important}
+ #hours .lw-prayer-settings-buttons{flex-direction:column;align-items:stretch}
+ #hours .lw-prayer-settings-buttons .btn{width:100%;min-width:0}
+}
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
 /* Compact matching actions inside the table action column */
@@ -921,7 +959,6 @@ button:focus:not(:focus-visible),
   <section class="lw-prayer-settings-card">
    <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">✧</span><div><h4>إعدادات حساب المواقيت</h4><p>مصدر الحساب والمنطقة الزمنية</p></div></div></div>
    <div class="lw-prayer-setting"><span>المدينة الحالية</span><strong id="hoursPrayerLocationLabel">مدينة العبور، مصر</strong></div>
-   <div class="lw-prayer-settings-actions"><span id="hoursPrayerEditHint">الإعدادات للعرض فقط. اضغط تعديل لتغييرها.</span><button class="btn" id="hoursPrayerEdit" type="button">تعديل</button><button class="btn primary" id="hoursPrayerSave" type="button" hidden>حفظ التعديلات</button><button class="btn" id="hoursPrayerCancel" type="button" hidden>إلغاء</button></div>
    <div id="hoursPrayerSettingsFields" class="lw-hours-fields" style="margin-top:14px">
     <label>اختيار المدينة<select id="hoursPrayerCity"><option value="custom">إدخال مدينة / موقع يدويًا</option><option value="obour">مدينة العبور</option><option value="cairo">القاهرة</option><option value="giza">الجيزة</option><option value="alexandria">الإسكندرية</option><option value="tanta">طنطا</option><option value="mansoura">المنصورة</option><option value="zagazig">الزقازيق</option><option value="ismailia">الإسماعيلية</option><option value="suez">السويس</option><option value="port_said">بورسعيد</option><option value="banha">بنها</option><option value="fayoum">الفيوم</option><option value="minya">المنيا</option><option value="asyut">أسيوط</option><option value="sohag">سوهاج</option><option value="qena">قنا</option><option value="luxor">الأقصر</option><option value="aswan">أسوان</option><option value="hurghada">الغردقة</option><option value="sharm">شرم الشيخ</option><option value="matrouh">مرسى مطروح</option></select></label>
     <label>اسم المنطقة / المدينة<input id="hoursPrayerCityName" type="text" maxlength="90" value="مدينة العبور، مصر"></label>
@@ -929,7 +966,7 @@ button:focus:not(:focus-visible),
     <label>خط الطول (Longitude)<input id="hoursPrayerLongitude" type="number" step="0.000001" min="-180" max="180" value="31.4505" dir="ltr"></label>
     <label>التأخير بعد الأذان (دقيقة)<input id="hoursPrayerDelay" type="number" min="0" max="120" step="1" value="5"></label>
    </div>
-   </div>
+   <div class="lw-prayer-settings-actions"><span id="hoursPrayerEditHint">الإعدادات للعرض فقط. اضغط تعديل لتغييرها.</span><div class="lw-prayer-settings-buttons"><button class="btn primary" id="hoursPrayerEdit" type="button">تعديل</button><button class="btn primary" id="hoursPrayerSave" type="button" hidden>حفظ</button><button class="btn" id="hoursPrayerCancel" type="button" hidden>إلغاء</button></div></div>
    <div class="lw-prayer-setting"><span>طريقة الحساب</span><strong>الهيئة المصرية العامة للمساحة (AlAdhan · Method 5)</strong></div>
    <div class="lw-prayer-setting"><span>تحديث المواقيت</span><strong>تلقائي يوميًا</strong></div>
    <div class="lw-hours-footnote">اختيار المدينة يغيّر إحداثيات الحساب ومواقيت الأذان الفعلية. لإضافة منطقة غير موجودة، اختر الإدخال اليدوي واكتب اسمها وإحداثياتها. الصلوات غير المفعّلة لا تؤثر على حالة المتجر.</div>
