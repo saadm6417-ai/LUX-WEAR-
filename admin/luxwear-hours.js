@@ -69,41 +69,31 @@ $('hoursSummerWork').onchange=()=>{cfg.settings.summerWork=$('hoursSummerWork').
 $('hoursSummerPrayer').onchange=()=>{cfg.prayer.summerTime=$('hoursSummerPrayer').checked;mark('تغيير توقيت الصلاة إلى '+(cfg.prayer.summerTime?'الصيفي (تقديم ساعة)':'الشتوي (الوقت الأصلي)'))};
 $('hoursPrayerGrid').addEventListener('change',e=>{let t=e.target,i;if(t.dataset.prayerTime!==undefined){i=+t.dataset.prayerTime;cfg.prayer.items[i].time=t.value;mark('تعديل موعد صلاة '+prayerNames[i]+' إلى '+shownTime(cfg.prayer.items[i].time,cfg.prayer.summerTime))}else if(t.dataset.prayerDuration!==undefined){i=+t.dataset.prayerDuration;cfg.prayer.items[i].duration=Math.max(1,Math.min(180,Number(t.value)||1));mark('تعديل مدة إغلاق صلاة '+prayerNames[i]+' إلى '+cfg.prayer.items[i].duration+' دقيقة')}else if(t.dataset.prayerEnabled!==undefined){i=+t.dataset.prayerEnabled;cfg.prayer.items[i].enabled=t.checked;mark((t.checked?'تفعيل':'إيقاف')+' صلاة '+prayerNames[i])}});
 $('hoursManualClosed').onchange=()=>{readForm();mark()};
-const reasonInput=$('hoursCloseReasonInput'),reasonMenu=$('hoursCloseReasonSuggestions');
-reasonInput.addEventListener('click',()=>{
- if(reasonInput.readOnly){
-  if(reasonMenu.hidden){
-   reasonMenu.hidden=false;
-   reasonInput.setAttribute('aria-expanded','true');
-  }else{
-   reasonMenu.hidden=true;
-   reasonInput.setAttribute('aria-expanded','false');
-   reasonInput.readOnly=false;
-   reasonInput.blur();
-   setTimeout(()=>reasonInput.focus(),80);
-  }
- }else{
-  reasonMenu.hidden=true;
-  reasonInput.setAttribute('aria-expanded','false');
- }
-});
+const reasonInput=$('hoursCloseReasonInput'),reasonMenu=$('hoursCloseReasonSuggestions'),reasonToggle=$('hoursCloseReasonToggle');
+let customReasonMode=false;
+function toggleReasonMenu(force){reasonMenu.hidden=typeof force==='boolean'?!force:!reasonMenu.hidden;reasonToggle.setAttribute('aria-expanded',String(!reasonMenu.hidden))}
+reasonToggle.addEventListener('click',()=>toggleReasonMenu());
 reasonMenu.addEventListener('click',e=>{
  const option=e.target.closest('[data-reason]');
  if(!option)return;
+ if(option.dataset.reason==='__other__'){
+  customReasonMode=true;
+  reasonInput.value='';
+  reasonInput.readOnly=false;
+  toggleReasonMenu(false);
+  reasonInput.focus();
+  return;
+ }
+ customReasonMode=false;
  reasonInput.value=option.dataset.reason;
  reasonInput.readOnly=true;
- reasonMenu.hidden=true;
- reasonInput.setAttribute('aria-expanded','false');
+ toggleReasonMenu(false);
  readForm();
  mark();
 });
-reasonInput.addEventListener('input',()=>{readForm();mark()});
+reasonInput.addEventListener('input',()=>{if(customReasonMode){readForm();mark()}});
 document.addEventListener('click',e=>{
- if(!e.target.closest('.hours-reason-wrap')){
-  reasonMenu.hidden=true;
-  reasonInput.readOnly=true;
-  reasonInput.setAttribute('aria-expanded','false');
- }
+ if(!e.target.closest('.hours-reason-wrap'))toggleReasonMenu(false);
 });
 ['hoursManualFrom','hoursManualTo','hoursCloseReason','hoursClosedMessageAr','hoursClosedMessageEn','hoursMsgArOpen','hoursMsgArSoon','hoursMsgArClosed','hoursMsgEnOpen','hoursMsgEnSoon','hoursMsgEnClosed','hoursPrayerMsgAr','hoursPrayerReturnAr','hoursPrayerMsgEn','hoursPrayerReturnEn','hoursHighlightToday','hoursAutoRefresh','hoursOvernight'].forEach(id=>$(id).addEventListener('change',()=>{readForm();mark()}));
 document.querySelectorAll('[data-hours-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-hours-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-hours-panel]').forEach(p=>{let active=p.dataset.hoursPanel===b.dataset.hoursTab;p.classList.toggle('active',active)})}));
