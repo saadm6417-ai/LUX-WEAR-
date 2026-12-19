@@ -1668,5 +1668,16 @@ document.addEventListener('pointerdown',event=>{
  color:#fff!important;
  transform:none!important;
 }
+
+/* Prayer table: reuse the existing LUX WEAR dashboard palette and typography */
+#hours .lw-hours-prayer-grid{overflow-x:auto;}
+#hours .hours-prayer-row{grid-template-columns:minmax(66px,.72fr) repeat(3,minmax(78px,1fr)) minmax(72px,.7fr);}
+#hours .hours-prayer-row.hours-prayer-head{background:transparent!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0;padding:8px 12px;color:var(--muted);}
+#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px;color:var(--muted);font-weight:500;}
+#hours .hours-prayer-time{display:block;color:var(--gold2);font-size:12px;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#hours .hours-prayer-status{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;white-space:nowrap;}
+#hours .hours-prayer-status input{width:16px;height:16px;margin:0;accent-color:var(--gold);}
+#hours .hours-prayer-status:has(input:checked){color:var(--green);}
+@media(max-width:620px){#hours .hours-prayer-row{min-width:590px;}}
 </style>
 </body></html>
