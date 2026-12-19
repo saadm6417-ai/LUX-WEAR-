@@ -929,6 +929,25 @@ button:focus:not(:focus-visible),
  <div class="hours-panel active" data-hours-panel="weekly"><div class="lw-hours-panel-head"><div><h3>جدول مواعيد الأسبوع</h3><p>بطاقات الأيام ومواعيد الفتح والغلق.</p></div></div><div class="lw-hours-setting-row"><div><strong>التوقيت الصيفي</strong><small>تقديم الساعة ساعة واحدة. إيقافه يعيد التوقيت الشتوي.</small></div><label class="hours-switch"><input id="hoursSummerWork" type="checkbox"><span></span></label></div><div class="lw-hours-day-grid" id="hoursDayGrid"></div><div class="lw-hours-footnote">يمكن إضافة أكثر من فترة عمل لليوم الواحد أو إغلاق اليوم بالكامل. المواعيد الأصلية محفوظة دون تغيير.</div></div>
  <div class="hours-panel" data-hours-panel="prayer">
  <div class="lw-prayer-shell">
+  <section class="lw-prayer-hero">
+   <svg class="lw-prayer-art" viewBox="0 0 260 190" aria-hidden="true">
+    <path d="M183 20a43 43 0 1 0 39 64 38 38 0 0 1-39-64Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M16 171h225M28 171v-48h22v48m-17-48q6-26 11-26t11 26m18 48v-66h48v66m-42-66q18-51 36 0m-18 0V82m62 89v-38h32v38m-26-38q10-31 20 0" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M107 105V66m-12 39q12-43 24 0m-12-39V52" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="m43 37 4 8 8 3-8 3-4 8-3-8-8-3 8-3 3-8Zm91 9 3 6 6 2-6 2-3 6-2-6-6-2 6-2 2-6Z" fill="currentColor"/>
+    <circle cx="76" cy="28" r="2" fill="currentColor"/><circle cx="119" cy="19" r="1.7" fill="currentColor"/>
+   </svg>
+   <div class="lw-prayer-hero-head">
+    <div><span class="lw-prayer-brand">LUX WEAR</span><h3>مواقيت الصلاة</h3><p><span id="hoursPrayerHeroLocation">مدينة العبور، مصر</span> · توقيت القاهرة</p></div>
+    <span class="lw-prayer-crescent" aria-hidden="true">☾</span>
+   </div>
+   <div class="lw-prayer-divider" aria-hidden="true">✦　✧　✦</div>
+   <div class="lw-prayer-summary">
+    <div><small>الصلاة القادمة</small><strong id="prayerNextName">جارٍ تحميل المواقيت</strong></div>
+    <div><small>وقت الأذان</small><strong id="prayerNextAdhan">—</strong></div>
+    <div><small>بداية الإغلاق</small><strong id="prayerNextStart">—</strong></div>
+   </div>
+  </section>
   <section class="lw-prayer-table-card">
    <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">☪</span><div><h4>جدول مواقيت الصلاة</h4><p>مواعيد الأذان والإغلاق اليومي</p></div></div><span class="lw-prayer-live-tag">تحديث تلقائي يوميًا</span></div>
    <div class="lw-hours-prayer-grid" id="hoursPrayerGrid"></div>
@@ -948,25 +967,7 @@ button:focus:not(:focus-visible),
    <div class="lw-prayer-setting"><span>طريقة الحساب</span><strong>الهيئة المصرية العامة للمساحة (AlAdhan · Method 5)</strong></div>
    <div class="lw-prayer-setting"><span>تحديث المواقيت</span><strong>تلقائي يوميًا</strong></div>
    
-  </section>  <section class="lw-prayer-hero">
-   <svg class="lw-prayer-art" viewBox="0 0 260 190" aria-hidden="true">
-    <path d="M183 20a43 43 0 1 0 39 64 38 38 0 0 1-39-64Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
-    <path d="M16 171h225M28 171v-48h22v48m-17-48q6-26 11-26t11 26m18 48v-66h48v66m-42-66q18-51 36 0m-18 0V82m62 89v-38h32v38m-26-38q10-31 20 0" fill="none" stroke="currentColor" stroke-width="2"/>
-    <path d="M107 105V66m-12 39q12-43 24 0m-12-39V52" fill="none" stroke="currentColor" stroke-width="2"/>
-    <path d="m43 37 4 8 8 3-8 3-4 8-3-8-8-3 8-3 3-8Zm91 9 3 6 6 2-6 2-3 6-2-6-6-2 6-2 2-6Z" fill="currentColor"/>
-    <circle cx="76" cy="28" r="2" fill="currentColor"/><circle cx="119" cy="19" r="1.7" fill="currentColor"/>
-   </svg>
-   <div class="lw-prayer-hero-head">
-    <div><span class="lw-prayer-brand">LUX WEAR</span><h3>مواقيت الصلاة</h3><p><span id="hoursPrayerHeroLocation">مدينة العبور، مصر</span> · توقيت القاهرة</p></div>
-    <span class="lw-prayer-crescent" aria-hidden="true">☾</span>
-   </div>
-   <div class="lw-prayer-divider" aria-hidden="true">✦　✧　✦</div>
-   <div class="lw-prayer-summary">
-    <div><small>الصلاة القادمة</small><strong id="prayerNextName">جارٍ تحميل المواقيت</strong></div>
-    <div><small>وقت الأذان</small><strong id="prayerNextAdhan">—</strong></div>
-    <div><small>بداية الإغلاق</small><strong id="prayerNextStart">—</strong></div>
-   </div>
-  </section>
+  </section>  
 
  </div>
  </div>
@@ -1819,6 +1820,17 @@ document.addEventListener('pointerdown',event=>{
 }
 
 /* Prayer view cleanup: one clean outline per section, no stacked outer frames. */
+#hours .hours-panel[data-hours-panel="prayer"]{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+#hours .lw-prayer-shell{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;gap:12px!important}
+#hours .lw-prayer-hero,#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{border:1px solid rgba(212,154,165,.38)!important;outline:0!important;box-shadow:none!important;border-radius:14px!important}
+#hours .lw-prayer-settings-actions>span:empty{display:none!important}
+
+/* Each store-management tab opens directly on its own relevant content. */
+#hours .lw-hours-workspace{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+#hours .lw-hours-tabs{margin-bottom:12px!important}
+#hours:has(.hours-panel.active:not([data-hours-panel="weekly"])) .lw-hours-summary{display:none!important}
+#hours:has(.hours-panel.active[data-hours-panel="prayer"]) .lw-hours-notice{display:none!important}
+#hours .hours-panel{margin-top:0!important}
 #hours .hours-panel[data-hours-panel="prayer"]{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
 #hours .lw-prayer-shell{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;gap:12px!important}
 #hours .lw-prayer-hero,#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{border:1px solid rgba(212,154,165,.38)!important;outline:0!important;box-shadow:none!important;border-radius:14px!important}
