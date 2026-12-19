@@ -74,9 +74,9 @@ Deno.serve(async(request)=>{
     }
     if(!active&&minute<180&&items[4]&&items[4].enabled!==false){
       const yesterday=shiftDate(today,-1),yesterdayTimes=await prayerTimes(yesterday,latitude,longitude),duration=Math.max(1,Math.min(180,Number(items[4].duration)||15)),isha=parseClock(yesterdayTimes.Isha);
-      if(isha!==null){const start=isha+delay,end=start+duration;if(end>1440&&minute<end-1440)active={active:true,prayerIndex:4,prayerNameAr:PRAYER_NAMES_AR[4],prayerNameEn:PRAYER_NAMES_EN[4],adhanAt:localIso(yesterday,isha),startAt:localIso(yesterday,start),endAt:localIso(yesterday,end),duration,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};}
+      if(isha!==null){const start=isha+delay,end=start+duration;if(end>1440&&minute<end-1440)active={active:true,prayerIndex:4,prayerNameAr:PRAYER_NAMES_AR[4],prayerNameEn:PRAYER_NAMES_EN[4],adhanAt:localIso(yesterday,isha),startAt:localIso(yesterday,start),endAt:localIso(yesterday,end),duration,timezone:TIME_ZONE,location:locationName,updatedAt:now.toISOString()};}
     }
-    const runtime=active??{active:false,prayerIndex:null,prayerNameAr:null,prayerNameEn:null,adhanAt:null,startAt:null,endAt:null,duration:0,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};
+    const runtime=active??{active:false,prayerIndex:null,prayerNameAr:null,prayerNameEn:null,adhanAt:null,startAt:null,endAt:null,duration:0,timezone:TIME_ZONE,location:locationName,updatedAt:now.toISOString()};
     await saveRuntime(runtime);
     return Response.json({ok:true,...runtime});
   }catch(error){console.error("Prayer automation failed:",error);return Response.json({ok:false,error:error instanceof Error?error.message:String(error)},{status:500});}
