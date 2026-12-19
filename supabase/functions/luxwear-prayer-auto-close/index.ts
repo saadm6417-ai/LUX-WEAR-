@@ -4,8 +4,6 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const CRON_SECRET = Deno.env.get("PRAYER_CRON_SECRET")!;
 const TIME_ZONE = "Africa/Cairo";
-const LATITUDE = 30.1914;
-const LONGITUDE = 31.4505;
 const PRAYER_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 const PRAYER_NAMES_AR = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
 const PRAYER_NAMES_EN = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
@@ -27,20 +25,21 @@ function localIso(date: Date, minuteOfDay: number) {
   const offset=Date.UTC(seen.year,seen.month-1,seen.day,seen.hour,seen.minute)-guess;
   return new Date(guess-offset).toISOString();
 }
-async function prayerTimes(date: Date) {
+async function prayerTimes(date: Date, latitude:number, longitude:number) {
   const key=dateKey(cairoParts(date));
-  const cached=await supabase.from("store_prayer_times").select("timings").eq("prayer_date",key).maybeSingle();
+  const source=`AlAdhan method 5 · ${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+  const cached=await supabase.from("store_prayer_times").select("timings,source").eq("prayer_date",key).maybeSingle();
   if(cached.error)throw cached.error;
-  if(cached.data?.timings)return cached.data.timings;
+  if(cached.data?.timings&&cached.data?.source===source)return cached.data.timings;
   const url=new URL(`https://api.aladhan.com/v1/timings/${apiDate(date)}`);
-  url.searchParams.set("latitude",String(LATITUDE));url.searchParams.set("longitude",String(LONGITUDE));url.searchParams.set("method","5");url.searchParams.set("timezonestring",TIME_ZONE);
+  url.searchParams.set("latitude",String(latitude));url.searchParams.set("longitude",String(longitude));url.searchParams.set("method","5");url.searchParams.set("timezonestring",TIME_ZONE);
   const response=await fetch(url,{headers:{accept:"application/json"}});
   if(!response.ok)throw new Error(`Prayer provider HTTP ${response.status}`);
   const payload=await response.json();
   if(payload?.code!==200||!payload?.data?.timings)throw new Error("Invalid prayer-times response");
   const timings:Record<string,string>={};
   for(const key of PRAYER_KEYS){const raw=String(payload.data.timings[key]??"");if(parseClock(raw)===null)throw new Error(`Invalid time for ${key}`);timings[key]=raw.match(/\d{1,2}:\d{2}/)![0];}
-  const saved=await supabase.from("store_prayer_times").upsert({prayer_date:key,timings,source:"AlAdhan · Egyptian General Authority of Survey (method 5)",fetched_at:new Date().toISOString()},{onConflict:"prayer_date"});
+  const saved=await supabase.from("store_prayer_times").upsert({prayer_date:key,timings,source,fetched_at:new Date().toISOString()},{onConflict:"prayer_date"});
   if(saved.error)throw saved.error;
   return timings;
 }
@@ -60,18 +59,22 @@ Deno.serve(async(request)=>{
     const setting=await supabase.from("site_settings").select("setting_value").eq("setting_key","store_hours_prayer").maybeSingle();
     if(setting.error)throw setting.error;
     const config=parseSetting(setting.data?.setting_value),items=Array.isArray(config.items)?config.items:[];
-    const todayTimes=await prayerTimes(today);
+    const location=config.location&&typeof config.location==="object"?config.location:{};
+    const latitude=Number(location.latitude??30.1914),longitude=Number(location.longitude??31.4505),locationName=String(location.name??"مدينة العبور، مصر");
+    if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180)throw new Error("Invalid prayer location coordinates");
+    const delay=Math.max(0,Math.min(120,Number(config.adhanDelayMinutes??5)));
+    const todayTimes=await prayerTimes(today,latitude,longitude);
     let active:Record<string,unknown>|null=null;
     for(let i=0;i<PRAYER_KEYS.length;i++){
       const item=items[i];if(!item||item.enabled===false)continue;
       const duration=Math.max(1,Math.min(180,Number(item.duration)||15)),adhan=parseClock(todayTimes[PRAYER_KEYS[i]]);
       if(adhan===null)continue;
-      const start=adhan+5,end=start+duration;
-      if(minute>=start&&minute<end){active={active:true,prayerIndex:i,prayerNameAr:PRAYER_NAMES_AR[i],prayerNameEn:PRAYER_NAMES_EN[i],adhanAt:localIso(today,adhan),startAt:localIso(today,start),endAt:localIso(today,end),duration,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};break;}
+      const start=adhan+delay,end=start+duration;
+      if(minute>=start&&minute<end){active={active:true,prayerIndex:i,prayerNameAr:PRAYER_NAMES_AR[i],prayerNameEn:PRAYER_NAMES_EN[i],adhanAt:localIso(today,adhan),startAt:localIso(today,start),endAt:localIso(today,end),duration,timezone:TIME_ZONE,location:locationName,updatedAt:now.toISOString()};break;}
     }
     if(!active&&minute<180&&items[4]&&items[4].enabled!==false){
-      const yesterday=shiftDate(today,-1),yesterdayTimes=await prayerTimes(yesterday),duration=Math.max(1,Math.min(180,Number(items[4].duration)||15)),isha=parseClock(yesterdayTimes.Isha);
-      if(isha!==null){const start=isha+5,end=start+duration;if(end>1440&&minute<end-1440)active={active:true,prayerIndex:4,prayerNameAr:PRAYER_NAMES_AR[4],prayerNameEn:PRAYER_NAMES_EN[4],adhanAt:localIso(yesterday,isha),startAt:localIso(yesterday,start),endAt:localIso(yesterday,end),duration,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};}
+      const yesterday=shiftDate(today,-1),yesterdayTimes=await prayerTimes(yesterday,latitude,longitude),duration=Math.max(1,Math.min(180,Number(items[4].duration)||15)),isha=parseClock(yesterdayTimes.Isha);
+      if(isha!==null){const start=isha+delay,end=start+duration;if(end>1440&&minute<end-1440)active={active:true,prayerIndex:4,prayerNameAr:PRAYER_NAMES_AR[4],prayerNameEn:PRAYER_NAMES_EN[4],adhanAt:localIso(yesterday,isha),startAt:localIso(yesterday,start),endAt:localIso(yesterday,end),duration,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};}
     }
     const runtime=active??{active:false,prayerIndex:null,prayerNameAr:null,prayerNameEn:null,adhanAt:null,startAt:null,endAt:null,duration:0,timezone:TIME_ZONE,location:"مدينة العبور، مصر",updatedAt:now.toISOString()};
     await saveRuntime(runtime);
