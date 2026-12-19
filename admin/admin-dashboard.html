@@ -921,12 +921,14 @@ button:focus:not(:focus-visible),
   <section class="lw-prayer-settings-card">
    <div class="lw-prayer-section-head"><div><span class="lw-prayer-section-icon" aria-hidden="true">✧</span><div><h4>إعدادات حساب المواقيت</h4><p>مصدر الحساب والمنطقة الزمنية</p></div></div></div>
    <div class="lw-prayer-setting"><span>المدينة الحالية</span><strong id="hoursPrayerLocationLabel">مدينة العبور، مصر</strong></div>
-   <div class="lw-hours-fields" style="margin-top:14px">
+   <div class="lw-prayer-settings-actions"><span id="hoursPrayerEditHint">الإعدادات للعرض فقط. اضغط تعديل لتغييرها.</span><button class="btn" id="hoursPrayerEdit" type="button">تعديل</button><button class="btn primary" id="hoursPrayerSave" type="button" hidden>حفظ التعديلات</button><button class="btn" id="hoursPrayerCancel" type="button" hidden>إلغاء</button></div>
+   <div id="hoursPrayerSettingsFields" class="lw-hours-fields" style="margin-top:14px">
     <label>اختيار المدينة<select id="hoursPrayerCity"><option value="custom">إدخال مدينة / موقع يدويًا</option><option value="obour">مدينة العبور</option><option value="cairo">القاهرة</option><option value="giza">الجيزة</option><option value="alexandria">الإسكندرية</option><option value="tanta">طنطا</option><option value="mansoura">المنصورة</option><option value="zagazig">الزقازيق</option><option value="ismailia">الإسماعيلية</option><option value="suez">السويس</option><option value="port_said">بورسعيد</option><option value="banha">بنها</option><option value="fayoum">الفيوم</option><option value="minya">المنيا</option><option value="asyut">أسيوط</option><option value="sohag">سوهاج</option><option value="qena">قنا</option><option value="luxor">الأقصر</option><option value="aswan">أسوان</option><option value="hurghada">الغردقة</option><option value="sharm">شرم الشيخ</option><option value="matrouh">مرسى مطروح</option></select></label>
     <label>اسم المنطقة / المدينة<input id="hoursPrayerCityName" type="text" maxlength="90" value="مدينة العبور، مصر"></label>
     <label>خط العرض (Latitude)<input id="hoursPrayerLatitude" type="number" step="0.000001" min="-90" max="90" value="30.1914" dir="ltr"></label>
     <label>خط الطول (Longitude)<input id="hoursPrayerLongitude" type="number" step="0.000001" min="-180" max="180" value="31.4505" dir="ltr"></label>
     <label>التأخير بعد الأذان (دقيقة)<input id="hoursPrayerDelay" type="number" min="0" max="120" step="1" value="5"></label>
+   </div>
    </div>
    <div class="lw-prayer-setting"><span>طريقة الحساب</span><strong>الهيئة المصرية العامة للمساحة (AlAdhan · Method 5)</strong></div>
    <div class="lw-prayer-setting"><span>تحديث المواقيت</span><strong>تلقائي يوميًا</strong></div>
@@ -1433,7 +1435,7 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-hours-card>label{margin:10px 0}
 #hours .lw-hours-prayer-grid{display:grid;gap:8px;margin-bottom:12px}
 #hours .hours-prayer-row{display:grid;grid-template-columns:minmax(70px,.7fr) minmax(90px,1fr) minmax(90px,1fr) 34px;gap:9px;align-items:center;padding:10px 12px;border:1px solid var(--hx-line);border-radius:10px;background:linear-gradient(110deg,#292126,#1d191c)}
-#hours .hours-prayer-row strong{font-size:12px;color:#f0e3e8}
+#hours .hours-prayer-row strong{font-size:14px;color:#f0e3e8}
 #hours .hours-prayer-row label{font-size:9px;color:var(--hx-muted)}#hours .hours-prayer-row input[type=number]{display:block;width:100%;min-width:0;margin-top:5px;padding:8px 6px;border:1px solid #59464e;border-radius:7px;background:#141215;color:#f3e9ed;font-size:11px}#hours .hours-prayer-auto-time{display:block;margin-top:7px;color:#e4c2b5;font-size:10px;line-height:1.5}
 #hours .lw-hours-prayer-preview{padding:17px;text-align:center;border:1px solid var(--hx-line);border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#4a303b,#171416 72%)}
 #hours .lw-hours-prayer-preview .prayer-moon{font-size:25px;color:#e8c1cb}#hours .lw-hours-prayer-preview strong{display:block;font-size:19px;color:#e8c1cb;margin:5px 0}#hours .lw-hours-prayer-preview p{color:#eee0e5;font-size:12px;margin:6px 0}#hours .lw-hours-prayer-preview b{display:block;font-size:29px;color:#e8c1cb;direction:ltr}#hours .lw-hours-prayer-preview small{font-size:10px;color:var(--hx-muted)}
@@ -1459,7 +1461,7 @@ document.addEventListener('pointerdown',event=>{
 #hours .hours-review-box .hours-confirm-actions{justify-content:flex-start}
 #hours #hoursReviewList{max-height:42vh;overflow:auto;margin:12px 0;text-align:right}
 #hours .hours-review-entry{padding:10px;border:1px solid var(--hx-line);border-radius:8px;margin:7px 0;background:#d49aa507;font-size:11px;line-height:1.8;color:#e7d9de}
-@media(max-width:760px){#hours .lw-hours-head{align-items:flex-start}#hours .lw-hours-head h2{font-size:21px}#hours .lw-hours-summary{gap:6px}#hours .lw-hours-metric{padding:10px 8px}#hours .lw-hours-metric span{font-size:9px}#hours .lw-hours-metric strong{font-size:18px}#hours .lw-hours-metric small{font-size:8px}#hours .lw-hours-workspace{padding:10px}#hours .lw-hours-tabs button{font-size:10px;padding:9px 10px}#hours .lw-hours-two-col{grid-template-columns:1fr}#hours .lw-hours-fields{grid-template-columns:1fr 1fr}#hours .hours-day-card{padding:10px;gap:7px}#hours .hours-day-card strong{font-size:12px}#hours .hours-day-card small{font-size:10px}#hours .hours-day-edit{min-width:54px;padding:8px 9px;font-size:10px}#hours .hours-prayer-row{grid-template-columns:55px minmax(70px,1fr) minmax(70px,1fr) 25px;gap:5px;padding:8px 6px}#hours .hours-prayer-row strong{font-size:10px}#hours .hours-prayer-row input[type=time],#hours .hours-prayer-row input[type=number]{font-size:10px;padding:7px 3px}#hours .lw-hours-savebar{align-items:stretch;flex-direction:column}#hours .lw-hours-savebar .btn{width:100%}}
+@media(max-width:760px){#hours .lw-hours-head{align-items:flex-start}#hours .lw-hours-head h2{font-size:21px}#hours .lw-hours-summary{gap:6px}#hours .lw-hours-metric{padding:10px 8px}#hours .lw-hours-metric span{font-size:9px}#hours .lw-hours-metric strong{font-size:18px}#hours .lw-hours-metric small{font-size:8px}#hours .lw-hours-workspace{padding:10px}#hours .lw-hours-tabs button{font-size:10px;padding:9px 10px}#hours .lw-hours-two-col{grid-template-columns:1fr}#hours .lw-hours-fields{grid-template-columns:1fr 1fr}#hours .hours-day-card{padding:10px;gap:7px}#hours .hours-day-card strong{font-size:12px}#hours .hours-day-card small{font-size:10px}#hours .hours-day-edit{min-width:54px;padding:8px 9px;font-size:10px}#hours .hours-prayer-row{grid-template-columns:55px minmax(70px,1fr) minmax(70px,1fr) 25px;gap:5px;padding:8px 6px}#hours .hours-prayer-row strong{font-size:11px}#hours .hours-prayer-row input[type=time],#hours .hours-prayer-row input[type=number]{font-size:10px;padding:7px 3px}#hours .lw-hours-savebar{align-items:stretch;flex-direction:column}#hours .lw-hours-savebar .btn{width:100%}}
 @media(max-width:390px){#hours .lw-hours-fields{grid-template-columns:1fr}#hours .hours-prayer-row{grid-template-columns:48px minmax(60px,1fr) minmax(60px,1fr) 22px}}
 </style>
 <style id="lux-hours-site-palette-refine">
@@ -1714,8 +1716,8 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-hours-prayer-grid{overflow-x:auto;}
 #hours .hours-prayer-row{grid-template-columns:minmax(66px,.72fr) repeat(3,minmax(78px,1fr)) minmax(72px,.7fr);}
 #hours .hours-prayer-row.hours-prayer-head{background:transparent!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0;padding:8px 12px;color:var(--muted);}
-#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:10px;color:var(--muted);font-weight:500;}
-#hours .hours-prayer-time{display:block;color:var(--gold2);font-size:12px;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:11px;color:var(--muted);font-weight:500;}
+#hours .hours-prayer-time{display:block;color:var(--gold2);font-size:14px;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
 #hours .hours-prayer-status{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;white-space:nowrap;}
 #hours .hours-prayer-status input{width:16px;height:16px;margin:0;accent-color:var(--gold);}
 #hours .hours-prayer-status:has(input:checked){color:var(--green);}
@@ -1736,14 +1738,18 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-prayer-summary>div{min-width:0;padding:11px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--panel) 76%,transparent)}
 #hours .lw-prayer-summary small{display:block;color:var(--muted);font-size:10px}
 #hours .lw-prayer-summary strong{display:block;margin-top:7px;color:var(--gold2);font-size:16px;font-variant-numeric:tabular-nums}
-#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:16px}
+#hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:19px}
+#hours .lw-prayer-settings-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+#hours .lw-prayer-settings-actions>span{margin-inline-end:auto;color:var(--muted);font-size:11px}
+#hours .lw-prayer-settings-actions .btn{min-width:92px}
+#hours #hoursPrayerSettingsFields input:disabled,#hours #hoursPrayerSettingsFields select:disabled{opacity:.78;cursor:not-allowed;background:var(--panel2)}
 #hours .lw-prayer-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 #hours .lw-prayer-section-head>div{display:flex;align-items:center;gap:10px}
 #hours .lw-prayer-section-head h4{margin:0 0 4px;color:var(--text);font-size:14px}
 #hours .lw-prayer-section-icon{font-size:22px;color:var(--gold2)}
 #hours .lw-prayer-live-tag{padding:5px 9px;border:1px solid var(--border);border-radius:20px;color:var(--gold2);font-size:10px;white-space:nowrap}
 #hours .lw-hours-prayer-grid{display:grid;gap:0;margin:0;overflow-x:hidden}
-#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(52px,.72fr) repeat(2,minmax(0,1fr)) minmax(58px,.72fr) minmax(66px,.8fr);gap:4px;align-items:center;padding:13px 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
+#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(62px,.78fr) repeat(2,minmax(0,1fr)) minmax(68px,.78fr) minmax(76px,.88fr);gap:7px;align-items:center;padding:16px 7px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
 #hours .hours-prayer-row:last-child{border-bottom:0}
 #hours .hours-prayer-row strong{font-size:12px;color:var(--text)}
 #hours .hours-prayer-row.hours-prayer-head{padding-top:7px;padding-bottom:9px;color:var(--muted)}
@@ -1768,10 +1774,10 @@ document.addEventListener('pointerdown',event=>{
  #hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:12px}
  #hours .lw-prayer-live-tag{font-size:9px;padding:4px 6px}
  #hours .lw-hours-prayer-grid{overflow-x:hidden}
- #hours .hours-prayer-row{min-width:0;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px 58px;gap:3px;padding:10px 2px}
+ #hours .hours-prayer-row{min-width:0;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 52px 64px;gap:4px;padding:13px 3px}
  #hours .hours-prayer-row strong{font-size:10px}
  #hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:8px;line-height:1.35}
- #hours .hours-prayer-time{font-size:10px;letter-spacing:-.3px}
+ #hours .hours-prayer-time{font-size:11px;letter-spacing:-.3px}
  #hours .hours-prayer-row input[type=number]{padding:6px 2px;font-size:10px}
  #hours .hours-prayer-row label{font-size:0}
  #hours .hours-prayer-status{gap:2px;font-size:8px}
