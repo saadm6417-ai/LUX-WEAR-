@@ -1736,8 +1736,8 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-prayer-section-head h4{margin:0 0 4px;color:var(--text);font-size:14px}
 #hours .lw-prayer-section-icon{font-size:22px;color:var(--gold2)}
 #hours .lw-prayer-live-tag{padding:5px 9px;border:1px solid var(--border);border-radius:20px;color:var(--gold2);font-size:10px;white-space:nowrap}
-#hours .lw-hours-prayer-grid{display:grid;gap:0;margin:0;overflow-x:auto}
-#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(66px,.72fr) repeat(3,minmax(78px,1fr)) minmax(75px,.75fr);gap:8px;align-items:center;padding:13px 8px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
+#hours .lw-hours-prayer-grid{display:grid;gap:0;margin:0;overflow-x:hidden}
+#hours .hours-prayer-row{display:grid;grid-template-columns:minmax(52px,.72fr) repeat(2,minmax(0,1fr)) minmax(58px,.72fr) minmax(66px,.8fr);gap:4px;align-items:center;padding:13px 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text)}
 #hours .hours-prayer-row:last-child{border-bottom:0}
 #hours .hours-prayer-row strong{font-size:12px;color:var(--text)}
 #hours .hours-prayer-row.hours-prayer-head{padding-top:7px;padding-bottom:9px;color:var(--muted)}
@@ -1761,8 +1761,15 @@ document.addEventListener('pointerdown',event=>{
  #hours .lw-prayer-summary strong{font-size:13px}
  #hours .lw-prayer-table-card,#hours .lw-prayer-settings-card{padding:12px}
  #hours .lw-prayer-live-tag{font-size:9px;padding:4px 6px}
- #hours .lw-hours-prayer-grid{overflow-x:auto}
- #hours .hours-prayer-row{min-width:570px}
+ #hours .lw-hours-prayer-grid{overflow-x:hidden}
+ #hours .hours-prayer-row{min-width:0;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px 58px;gap:3px;padding:10px 2px}
+ #hours .hours-prayer-row strong{font-size:10px}
+ #hours .hours-prayer-row.hours-prayer-head strong,#hours .hours-prayer-row.hours-prayer-head span{font-size:8px;line-height:1.35}
+ #hours .hours-prayer-time{font-size:10px;letter-spacing:-.3px}
+ #hours .hours-prayer-row input[type=number]{padding:6px 2px;font-size:10px}
+ #hours .hours-prayer-row label{font-size:0}
+ #hours .hours-prayer-status{gap:2px;font-size:8px}
+ #hours .hours-prayer-status input{width:13px;height:13px}
 }
 </style>
 </body></html>
