@@ -2,7 +2,7 @@
  const db=window.luxwearSupabase;if(!db)return;
  const key=location.pathname.toLowerCase().endsWith('/privacy.html')?'privacy':'terms';
  const root=document.getElementById('legal'),content=root?.querySelector('.content');if(!root||!content)return;
- const lang=()=>document.documentElement.lang==='en'?'en':'ar';
+ const lang=()=>root.lang==='en'?'en':'ar';
  const apply=(node,ar,en)=>{if(node){node.dataset.ar=ar||'';node.dataset.en=en||'';node.textContent=lang()==='en'?(en||ar||''):(ar||en||'');}};
  try{
   const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','homepage_content_manager').maybeSingle();
