@@ -99,10 +99,10 @@ if (session) {
  $('content').addEventListener('click',event=>{
   if(event.target.closest('[data-pcm-add-service]')){
    const n=model.serviceLinks.filter(x=>x.key.startsWith('custom_')).length+1;
-   model.serviceLinks.push({key:'custom_'+n,nameAr:'رابط إضافي',nameEn:'Additional link',descriptionAr:'',descriptionEn:'',url:'',visible:true});renderLinks('pcmServices',model.serviceLinks,'serviceLinks');
+   model.serviceLinks.push({key:'custom_'+n,nameAr:'رابط إضافي',nameEn:'Additional link',descriptionAr:'',descriptionEn:'',url:'',visible:true});renderLinks('pcmServices',model.serviceLinks,'serviceLinks');$('pcmServicesCount').textContent=model.serviceLinks.length;
   }
   const addPolicy=event.target.closest('[data-pcm-add-policy-item]');
-  if(addPolicy){const i=Number(addPolicy.dataset.pcmAddPolicyItem);model.policy.sections[i].items.push({ar:'',en:''});renderPolicy();}
+  if(addPolicy){const i=Number(addPolicy.dataset.pcmAddPolicyItem);model.policy.sections[i].items.push({ar:'',en:''});renderPolicy();$('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);}
  });
 
  async function load(){
