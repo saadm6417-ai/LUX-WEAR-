@@ -45,7 +45,7 @@ async function persist() {
     content_key:'store-management', title:'إدارة المتجر الإلكتروني', payload, is_published:false
   }, { onConflict:'content_key' });
   if (error) { notice('فشل الحفظ: '+error.message,true); return false; }
-  notice('تم الحفظ بنجاح على قاعدة البيانات ويمكن فتحه من أي جهاز بعد تسجيل الدخول.');
+  notice('تم الحفظ بنجاح على قاعدة البيانات ويمكن فتحه من أي جهاز بعد تسجيل الدخول.');window.luxSaveSuccess?.('تم حفظ بيانات المتجر بنجاح.');
   return true;
 }
 function updateStats() {
