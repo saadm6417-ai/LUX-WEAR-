@@ -39,9 +39,9 @@
     items.forEach((item,j)=>{
      let point=existing[j];
      if(!point&&existing.length){point=existing[existing.length-1].cloneNode(true);card.querySelector('.content').appendChild(point);}
-     if(point){point.hidden=false;const number=point.querySelector('.number');if(number)number.textContent=String(j+1);applyText(point.querySelector('p'),item.ar,item.en);}
+     if(point){point.hidden=false;point.style.display='';const number=point.querySelector('.number');if(number)number.textContent=String(j+1);applyText(point.querySelector('p'),item.ar,item.en);}
     });
-    card.querySelectorAll('.point').forEach((point,j)=>{if(j>=items.length)point.hidden=true;});
+    card.querySelectorAll('.point').forEach((point,j)=>{if(j>=items.length){point.hidden=true;point.style.display='none';}else{point.hidden=false;point.style.display='grid';}});
     if(content)content.style.gridTemplateRows='16% 9% repeat('+Math.max(1,items.length)+',1fr)';
    });
   }
