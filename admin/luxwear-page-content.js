@@ -29,13 +29,15 @@ if (session) {
    {key:'review',nameAr:'تقييمك يهمنا',nameEn:'Your feedback matters',url:'customer-review.html',visible:true},
    {key:'hours',nameAr:'مواعيد العمل',nameEn:'Business hours',url:'business-hours.html',visible:true},
    {key:'terms',nameAr:'شروط الاستخدام',nameEn:'Terms of Service',url:'./terms.html',visible:true},
-   {key:'privacy',nameAr:'سياسة الخصوصية',nameEn:'Privacy Policy',url:'./privacy.html',visible:true}
+   {key:'privacy',nameAr:'سياسة الخصوصية',nameEn:'Privacy Policy',url:'./privacy.html',visible:true},
+   {key:'extra',nameAr:'رابط إضافي',nameEn:'Additional link',url:'',visible:false}
   ],
   policy:{titleAr:'سياسة الاستبدال والاسترجاع والضمان',titleEn:'Exchange, Returns & Warranty Policy',sections:[]},
   visibility:{contact:true,follow:true,services:true,legal:true}
  };
  let model=JSON.parse(JSON.stringify(defaults)), loaded=false;
  const notice = message => { if ($('pcmNotice')) $('pcmNotice').textContent = message; };
+ function validUrl(value){try{return ['http:','https:'].includes(new URL(String(value),window.location.href).protocol)}catch(_){return false}}
  function setPath(path,value){const parts=path.split('.');let target=model;for(let i=0;i<parts.length-1;i++)target=target[parts[i]];target[parts[parts.length-1]]=value;}
  function field(label,path,value,kind='input',full=false){
   const textarea=kind==='textarea',cls='pcm-field'+(full?' full':'');
@@ -51,7 +53,8 @@ if (session) {
    '</div></article>').join('');
  }
  function renderLinks(target,list,path){
-  $(target).innerHTML=list.map((x,i)=>'<article class="pcm-record">'+header((x.nameAr||'')+' / '+(x.nameEn||''),path+'.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
+  const addButton=path==='serviceLinks'?'<button type="button" class="btn" data-pcm-add-service>＋ إضافة رابط خدمة</button>':'';
+  $(target).innerHTML=addButton+list.map((x,i)=>'<article class="pcm-record">'+header((x.nameAr||'')+' / '+(x.nameEn||''),path+'.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
    field('الاسم بالعربية',path+'.'+i+'.nameAr',x.nameAr)+field('Name in English',path+'.'+i+'.nameEn',x.nameEn)+
    field('الوصف بالعربية',path+'.'+i+'.descriptionAr',x.descriptionAr||'','textarea')+field('Description in English',path+'.'+i+'.descriptionEn',x.descriptionEn||'','textarea')+
    field('الرابط URL',path+'.'+i+'.url',x.url,'input',true)+'</div></article>').join('');
@@ -75,7 +78,8 @@ if (session) {
    sections.map((section,i)=>'<section class="pcm-policy-section"><h4>القسم '+(i+1)+'</h4><div class="pcm-fields">'+
     field('عنوان القسم بالعربية','policy.sections.'+i+'.titleAr',section.titleAr)+field('Section title in English','policy.sections.'+i+'.titleEn',section.titleEn)+'</div>'+
     section.items.map((item,j)=>'<div class="pcm-policy-item">'+field('البند '+(j+1)+' بالعربية','policy.sections.'+i+'.items.'+j+'.ar',item.ar,'textarea')+
-    field('Item '+(j+1)+' in English','policy.sections.'+i+'.items.'+j+'.en',item.en,'textarea')+'</div>').join('')+'</section>').join('');
+    field('Item '+(j+1)+' in English','policy.sections.'+i+'.items.'+j+'.en',item.en,'textarea')+'</div>').join('')+
+    '<button type="button" class="btn" data-pcm-add-policy-item="'+i+'">＋ إضافة بند للقسم</button></section>').join('');
  }
  function renderVisibility(){
   const rows=[['contact','قسم تواصل معنا','Contact section'],['follow','قسم تابعنا عبر','Follow us section'],['services','دليل الخدمات','Services guide'],['legal','روابط الشروط والخصوصية','Legal links']];
@@ -92,6 +96,15 @@ if (session) {
  }));
  $('content').addEventListener('input',event=>{const el=event.target;if(el.matches('[data-pcm-field]')&&el.type!=='checkbox')setPath(el.dataset.pcmField,el.value);});
  $('content').addEventListener('change',event=>{const el=event.target;if(el.matches('[data-pcm-field]'))setPath(el.dataset.pcmField,el.type==='checkbox'?el.checked:el.value);});
+ $('content').addEventListener('click',event=>{
+  if(event.target.closest('[data-pcm-add-service]')){
+   const n=model.serviceLinks.filter(x=>x.key.startsWith('custom_')).length+1;
+   model.serviceLinks.push({key:'custom_'+n,nameAr:'رابط إضافي',nameEn:'Additional link',descriptionAr:'',descriptionEn:'',url:'',visible:true});renderLinks('pcmServices',model.serviceLinks,'serviceLinks');
+  }
+  const addPolicy=event.target.closest('[data-pcm-add-policy-item]');
+  if(addPolicy){const i=Number(addPolicy.dataset.pcmAddPolicyItem);model.policy.sections[i].items.push({ar:'',en:''});renderPolicy();}
+ });
+
  async function load(){
   notice('جارٍ تحميل إعدادات المحتوى...');await readPolicyDefaults();
   const {data,error}=await supabase.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();
@@ -105,7 +118,7 @@ if (session) {
  }
  $('pcmSave').addEventListener('click',async()=>{
   if(!loaded){notice('لم يتم تحميل البيانات بعد؛ لم يتم الحفظ.');return;}
-  for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){if(item.visible&&!String(item.url||'').trim()){notice('يوجد رابط ظاهر بدون URL. أضف الرابط أو أخفِ العنصر قبل الحفظ.');return;}}
+  for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){if(item.visible&&(!String(item.url||'').trim()||!validUrl(item.url))){notice('يوجد رابط ظاهر بدون URL. أضف الرابط أو أخفِ العنصر قبل الحفظ.');return;}}
   if(!window.confirm('هل تريد حفظ ونشر تعديلات محتويات الصفحات والروابط والسياسات على الموقع؟'))return;
   const button=$('pcmSave');button.disabled=true;button.textContent='جارٍ الحفظ...';
   try{
