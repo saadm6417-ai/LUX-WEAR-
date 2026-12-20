@@ -1285,6 +1285,7 @@ else{next.textContent=`${words[language].opening} ${formatTime(weeklyHours[nextO
 function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
 toggle.addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));setLanguage(language);updateHours();setInterval(updateHours,30000);
 })();</script></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
-<script src="./supabase-config.js?v=20261129"></script>\n<script src="./page-content-public.js?v=20261221-1"></script>
+<script src="./supabase-config.js?v=20261129"></script>
+<script src="./page-content-public.js?v=20261221-1"></script>
 <script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
