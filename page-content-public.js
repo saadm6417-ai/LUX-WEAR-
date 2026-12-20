@@ -1,0 +1,26 @@
+(async()=>{
+ const db=window.luxwearSupabase;if(!db)return;
+ const settingKey='homepage_content_manager';
+ const applyText=(node,ar,en)=>{if(!node)return;node.dataset.ar=ar||'';node.dataset.en=en||'';node.textContent=document.documentElement.lang==='en'?(en||ar||''):(ar||en||'');};
+ const applyLink=(node,item,social)=>{
+  if(!node||!item)return;node.href=item.url||'#';node.hidden=item.visible===false;node.style.display=item.visible===false?'none':'';
+  if(social){applyText(node.querySelector('.social-name'),item.nameAr,item.nameEn);applyText(node.querySelector('.social-desc'),item.descriptionAr,item.descriptionEn);node.setAttribute('aria-label',item.nameEn||item.nameAr||'LUX WEAR');}
+  else{const label=node.querySelector('.action-text');if(label)applyText(label,item.nameAr,item.nameEn);else applyText(node,item.nameAr,item.nameEn);}
+ };
+ try{
+  const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();if(error||!data?.setting_value)return;
+  const config=typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value;
+  const pages=config.pages||[],home=pages.find(x=>x.key==='home');
+  if(home){const intro=document.querySelector('.welcome');if(intro)intro.hidden=home.visible===false;applyText(document.querySelector('.welcome-kicker'),home.headingAr,home.headingEn);applyText(document.querySelector('.welcome-note'),home.descriptionAr,home.descriptionEn);}
+  const contactTitle=pages.find(x=>x.key==='contact'),followTitle=pages.find(x=>x.key==='follow'),servicesTitle=pages.find(x=>x.key==='services');
+  if(contactTitle)applyText(document.querySelector('#contactTitle span'),contactTitle.headingAr,contactTitle.headingEn);
+  if(followTitle)applyText(document.querySelector('#followTitle span'),followTitle.headingAr,followTitle.headingEn);
+  if(servicesTitle)applyText(document.querySelector('#servicesTitle span'),servicesTitle.headingAr,servicesTitle.headingEn);
+  (config.socialLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,true));
+  (config.serviceLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,false));
+  const v=config.visibility||{};
+  for(const [key,selector] of Object.entries({contact:'[data-cms-section="contact"]',follow:'[data-cms-section="follow"]',services:'[data-cms-section="services"]',legal:'[data-cms-section="legal"]'})){const node=document.querySelector(selector);if(node)node.hidden=v[key]===false;}
+  const root=document.getElementById('policy');
+  if(root&&config.policy){applyText(root.querySelector('.main-title'),config.policy.titleAr,config.policy.titleEn);(config.policy.sections||[]).forEach((section,i)=>{const card=root.querySelectorAll('.card')[i];if(!card)return;applyText(card.querySelector('.content h2'),section.titleAr,section.titleEn);(section.items||[]).forEach((item,j)=>applyText(card.querySelectorAll('.point p')[j],item.ar,item.en));});}
+ }catch(error){console.warn('LUX WEAR page content settings unavailable:',error);}
+})();
