@@ -6,8 +6,8 @@ if (session) {
  const settingKey = 'homepage_content_manager';
  const defaults = {
   pages: [
-   {key:'home',titleAr:'الصفحة الرئيسية',titleEn:'Home page',headingAr:'مرحباً بك في عالم الأناقة',headingEn:'WELCOME TO THE WORLD OF ELEGANCE',descriptionAr:'تواصل معنا، تابع أحدث منتجاتنا، واكتشف كل ما نقدمه لك.',descriptionEn:'Get in touch, follow our latest collections, and discover everything we offer.',visible:true},
-   {key:'about',titleAr:'معلومات عنا',titleEn:'About us',headingAr:'معلومات عنا',headingEn:'ABOUT US',descriptionAr:'تعرف على LUX WEAR ورؤيتنا في عالم الأناقة.',descriptionEn:'Discover LUX WEAR and our vision of style.',visible:true},
+   {key:'home',titleAr:'الصفحة الرئيسية',titleEn:'Home page',headingAr:'أهلاً وسهلاً بك في',headingEn:'WELCOME TO',descriptionAr:'LUX WEAR',descriptionEn:'LUX WEAR',visible:true},
+   {key:'about',titleAr:'معلومات عنا',titleEn:'About us',headingAr:'مرحباً بك في عالم الأناقة',headingEn:'WELCOME TO THE WORLD OF ELEGANCE',descriptionAr:'تواصل معنا، تابع أحدث منتجاتنا، واكتشف كل ما نقدمه لك.',descriptionEn:'Get in touch, follow our latest collections, and discover everything we offer.',visible:true},
    {key:'contact',titleAr:'التواصل معنا',titleEn:'Get in touch',headingAr:'يسعدنا تواصلك معنا',headingEn:'GET IN TOUCH',descriptionAr:'',descriptionEn:'',visible:true},
    {key:'follow',titleAr:'تابعنا عبر',titleEn:'Follow us',headingAr:'تابعنا عبر',headingEn:'FOLLOW US',descriptionAr:'',descriptionEn:'',visible:true},
    {key:'services',titleAr:'دليل الخدمات',titleEn:'Services guide',headingAr:'دليل الخدمات',headingEn:'CUSTOMER SERVICES',descriptionAr:'كل الخدمات والروابط التي تحتاجها في مكان واحد.',descriptionEn:'All the services and links you need in one place.',visible:true},
