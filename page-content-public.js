@@ -11,14 +11,14 @@
   const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();if(error||!data?.setting_value)return;
   const config=typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value;
   const pages=config.pages||[],home=pages.find(x=>x.key==='home'),about=pages.find(x=>x.key==='about');
-  if(home){applyText(document.querySelector('.top .title'),home.headingAr,home.headingEn);applyText(document.querySelector('.top .subtitle'),home.descriptionAr,home.descriptionEn);}
+  if(home){const topTitle=document.querySelector('.top .title'),topSubtitle=document.querySelector('.top .subtitle');applyText(topTitle,home.headingAr,home.headingEn);applyText(topSubtitle,home.descriptionAr,home.descriptionEn);if(topTitle)topTitle.hidden=home.visible===false;if(topSubtitle)topSubtitle.hidden=home.visible===false;}
   if(about){const intro=document.querySelector('.welcome');if(intro)intro.hidden=about.visible===false;applyText(document.querySelector('.welcome-kicker'),about.headingAr,about.headingEn);applyText(document.querySelector('.welcome-note'),about.descriptionAr,about.descriptionEn);}
   const contactTitle=pages.find(x=>x.key==='contact'),followTitle=pages.find(x=>x.key==='follow'),servicesTitle=pages.find(x=>x.key==='services');
   if(contactTitle){applyText(document.querySelector('#contactTitle span'),contactTitle.headingAr,contactTitle.headingEn);const n=document.querySelector('[data-cms-section="contact"]');if(n)n.hidden=contactTitle.visible===false;}
   if(followTitle){applyText(document.querySelector('#followTitle span'),followTitle.headingAr,followTitle.headingEn);const n=document.querySelector('[data-cms-section="follow"]');if(n)n.hidden=followTitle.visible===false;}
   if(servicesTitle){applyText(document.querySelector('#servicesTitle span'),servicesTitle.headingAr,servicesTitle.headingEn);const n=document.querySelector('[data-cms-section="services"]');if(n)n.hidden=servicesTitle.visible===false;}
   (config.socialLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,true));
-  (config.serviceLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,false));
+  (config.serviceLinks||[]).forEach(item=>{const page=pages.find(x=>x.key===item.key);if(page)item.visible=item.visible!==false&&page.visible!==false;applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,false);});
   const v=config.visibility||{};
   for(const [key,selector] of Object.entries({contact:'[data-cms-section="contact"]',follow:'[data-cms-section="follow"]',services:'[data-cms-section="services"]',legal:'[data-cms-section="legal"]'})){const node=document.querySelector(selector);if(node)node.hidden=v[key]===false;}
   const root=document.getElementById('policy');
