@@ -10,8 +10,9 @@
  try{
   const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();if(error||!data?.setting_value)return;
   const config=typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value;
-  const pages=config.pages||[],home=pages.find(x=>x.key==='home');
-  if(home){const intro=document.querySelector('.welcome');if(intro)intro.hidden=home.visible===false;applyText(document.querySelector('.welcome-kicker'),home.headingAr,home.headingEn);applyText(document.querySelector('.welcome-note'),home.descriptionAr,home.descriptionEn);}
+  const pages=config.pages||[],home=pages.find(x=>x.key==='home'),about=pages.find(x=>x.key==='about');
+  if(home){applyText(document.querySelector('.top .title'),home.headingAr,home.headingEn);applyText(document.querySelector('.top .subtitle'),home.descriptionAr,home.descriptionEn);}
+  if(about){const intro=document.querySelector('.welcome');if(intro)intro.hidden=about.visible===false;applyText(document.querySelector('.welcome-kicker'),about.headingAr,about.headingEn);applyText(document.querySelector('.welcome-note'),about.descriptionAr,about.descriptionEn);}
   const contactTitle=pages.find(x=>x.key==='contact'),followTitle=pages.find(x=>x.key==='follow'),servicesTitle=pages.find(x=>x.key==='services');
   if(contactTitle){applyText(document.querySelector('#contactTitle span'),contactTitle.headingAr,contactTitle.headingEn);const n=document.querySelector('[data-cms-section="contact"]');if(n)n.hidden=contactTitle.visible===false;}
   if(followTitle){applyText(document.querySelector('#followTitle span'),followTitle.headingAr,followTitle.headingEn);const n=document.querySelector('[data-cms-section="follow"]');if(n)n.hidden=followTitle.visible===false;}
