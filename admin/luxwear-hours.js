@@ -26,7 +26,7 @@ function refreshPending(){
  const baseSpecials=base.specials||[],curSpecials=cur.specials||[];
  for(const item of curSpecials){const before=baseSpecials.find(x=>x.id===item.id);if(!before)pending.add('إضافة استثناء «'+item.name+'»: '+item.from+' إلى '+item.to+'، '+htime(item.open)+' إلى '+htime(item.close));else if(!sameValue(before,item))pending.add('تعديل الاستثناء «'+item.name+'»: '+JSON.stringify(before)+' ← '+JSON.stringify(item))}
  for(const item of baseSpecials){if(!curSpecials.some(x=>x.id===item.id))pending.add('حذف الاستثناء «'+item.name+'» ('+item.from+(item.to!==item.from?' إلى '+item.to:'')+')')}
- const savedClosure=closureReviewCfg||closureSnapshot(base),currentClosure=closureSnapshot(cur);
+ const savedClosure=closureSnapshot(base),currentClosure=closureSnapshot(cur);
  const fields=[['manualClosed','حالة الغلق المؤقت',v=>v?'مفعل':'غير مفعل'],['manualCloseFrom','بداية الغلق المؤقت',formatDateTime12],['manualCloseTo','موعد العودة (الفتح)',formatDateTime12],['closeReason','سبب الغلق',v=>v||'—']];
  fields.forEach(([key,label,fmt])=>{if(!sameValue(savedClosure[key],currentClosure[key]))detail(label,fmt(savedClosure[key]),fmt(currentClosure[key]))});
  for(const key of ['closedMessageAr','closedMessageEn'])if(!sameValue(savedClosure[key],currentClosure[key]))detail(key==='closedMessageAr'?'رسالة الغلق بالعربية':'رسالة الغلق بالإنجليزية',savedClosure[key]||'—',currentClosure[key]||'—');
