@@ -13,9 +13,9 @@
   const pages=config.pages||[],home=pages.find(x=>x.key==='home');
   if(home){const intro=document.querySelector('.welcome');if(intro)intro.hidden=home.visible===false;applyText(document.querySelector('.welcome-kicker'),home.headingAr,home.headingEn);applyText(document.querySelector('.welcome-note'),home.descriptionAr,home.descriptionEn);}
   const contactTitle=pages.find(x=>x.key==='contact'),followTitle=pages.find(x=>x.key==='follow'),servicesTitle=pages.find(x=>x.key==='services');
-  if(contactTitle)applyText(document.querySelector('#contactTitle span'),contactTitle.headingAr,contactTitle.headingEn);
-  if(followTitle)applyText(document.querySelector('#followTitle span'),followTitle.headingAr,followTitle.headingEn);
-  if(servicesTitle)applyText(document.querySelector('#servicesTitle span'),servicesTitle.headingAr,servicesTitle.headingEn);
+  if(contactTitle){applyText(document.querySelector('#contactTitle span'),contactTitle.headingAr,contactTitle.headingEn);const n=document.querySelector('[data-cms-section="contact"]');if(n)n.hidden=contactTitle.visible===false;}
+  if(followTitle){applyText(document.querySelector('#followTitle span'),followTitle.headingAr,followTitle.headingEn);const n=document.querySelector('[data-cms-section="follow"]');if(n)n.hidden=followTitle.visible===false;}
+  if(servicesTitle){applyText(document.querySelector('#servicesTitle span'),servicesTitle.headingAr,servicesTitle.headingEn);const n=document.querySelector('[data-cms-section="services"]');if(n)n.hidden=servicesTitle.visible===false;}
   (config.socialLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,true));
   (config.serviceLinks||[]).forEach(item=>applyLink(document.querySelector('[data-cms-link="'+item.key+'"]'),item,false));
   const v=config.visibility||{};
