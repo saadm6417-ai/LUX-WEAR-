@@ -8,6 +8,8 @@ if (session) {
   pages: [
    {key:'home',titleAr:'الصفحة الرئيسية',titleEn:'Home page',headingAr:'مرحباً بك في عالم الأناقة',headingEn:'WELCOME TO THE WORLD OF ELEGANCE',descriptionAr:'تواصل معنا، تابع أحدث منتجاتنا، واكتشف كل ما نقدمه لك.',descriptionEn:'Get in touch, follow our latest collections, and discover everything we offer.',visible:true},
    {key:'about',titleAr:'معلومات عنا',titleEn:'About us',headingAr:'معلومات عنا',headingEn:'ABOUT US',descriptionAr:'تعرف على LUX WEAR ورؤيتنا في عالم الأناقة.',descriptionEn:'Discover LUX WEAR and our vision of style.',visible:true},
+   {key:'contact',titleAr:'التواصل معنا',titleEn:'Get in touch',headingAr:'يسعدنا تواصلك معنا',headingEn:'GET IN TOUCH',descriptionAr:'',descriptionEn:'',visible:true},
+   {key:'follow',titleAr:'تابعنا عبر',titleEn:'Follow us',headingAr:'تابعنا عبر',headingEn:'FOLLOW US',descriptionAr:'',descriptionEn:'',visible:true},
    {key:'services',titleAr:'دليل الخدمات',titleEn:'Services guide',headingAr:'دليل الخدمات',headingEn:'CUSTOMER SERVICES',descriptionAr:'كل الخدمات والروابط التي تحتاجها في مكان واحد.',descriptionEn:'All the services and links you need in one place.',visible:true},
    {key:'hours',titleAr:'مواعيد العمل',titleEn:'Business hours',headingAr:'مواعيد العمل',headingEn:'BUSINESS HOURS',descriptionAr:'ساعات استقبال العملاء.',descriptionEn:'Customer service hours.',visible:true},
    {key:'care',titleAr:'العناية بالمنتجات',titleEn:'Product care',headingAr:'تعليمات العناية',headingEn:'PRODUCT CARE',descriptionAr:'تعليمات العناية بكل قطعة حسب كود العناية.',descriptionEn:'Care instructions for each item using its care code.',visible:true}
@@ -39,7 +41,7 @@ if (session) {
   const textarea=kind==='textarea',cls='pcm-field'+(full?' full':'');
   return '<div class="'+cls+'"><label>'+label+'</label>'+(textarea
    ?'<textarea data-pcm-field="'+path+'">'+esc(value)+'</textarea>'
-   :'<input type="text" data-pcm-field="'+path+'" value="'+esc(value)+'" '+(path.endsWith('.url')?'class="pcm-url"':'')+'></div>');
+   :'<input type="text" data-pcm-field="'+path+'" value="'+esc(value)+'" '+(path.endsWith('.url')?'class="pcm-url"':'')+'>')+'</div>';
  }
  function header(title,path,visible){return '<div class="pcm-record-head"><h4>'+esc(title)+'</h4><label class="pcm-toggle"><input type="checkbox" data-pcm-field="'+path+'" '+(visible?'checked':'')+'> ظاهر على الموقع</label></div>';}
  function renderPages(){
