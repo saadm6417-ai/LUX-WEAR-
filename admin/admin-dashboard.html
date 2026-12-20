@@ -1842,4 +1842,39 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-prayer-settings-buttons{display:flex!important;justify-content:center!important;gap:7px!important;width:100%!important}
 #hours .lw-prayer-settings-actions .btn{width:auto!important;min-width:76px!important;max-width:110px!important;min-height:0!important;padding:6px 12px!important;font-size:11px!important;line-height:1.35!important;border-radius:8px!important;flex:0 0 auto!important}
 </style>
+
+<style id="lux-save-success-style">
+#luxSaveSuccessModal{position:fixed;inset:0;z-index:100500;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+#luxSaveSuccessModal.open{display:grid}
+#luxSaveSuccessModal .lux-save-success-card{position:relative;width:min(390px,100%);padding:28px 22px 23px;border:1px solid rgba(107,183,154,.42);border-radius:19px;background:linear-gradient(145deg,#202124,#151619);box-shadow:0 24px 80px #0009;color:#f1eee8;text-align:center}
+#luxSaveSuccessModal .lux-save-success-close{position:absolute;top:10px;inset-inline-end:10px;width:32px;height:32px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.05);color:#f1eee8;font-size:23px;line-height:1;cursor:pointer}
+#luxSaveSuccessModal .lux-save-success-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#168a4a;color:#fff;font-size:31px;font-weight:700}
+#luxSaveSuccessModal h3{margin:0 0 10px;color:#e1c38e;font-size:18px}
+#luxSaveSuccessModal p{margin:0;color:#ddd;line-height:1.9;font-size:13px}
+#luxSaveSuccessModal .lux-save-success-ok{min-width:120px;margin-top:21px;padding:10px 25px;border:1px solid #c6a36a;border-radius:10px;background:#c6a36a;color:#16120c;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+<div id="luxSaveSuccessModal" role="dialog" aria-modal="true" aria-labelledby="luxSaveSuccessTitle">
+ <div class="lux-save-success-card">
+  <button type="button" class="lux-save-success-close" aria-label="إغلاق">×</button>
+  <div class="lux-save-success-icon" aria-hidden="true">✓</div>
+  <h3 id="luxSaveSuccessTitle">تم حفظ البيانات بنجاح</h3>
+  <p id="luxSaveSuccessMessage">تم حفظ التعديلات بنجاح.</p>
+  <button type="button" class="lux-save-success-ok">حسنًا</button>
+ </div>
+</div>
+<script>
+(function(){
+ const modal=document.getElementById('luxSaveSuccessModal');
+ if(!modal)return;
+ const close=()=>modal.classList.remove('open');
+ modal.querySelector('.lux-save-success-close').addEventListener('click',close);
+ modal.querySelector('.lux-save-success-ok').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ window.luxSaveSuccess=(message='تم حفظ التعديلات بنجاح.')=>{
+  document.getElementById('luxSaveSuccessMessage').textContent=message;
+  modal.classList.add('open');
+ };
+})();
+</script>
+
 </body></html>
