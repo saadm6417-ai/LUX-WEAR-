@@ -33,6 +33,7 @@ if (session) {
    {key:'extra',nameAr:'رابط إضافي',nameEn:'Additional link',url:'',visible:false}
   ],
   policy:{titleAr:'سياسة الاستبدال والاسترجاع والضمان',titleEn:'Exchange, Returns & Warranty Policy',sections:[]},
+  legalPages:{terms:{titleAr:'شروط الاستخدام',titleEn:'Terms of Service',introAr:'',introEn:'',sections:[],visible:true},privacy:{titleAr:'سياسة الخصوصية',titleEn:'Privacy Policy',introAr:'',introEn:'',sections:[],visible:true}},
   visibility:{contact:true,follow:true,services:true,legal:true}
  };
  let model=JSON.parse(JSON.stringify(defaults)), loaded=false;
@@ -71,6 +72,26 @@ if (session) {
    }));
   }catch(error){console.warn('Policy defaults could not be loaded',error);}
  }
+ async function readLegalDefaults(){
+  for(const key of ['terms','privacy']){
+   try{const response=await fetch('../'+key+'.html',{cache:'no-store'});if(!response.ok)continue;
+    const doc=new DOMParser().parseFromString(await response.text(),'text/html'),page=model.legalPages[key],title=doc.querySelector('.title'),intro=doc.querySelector('.intro');
+    if(title){page.titleAr=title.dataset.ar||title.textContent.trim();page.titleEn=title.dataset.en||title.textContent.trim();}
+    if(intro){page.introAr=intro.dataset.ar||intro.textContent.trim();page.introEn=intro.dataset.en||intro.textContent.trim();}
+    page.sections=[...doc.querySelectorAll('.content .section')].map(section=>{const h=section.querySelector('h2'),p=section.querySelector('p');return {titleAr:h?.dataset.ar||h?.textContent.trim()||'',titleEn:h?.dataset.en||h?.textContent.trim()||'',bodyAr:p?.dataset.ar||p?.textContent.trim()||'',bodyEn:p?.dataset.en||p?.textContent.trim()||''};});
+   }catch(error){console.warn('Legal page defaults could not be loaded:',key,error);}
+  }
+ }
+ function renderLegalPages(){
+  const labels={terms:['شروط الاستخدام','Terms of Service'],privacy:['سياسة الخصوصية','Privacy Policy']};
+  $('pcmLegalPages').innerHTML=Object.entries(labels).map(([key,names])=>{const page=model.legalPages[key]||{sections:[]};
+   return '<article class="pcm-record pcm-legal-record"><div class="pcm-record-head"><h4>'+names[0]+' / '+names[1]+'</h4><label class="pcm-toggle"><input type="checkbox" data-pcm-field="legalPages.'+key+'.visible" '+(page.visible!==false?'checked':'')+'> ظاهر على الموقع</label></div>'+
+   '<div class="pcm-fields">'+field('عنوان الصفحة بالعربية','legalPages.'+key+'.titleAr',page.titleAr)+field('Page title in English','legalPages.'+key+'.titleEn',page.titleEn)+field('المقدمة بالعربية','legalPages.'+key+'.introAr',page.introAr,'textarea')+field('Introduction in English','legalPages.'+key+'.introEn',page.introEn,'textarea')+'</div>'+
+   (page.sections||[]).map((section,i)=>'<section class="pcm-policy-section"><div class="pcm-record-head"><h4>القسم '+(i+1)+'</h4><button type="button" class="btn" data-pcm-remove-legal-section="'+key+':'+i+'">حذف القسم</button></div><div class="pcm-fields">'+
+   field('عنوان القسم بالعربية','legalPages.'+key+'.sections.'+i+'.titleAr',section.titleAr)+field('Section title in English','legalPages.'+key+'.sections.'+i+'.titleEn',section.titleEn)+field('النص بالعربية','legalPages.'+key+'.sections.'+i+'.bodyAr',section.bodyAr,'textarea')+field('Text in English','legalPages.'+key+'.sections.'+i+'.bodyEn',section.bodyEn,'textarea')+'</div></section>').join('')+
+   '<button type="button" class="btn" data-pcm-add-legal-section="'+key+'">＋ إضافة قسم جديد</button></article>';
+  }).join('');
+ }
  function renderPolicy(){
   const sections=model.policy.sections||[];
   $('pcmPolicy').innerHTML='<article class="pcm-record"><div class="pcm-fields">'+
@@ -86,7 +107,7 @@ if (session) {
   $('pcmVisibility').innerHTML=rows.map(([key,ar,en])=>'<article class="pcm-record"><label class="pcm-toggle"><input type="checkbox" data-pcm-field="visibility.'+key+'" '+(model.visibility[key]?'checked':'')+'> '+ar+' <span style="opacity:.6">/ '+en+'</span></label></article>').join('');
  }
  function render(){
-  renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderVisibility();
+  renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();
   $('pcmPagesCount').textContent=model.pages.length;$('pcmSocialCount').textContent=model.socialLinks.length;$('pcmServicesCount').textContent=model.serviceLinks.length;
   $('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);
  }
@@ -103,15 +124,19 @@ if (session) {
   }
   const addPolicy=event.target.closest('[data-pcm-add-policy-item]');
   if(addPolicy){const i=Number(addPolicy.dataset.pcmAddPolicyItem);model.policy.sections[i].items.push({ar:'',en:''});renderPolicy();$('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);}
+  const addLegal=event.target.closest('[data-pcm-add-legal-section]');
+  if(addLegal){const key=addLegal.dataset.pcmAddLegalSection;model.legalPages[key].sections.push({titleAr:'قسم جديد',titleEn:'New section',bodyAr:'',bodyEn:''});renderLegalPages();}
+  const removeLegal=event.target.closest('[data-pcm-remove-legal-section]');
+  if(removeLegal){const [key,index]=removeLegal.dataset.pcmRemoveLegalSection.split(':');if(window.confirm('هل تريد حذف هذا القسم؟')){model.legalPages[key].sections.splice(Number(index),1);renderLegalPages();}}
  });
 
  async function load(){
-  notice('جارٍ تحميل إعدادات المحتوى...');await readPolicyDefaults();
+  notice('جارٍ تحميل إعدادات المحتوى...');await readPolicyDefaults();await readLegalDefaults();
   const {data,error}=await supabase.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();
   if(error){notice('تعذر قراءة إعدادات المحتوى: '+error.message);console.error(error);render();return;}
   if(data?.setting_value){
    try{const saved=typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value;
-    model={...model,...saved,pages:saved.pages||model.pages,socialLinks:saved.socialLinks||model.socialLinks,serviceLinks:saved.serviceLinks||model.serviceLinks,policy:saved.policy||model.policy,visibility:{...model.visibility,...saved.visibility}};
+    model={...model,...saved,pages:saved.pages||model.pages,socialLinks:saved.socialLinks||model.socialLinks,serviceLinks:saved.serviceLinks||model.serviceLinks,policy:saved.policy||model.policy,legalPages:{...model.legalPages,...(saved.legalPages||{}),terms:{...model.legalPages.terms,...(saved.legalPages?.terms||{})},privacy:{...model.legalPages.privacy,...(saved.legalPages?.privacy||{})}},visibility:{...model.visibility,...saved.visibility}};
    }catch(error){notice('الإعدادات المحفوظة غير صالحة؛ لم يتم تغييرها.');console.error(error);render();return;}
   }
   loaded=true;render();notice('تم تحميل المحتوى. عدّل الحقول ثم اضغط حفظ ونشر التعديلات.');
