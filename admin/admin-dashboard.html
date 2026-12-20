@@ -1044,7 +1044,20 @@ button:focus:not(:focus-visible),
    <div class="care-confirm-actions"><button type="button" class="care-confirm-cancel" id="careConfirmCancel">رجوع</button><button type="button" class="care-confirm-ok" id="careConfirmOk">تأكيد</button></div>
   </div>
  </div>
-</section><section class="view" id="content"><h2>محتوى الصفحات</h2><div class="sub">تحرير محتوى الصفحات المحفوظ في قاعدة البيانات مع الحفاظ على بنية البيانات الحالية.</div><div class="notice" id="contentNotice">جارٍ تحميل محتوى الصفحات...</div><div class="filters"><select id="contentSelect"><option value="">اختر الصفحة</option></select></div><div class="card" id="contentEditor" style="display:none"><label>عنوان الصفحة</label><input id="contentTitle"><label>المحتوى (JSON)</label><textarea id="contentPayload" rows="16" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="contentPublished"> منشور</label><button class="btn primary" id="contentSave">حفظ التعديلات</button></div><div class="notice">محرر JSON يحافظ على الحقول الموجودة كما هي؛ لا يترجم أو يغيّر الإنجليزية تلقائيًا.</div><div class="card"><h3>إعدادات الموقع</h3><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></div></section><section class="view" id="policy"><h2>السياسات والضمان</h2><div class="sub">تحرير سجل السياسة الموجود في محتوى الموقع.</div><div class="notice" id="policyNotice">جارٍ تحميل السياسة...</div><div class="card" id="policyEditor" style="display:none"><label>عنوان السياسة</label><input id="policyTitle"><label>المحتوى (JSON)</label><textarea id="policyPayload" rows="18" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="policyPublished"> منشور</label><button class="btn primary" id="policySave">حفظ السياسة</button></div></section>
+</section><section class="view" id="content">
+ <div class="pcm-head"><div><span class="pcm-eyebrow">LUX WEAR · WEBSITE CONTENT</span><h2>محتويات الصفحات</h2><p class="sub">إدارة نصوص الموقع وروابط التواصل والخدمات والسياسات باللغتين، مع تحكم مستقل في الظهور والنشر.</p></div><span class="pcm-live">إدارة المحتوى</span></div>
+ <div class="pcm-tabs" role="tablist"><button class="active" data-pcm-tab="overview">نظرة عامة</button><button data-pcm-tab="pages">محتويات الصفحات</button><button data-pcm-tab="social">روابط المنصات</button><button data-pcm-tab="services">روابط الخدمات</button><button data-pcm-tab="policy">السياسات والشروط</button><button data-pcm-tab="visibility">الظهور والنشر</button></div>
+ <div class="notice" id="pcmNotice">جارٍ تحميل إعدادات المحتوى...</div>
+ <div class="pcm-panel active" data-pcm-panel="overview"><div class="pcm-stats"><article class="card"><small>الصفحات</small><strong id="pcmPagesCount">5</strong><span>محتوى قابل للتحرير</span></article><article class="card"><small>روابط التواصل</small><strong id="pcmSocialCount">6</strong><span>منصات التواصل</span></article><article class="card"><small>روابط الخدمات</small><strong id="pcmServicesCount">7</strong><span>خدمات الموقع</span></article><article class="card"><small>السياسات</small><strong id="pcmPolicyCount">—</strong><span>أقسام وبنود قابلة للتعديل</span></article></div><div class="card pcm-intro"><h3>إدارة محتوى LUX WEAR</h3><p>كل حقل عربي مستقل عن الإنجليزي؛ تعديل لغة لا يغيّر اللغة الأخرى. الروابط والنصوص التي يتم نشرها هنا تُقرأ من الموقع الفعلي. لا يتم تعديل إعدادات مواعيد العمل أو أكواد العناية من هذا القسم.</p><div class="pcm-note">قبل تطبيق أي تغيير على الموقع، ستظهر رسالة تأكيد للحفظ والنشر.</div></div></div>
+ <div class="pcm-panel" data-pcm-panel="pages"><div class="pcm-section-head"><div><h3>محتويات الصفحات</h3><p>عدّل العناوين والوصف لكل صفحة باللغتين.</p></div></div><div id="pcmPages" class="pcm-records"></div></div>
+ <div class="pcm-panel" data-pcm-panel="social"><div class="pcm-section-head"><div><h3>روابط المنصات</h3><p>روابط حسابات التواصل وأسماء الأزرار والوصف الظاهر للزوار.</p></div></div><div id="pcmSocial" class="pcm-records"></div></div>
+ <div class="pcm-panel" data-pcm-panel="services"><div class="pcm-section-head"><div><h3>روابط الخدمات</h3><p>إدارة روابط صفحات الخدمة والخريطة والتقييم والتواصل.</p></div></div><div id="pcmServices" class="pcm-records"></div></div>
+ <div class="pcm-panel" data-pcm-panel="policy"><div class="pcm-section-head"><div><h3>السياسات والشروط</h3><p>تحرير عنوان السياسة وعناوين الأقسام وبنودها بالعربية والإنجليزية.</p></div></div><div id="pcmPolicy"></div></div>
+ <div class="pcm-panel" data-pcm-panel="visibility"><div class="pcm-section-head"><div><h3>الظهور والنشر</h3><p>تحكم في ظهور أقسام الموقع وروابطه دون حذف البيانات.</p></div></div><div id="pcmVisibility" class="pcm-records"></div></div>
+ <div class="pcm-savebar"><span>تُحفظ التغييرات في إعدادات الموقع بقاعدة البيانات.</span><button class="btn primary" id="pcmSave" type="button">حفظ ونشر التعديلات</button></div>
+ <details class="pcm-advanced"><summary>إعدادات تقنية متقدمة</summary><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></details>
+ <div hidden><div id="contentNotice"></div><select id="contentSelect"></select><div id="contentEditor"><input id="contentTitle"><textarea id="contentPayload"></textarea><input type="checkbox" id="contentPublished"><button id="contentSave"></button></div></div>
+</section><section class="view" id="policy"><h2>السياسات والضمان</h2><div class="sub">تحرير سجل السياسة الموجود في محتوى الموقع.</div><div class="notice" id="policyNotice">جارٍ تحميل السياسة...</div><div class="card" id="policyEditor" style="display:none"><label>عنوان السياسة</label><input id="policyTitle"><label>المحتوى (JSON)</label><textarea id="policyPayload" rows="18" style="width:100%;font-family:monospace;direction:ltr"></textarea><label><input type="checkbox" id="policyPublished"> منشور</label><button class="btn primary" id="policySave">حفظ السياسة</button></div></section>
 <section class="view" id="store"><h2>إدارة المتجر الإلكتروني</h2><div class="sub">إدارة المنتجات والمخزون والطلبات وإعدادات المتجر، مع حفظ البيانات مركزيًا في قاعدة بيانات LUX WEAR.</div>
 <div class="stats"><div class="card stat"><span class="label">المنتجات المسجلة</span><div class="num" id="storeProductCount">0</div></div><div class="card stat"><span class="label">المنتجات المنشورة</span><div class="num" id="storePublishedCount">0</div></div><div class="card stat"><span class="label">قيمة المخزون (تقريبية)</span><div class="num" id="storeStockValue">0</div></div><div class="card stat"><span class="label">طلبات المتجر</span><div class="num" id="storeOrderCount">0</div></div></div>
 <div class="filters"><button class="btn primary" id="storeAddToggle">＋ إضافة منتج</button><button class="btn" data-store-tab="products">المنتجات</button><button class="btn" data-store-tab="categories">التصنيفات</button><button class="btn" data-store-tab="orders">الطلبات</button><button class="btn" data-store-tab="discounts">الخصومات</button><button class="btn" data-store-tab="shipping">الشحن</button><button class="btn" data-store-tab="payments">الدفع</button><button class="btn" data-store-tab="storefront">واجهة المتجر</button></div>
@@ -1842,4 +1855,43 @@ document.addEventListener('pointerdown',event=>{
 #hours .lw-prayer-settings-buttons{display:flex!important;justify-content:center!important;gap:7px!important;width:100%!important}
 #hours .lw-prayer-settings-actions .btn{width:auto!important;min-width:76px!important;max-width:110px!important;min-height:0!important;padding:6px 12px!important;font-size:11px!important;line-height:1.35!important;border-radius:8px!important;flex:0 0 auto!important}
 </style>
-</body></html>
+<style id="luxwear-page-content-manager">
+#content{--pcm-line:rgba(205,166,165,.2);--pcm-accent:#d6b0a5}
+#content .pcm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:4px 0 22px}
+#content .pcm-head h2{margin:7px 0 5px;font-size:25px;color:#f5eee9}
+#content .pcm-eyebrow{font-size:9px;letter-spacing:2px;color:#d4a99d}
+#content .pcm-live{border:1px solid var(--pcm-line);border-radius:30px;padding:8px 13px;color:#e4c9bd;font-size:10px;white-space:nowrap}
+#content .pcm-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 1px 13px;margin-bottom:14px;scrollbar-width:thin}
+#content .pcm-tabs button{flex:0 0 auto;border:1px solid var(--pcm-line);background:#211b1d;color:#c9b8b3;border-radius:10px;padding:10px 14px;font:inherit;font-size:11px;cursor:pointer}
+#content .pcm-tabs button.active{background:linear-gradient(135deg,#d8b4a7,#9f766e);color:#211718;border-color:#d8b4a7;font-weight:700}
+#content .pcm-panel{display:none}#content .pcm-panel.active{display:block}
+#content .pcm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#content .pcm-stats .card{padding:17px;border:1px solid var(--pcm-line);background:linear-gradient(145deg,#292124,#1a1719);display:flex;flex-direction:column;gap:6px}
+#content .pcm-stats small{color:#c7a9a2;font-size:11px}#content .pcm-stats strong{font:600 25px Georgia,serif;color:#f1d8cc}#content .pcm-stats span{font-size:10px;color:#a99a98}
+#content .pcm-intro{margin-top:14px;padding:20px;border:1px solid var(--pcm-line);background:#211b1d}
+#content .pcm-intro h3{margin:0 0 10px;color:#f1ded5}#content .pcm-intro p{font-size:12px;line-height:2;color:#c6b8b3;margin:0}
+#content .pcm-note{margin-top:13px;padding:10px 13px;border-right:2px solid #c99d92;background:#2b2224;color:#d9c2ba;font-size:11px;line-height:1.8}
+#content .pcm-section-head{margin:8px 0 15px}#content .pcm-section-head h3{margin:0 0 5px;color:#f2e8e3}#content .pcm-section-head p{margin:0;color:#aaa0a0;font-size:11px}
+#content .pcm-records{display:grid;gap:12px}
+#content .pcm-record{padding:16px;border:1px solid var(--pcm-line);border-radius:14px;background:linear-gradient(145deg,#251f21,#1a1719)}
+#content .pcm-record-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+#content .pcm-record-head h4{margin:0;color:#ead7cf;font-size:13px}
+#content .pcm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#content .pcm-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+#content .pcm-field label{font-size:10px;color:#c7b7b2}
+#content .pcm-field input,#content .pcm-field textarea{width:100%;min-width:0;border:1px solid #514144;border-radius:9px;background:#120f11;color:#f1e7e1;padding:10px;font:inherit;font-size:12px;outline:none}
+#content .pcm-field textarea{min-height:66px;resize:vertical;line-height:1.7}
+#content .pcm-field input:focus,#content .pcm-field textarea:focus{border-color:#d5aaa0;box-shadow:0 0 0 2px #d5aaa01c}
+#content .pcm-field.full{grid-column:1/-1}
+#content .pcm-toggle{display:inline-flex;align-items:center;gap:7px;color:#d6c6c0;font-size:10px;white-space:nowrap}
+#content .pcm-toggle input{accent-color:#c99c91;width:16px;height:16px}
+#content .pcm-url{direction:ltr;text-align:left}
+#content .pcm-policy-section{padding:15px;border:1px solid var(--pcm-line);border-radius:12px;margin:12px 0;background:#211b1d}
+#content .pcm-policy-section h4{margin:0 0 12px;color:#e8cfc5}
+#content .pcm-policy-item{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:11px 0;border-top:1px solid #493a3d}
+#content .pcm-savebar{position:sticky;bottom:10px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 14px;border:1px solid var(--pcm-line);border-radius:13px;background:#171416ed;backdrop-filter:blur(12px)}
+#content .pcm-savebar span{font-size:10px;color:#bcaeaa;line-height:1.6}
+#content .pcm-advanced{margin-top:18px;padding:13px;border:1px solid #44383a;border-radius:10px;color:#bdaea9;font-size:11px}
+#content .pcm-advanced summary{cursor:pointer}
+@media(max-width:650px){#content .pcm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#content .pcm-fields,#content .pcm-policy-item{grid-template-columns:1fr}#content .pcm-head{flex-direction:column}#content .pcm-savebar{align-items:stretch;flex-direction:column}#content .pcm-savebar .btn{width:100%}}
+</style></body></html>
