@@ -36,7 +36,7 @@ $('employeeSave').addEventListener('click',async()=>{
  const previous=editingIndex===null?null:structuredClone(employees[editingIndex]);
  if(editingIndex===null) employees.push({...entry,createdAt:new Date().toISOString()});
  else employees[editingIndex]={...employees[editingIndex],...entry};
- if(await save()){render();resetForm();note(wasEditing?'تم تحديث بيانات الموظف.':'تمت إضافة الموظف بنجاح.');}
+ if(await save()){render();resetForm();note(wasEditing?'تم تحديث بيانات الموظف.':'تمت إضافة الموظف بنجاح.');window.luxSaveSuccess?.(wasEditing?'تم تحديث بيانات الموظف بنجاح.':'تمت إضافة الموظف بنجاح.');}
  else {if(editingIndex===null)employees.pop();else employees[editingIndex]=previous;render();}
 });
 $('employeeRows').addEventListener('click',async event=>{
