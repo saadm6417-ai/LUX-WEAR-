@@ -699,9 +699,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
       }catch(error){
-        setUnfollowsDataStatus('error');
+        if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('error');
         console.error('LUX WEAR unfollows report:',error);
-        if(tbody)tbody.innerHTML='<tr><td colspan="7">تعذر تحميل سجل الانخفاضات.</td></tr>';
+        if(loadToken===unfollowsLoadToken&&tbody)tbody.innerHTML='<tr><td colspan="7">تعذر تحميل سجل الانخفاضات.</td></tr>';
         if(note){note.textContent='تعذر تحميل التقرير الكامل: '+(error?.message||'خطأ غير معروف')+'. لم يتم عرض إجمالي جزئي على أنه إجمالي كامل.';note.hidden=false;}
       }
     }
