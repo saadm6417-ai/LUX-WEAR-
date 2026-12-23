@@ -633,17 +633,20 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(from&&!from.value)from.value=fmtDate(first);
       if(to&&!to.value)to.value=fmtDate(today);
     }
+    let unfollowsLoadToken=0;
     async function loadUnfollowsReport(){
+      const loadToken=++unfollowsLoadToken;
       const from=$('unfollowsFrom')?.value,to=$('unfollowsTo')?.value,selected=$('unfollowsPlatform')?.value||'all';
       setUnfollowsDataStatus('loading');
       const note=$('unfollowsNotice'),tbody=$('unfollowsHistory');
       const currentCounts={};
       if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00')){
         if(note)note.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';
+        if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('error');
         return;
       }
       if(note)note.textContent='جارٍ تحميل جميع الانخفاضات المرصودة في الفترة المحددة...';
-      if(tbody)tbody.innerHTML='<tr><td colspan="6">جارٍ تحميل السجل الكامل...</td></tr>';
+      if(tbody)tbody.innerHTML='<tr><td colspan="7">جارٍ تحميل السجل الكامل...</td></tr>';
       try{
         const queryStart=from?new Date(from+'T00:00:00'):null;
         const queryEnd=to?new Date(to+'T00:00:00'):null;
@@ -690,15 +693,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           if(el)el.textContent=unfollowsFmt(totals[p]);
         }
         if(tbody)tbody.innerHTML=rows.length?rows.map(r=>{
-          const p=platformKey(r);
-          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td></tr>';
-        }).join(''):'<tr><td colspan="6">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
-        setUnfollowsDataStatus('ok');
+          const p=platformKey(r),stamp=String(r.captured_at||''),recordId=String(r.id||'');
+          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td><td><div class="unfollows-actions"><button type="button" class="unfollows-action-btn" data-unfollows-more="'+esc(recordId)+'" aria-expanded="false">عرض المزيد</button><button type="button" class="unfollows-action-btn refresh" data-unfollows-refresh title="تحديث التقرير" aria-label="تحديث التقرير">↻</button></div></td></tr><tr class="unfollows-detail-row" data-unfollows-detail="'+esc(recordId)+'" hidden><td colspan="7"><div class="unfollows-detail-content"><span>وقت الرصد الكامل: <b>'+esc(new Date(stamp).toLocaleString('ar-EG'))+'</b></span><span>معرّف السجل: <b>'+esc(recordId||'—')+'</b></span></div></td></tr>';
+        }).join(''):'<tr><td colspan="7">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+        if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
       }catch(error){
         setUnfollowsDataStatus('error');
         console.error('LUX WEAR unfollows report:',error);
-        if(tbody)tbody.innerHTML='<tr><td colspan="6">تعذر تحميل سجل الانخفاضات.</td></tr>';
+        if(tbody)tbody.innerHTML='<tr><td colspan="7">تعذر تحميل سجل الانخفاضات.</td></tr>';
         if(note){note.textContent='تعذر تحميل التقرير الكامل: '+(error?.message||'خطأ غير معروف')+'. لم يتم عرض إجمالي جزئي على أنه إجمالي كامل.';note.hidden=false;}
       }
     }
@@ -710,7 +713,17 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       loadUnfollowsReport();
     });
     $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
+    loadUnfollowsReport();
     $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
+    $('unfollowsHistory')?.addEventListener('click',event=>{
+      const more=event.target.closest('[data-unfollows-more]');
+      if(more){
+        const id=more.getAttribute('data-unfollows-more'),detail=$('unfollowsHistory')?.querySelector('[data-unfollows-detail="'+CSS.escape(id)+'"]');
+        if(detail){detail.hidden=!detail.hidden;more.setAttribute('aria-expanded',String(!detail.hidden));more.textContent=detail.hidden?'عرض المزيد':'عرض أقل';}
+        return;
+      }
+      if(event.target.closest('[data-unfollows-refresh]'))loadUnfollowsReport();
+    });
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
