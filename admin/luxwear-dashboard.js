@@ -696,7 +696,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const summaryRows=platforms.map((p,index)=>{
             const latest=rows.find(r=>platformKey(r)===p)||null;
             const actionCell=index===0
-              ?'<td rowspan="4"><div class="fh-actions-cell"><button type="button" class="follower-refresh-icon" data-unfollows-refresh title="تحديث تقرير المنصات الأربع" aria-label="تحديث التقرير"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button><span class="fh-actions-divider" aria-hidden="true"></span><button type="button" class="btn follower-more-btn" data-unfollows-expand aria-expanded="false">عرض المزيد <span class="fh-chevron" aria-hidden="true"></span></button></div></td>'
+              ?'<td rowspan="4"><div class="fh-actions-cell"><button class="follower-refresh-icon" type="button" data-unfollows-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button><span class="fh-actions-divider" aria-hidden="true"></span><span id="unfollowsHistoryToggleHost"></span></div></td>'
               :'';
             return '<tr class="unfollows-platform-summary"><td>'+(latest?esc(unfollowsDate(latest.captured_at)):'—')+'</td><td>'+(latest?esc(unfollowsTime(latest.captured_at)):'—')+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">'+unfollowsFmt(totals[p])+'</span></td><td><span class="fh-count">'+(latest?unfollowsFmt(latest.follower_count):'—')+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td>'+actionCell+'</tr>';
           });
@@ -705,6 +705,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
             return '<tr class="unfollows-older-row" hidden><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td><td>—</td></tr>';
           });
           tbody.innerHTML=summaryRows.join('')+(olderRows.length?olderRows.join(''):'<tr class="unfollows-older-row" hidden><td colspan="7">لا توجد عمليات إلغاء متابعة مسجلة في الفترة المحددة.</td></tr>');
+          const historyToggle=$('unfollowsHistoryToggle'),toggleHost=$('unfollowsHistoryToggleHost');
+          if(historyToggle&&toggleHost)toggleHost.appendChild(historyToggle);
+          if(historyToggle){historyToggle.hidden=olderRows.length===0;historyToggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';historyToggle.setAttribute('aria-expanded','false');}
         }
         if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
@@ -725,17 +728,14 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
     loadUnfollowsReport();
     $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
+    $('unfollowsHistoryToggle')?.addEventListener('click',()=>{
+      const body=$('unfollowsHistory'),older=body?.querySelectorAll('.unfollows-older-row'),button=$('unfollowsHistoryToggle');
+      const opening=button?.getAttribute('aria-expanded')!=='true';
+      older?.forEach(row=>{row.hidden=!opening;});
+      button?.setAttribute('aria-expanded',String(opening));
+      if(button)button.innerHTML=opening?'عرض أقل <span class="fh-chevron" aria-hidden="true"></span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
+    });
     $('unfollowsHistory')?.addEventListener('click',event=>{
-      const expand=event.target.closest('[data-unfollows-expand]');
-      if(expand){
-        const body=$('unfollowsHistory');
-        const older=body?.querySelectorAll('.unfollows-older-row');
-        const opening=expand.getAttribute('aria-expanded')!=='true';
-        older?.forEach(row=>{row.hidden=!opening;});
-        expand.setAttribute('aria-expanded',String(opening));
-        expand.innerHTML=opening?'عرض أقل <span class="fh-chevron" aria-hidden="true"></span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
-        return;
-      }
       if(event.target.closest('[data-unfollows-refresh]'))loadUnfollowsReport();
     });
     async function loadAutoFollowers(){
