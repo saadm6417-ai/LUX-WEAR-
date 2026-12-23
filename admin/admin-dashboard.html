@@ -1126,7 +1126,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-more-button-stable-dom-20261224e" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-actions-compact-20261224f" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -1924,7 +1924,11 @@ document.addEventListener('pointerdown',event=>{
 #unfollows #unfollowsHistoryToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;}
 #unfollows #unfollowsHistoryToggle:disabled{opacity:.45!important;cursor:not-allowed!important;}
 
-/* Keep the unfollows more button visible in its live first-row action cell. */
-#unfollows .unfollows-table .fh-actions-cell .follower-more-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;}
+/* Keep both action controls compact and centered inside the unfollows actions cell. */
+#unfollows .unfollows-table .fh-actions-cell{gap:5px!important;min-height:30px!important;padding:0 2px!important;box-sizing:border-box!important;}
+#unfollows .unfollows-table .fh-actions-cell .follower-refresh-icon{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;padding:5px!important;border-radius:7px!important;box-sizing:border-box!important;flex:0 0 27px!important;}
+#unfollows .unfollows-table .fh-actions-cell .follower-refresh-icon svg{width:13px!important;height:13px!important;}
+#unfollows .unfollows-table .fh-actions-cell .follower-more-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;min-width:0!important;min-height:27px!important;padding:4px 7px!important;font-size:9px!important;line-height:1.2!important;border-radius:7px!important;gap:3px!important;white-space:nowrap!important;box-sizing:border-box!important;}
+#unfollows .unfollows-table .fh-actions-cell .follower-more-btn .fh-chevron{width:6px!important;height:6px!important;}
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn:disabled{opacity:.45!important;cursor:not-allowed!important;}
 </style></body></html>
