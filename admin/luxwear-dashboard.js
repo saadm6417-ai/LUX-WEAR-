@@ -600,7 +600,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
       }
-      renderUnfollows();
+      loadUnfollowsReport();
     }
     const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
@@ -623,27 +623,62 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(from&&!from.value)from.value=fmtDate(first);
       if(to&&!to.value)to.value=fmtDate(today);
     }
-    function renderUnfollows(){
+    async function loadUnfollowsReport(){
       const from=$('unfollowsFrom')?.value,to=$('unfollowsTo')?.value,selected=$('unfollowsPlatform')?.value||'all';
-      const start=from?new Date(from+'T00:00:00'):null,end=to?new Date(to+'T23:59:59.999'):null;
-      const filtered=autoRows.filter(r=>{
-        const p=platformKey(r),date=new Date(r.captured_at),delta=Number(r.delta);
-        return platforms.includes(p)&&(selected==='all'||p===selected)&&Number.isFinite(delta)&&delta<0&&(!start||date>=start)&&(!end||date<=end);
-      }).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
-      const totals={facebook:0,instagram:0,tiktok:0,whatsapp:0};
-      filtered.forEach(r=>totals[platformKey(r)]+=Math.abs(Number(r.delta)||0));
-      const total=Object.values(totals).reduce((sum,n)=>sum+n,0);
-      const totalEl=$('unfollowsTotal'),topEl=$('unfollowsTopPlatform'),topCount=$('unfollowsTopCount');
-      if(totalEl)totalEl.textContent=unfollowsFmt(total);
-      const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
-      const top=ranked[0];
-      if(topEl)topEl.textContent=top&&top[1]>0?unfollowsLabels[top[0]]:'—';
-      if(topCount)topCount.textContent=top&&top[1]>0?unfollowsFmt(top[1])+' انخفاض مرصود':'لا توجد انخفاضات في الفترة';
-      for(const p of platforms){const el=$('unfollows'+p.charAt(0).toUpperCase()+p.slice(1));if(el)el.textContent=unfollowsFmt(totals[p]);}
-      const tbody=$('unfollowsHistory');
-      if(tbody)tbody.innerHTML=filtered.length?filtered.map(r=>'<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[platformKey(r)])+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td>'+unfollowsFmt(r.follower_count)+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
-      const note=$('unfollowsNotice');
-      if(note)note.textContent='تم تحليل '+unfollowsFmt(filtered.length)+' قراءة تضمنت انخفاضًا. الأرقام تمثل الفرق بين قراءتين دوريتين ولا تحدد هوية من ألغوا المتابعة.';
+      const note=$('unfollowsNotice'),tbody=$('unfollowsHistory');
+      if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00')){
+        if(note)note.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';
+        return;
+      }
+      if(note)note.textContent='جارٍ تحميل جميع الانخفاضات المرصودة في الفترة المحددة...';
+      if(tbody)tbody.innerHTML='<tr><td colspan="4">جارٍ تحميل السجل الكامل...</td></tr>';
+      try{
+        const queryStart=from?new Date(from+'T00:00:00'):null;
+        const queryEnd=to?new Date(to+'T00:00:00'):null;
+        if(queryEnd)queryEnd.setDate(queryEnd.getDate()+1);
+        let rows=[],offset=0;
+        const pageSize=1000;
+        while(true){
+          let query=supabase.from('followers_auto_snapshots')
+            .select('id,platform,follower_count,delta,captured_at')
+            .lt('delta',0)
+            .order('captured_at',{ascending:false})
+            .range(offset,offset+pageSize-1);
+          if(queryStart)query=query.gte('captured_at',queryStart.toISOString());
+          if(queryEnd)query=query.lt('captured_at',queryEnd.toISOString());
+          if(selected!=='all')query=query.eq('platform',selected);
+          const {data,error}=await query;
+          if(error)throw error;
+          const batch=data||[];
+          rows.push(...batch);
+          if(batch.length<pageSize)break;
+          offset+=pageSize;
+        }
+        const totals={facebook:0,instagram:0,tiktok:0,whatsapp:0};
+        rows.forEach(r=>{
+          const p=platformKey(r);
+          if(Object.prototype.hasOwnProperty.call(totals,p))totals[p]+=Math.abs(Number(r.delta)||0);
+        });
+        const total=Object.values(totals).reduce((sum,n)=>sum+n,0);
+        const totalEl=$('unfollowsTotal'),topEl=$('unfollowsTopPlatform'),topCount=$('unfollowsTopCount');
+        if(totalEl)totalEl.textContent=unfollowsFmt(total);
+        const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+        const top=ranked[0];
+        if(topEl)topEl.textContent=top&&top[1]>0?unfollowsLabels[top[0]]:'—';
+        if(topCount)topCount.textContent=top&&top[1]>0?unfollowsFmt(top[1])+' انخفاض مرصود':'لا توجد انخفاضات في الفترة';
+        for(const p of platforms){
+          const el=$('unfollows'+p.charAt(0).toUpperCase()+p.slice(1));
+          if(el)el.textContent=unfollowsFmt(totals[p]);
+        }
+        if(tbody)tbody.innerHTML=rows.length?rows.map(r=>
+          '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[platformKey(r)])+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td>'+unfollowsFmt(r.follower_count)+'</td></tr>'
+        ).join(''):'<tr><td colspan="4">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+        if(note)note.textContent='تم فحص '+unfollowsFmt(rows.length)+' قراءة ظهر فيها انخفاض، وجُمعت كل الانخفاضات المسجلة في الفترة دون الاقتصار على آخر 5,000 قراءة. تنبيه: الرقم يمثل الانخفاضات بين القراءات الدورية، ولا يمكنه استعادة عمليات إلغاء تمت وتزامنت مع متابعات بين قراءتين.';
+      }catch(error){
+        console.error('LUX WEAR unfollows report:',error);
+        if(tbody)tbody.innerHTML='<tr><td colspan="4">تعذر تحميل سجل الانخفاضات.</td></tr>';
+        if(note)note.textContent='تعذر تحميل التقرير الكامل: '+(error?.message||'خطأ غير معروف')+'. لم يتم عرض إجمالي جزئي على أنه إجمالي كامل.';
+      }
     }
     setUnfollowsMonthToDate();
     document.querySelector('#nav button[data-view="unfollows"]')?.addEventListener('click',()=>{setUnfollowsMonthToDate();renderUnfollows();});
@@ -652,8 +687,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(a&&b&&new Date(b+'T00:00:00')<new Date(a+'T00:00:00')){const n=$('unfollowsNotice');if(n)n.textContent='تاريخ النهاية يجب أن يكون بعد تاريخ البداية.';return;}
       renderUnfollows();
     });
-    $('unfollowsPlatform')?.addEventListener('change',renderUnfollows);
-    $('unfollowsRefresh')?.addEventListener('click',loadAutoFollowers);
+    $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
+    $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
