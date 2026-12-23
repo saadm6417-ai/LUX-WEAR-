@@ -681,11 +681,11 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
     }
     setUnfollowsMonthToDate();
-    document.querySelector('#nav button[data-view="unfollows"]')?.addEventListener('click',()=>{setUnfollowsMonthToDate();renderUnfollows();});
+    document.querySelector('#nav button[data-view="unfollows"]')?.addEventListener('click',()=>{setUnfollowsMonthToDate();loadUnfollowsReport();});
     $('unfollowsApply')?.addEventListener('click',()=>{
       const a=$('unfollowsFrom')?.value,b=$('unfollowsTo')?.value;
       if(a&&b&&new Date(b+'T00:00:00')<new Date(a+'T00:00:00')){const n=$('unfollowsNotice');if(n)n.textContent='تاريخ النهاية يجب أن يكون بعد تاريخ البداية.';return;}
-      renderUnfollows();
+      loadUnfollowsReport();
     });
     $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
     $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
