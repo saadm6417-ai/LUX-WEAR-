@@ -626,6 +626,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     async function loadUnfollowsReport(){
       const from=$('unfollowsFrom')?.value,to=$('unfollowsTo')?.value,selected=$('unfollowsPlatform')?.value||'all';
       const note=$('unfollowsNotice'),tbody=$('unfollowsHistory');
+      const currentCounts={};
       if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00')){
         if(note)note.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';
         return;
@@ -660,6 +661,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           if(Object.prototype.hasOwnProperty.call(totals,p))totals[p]+=Math.abs(Number(r.delta)||0);
         });
         const total=Object.values(totals).reduce((sum,n)=>sum+n,0);
+        await Promise.all(platforms.map(async p=>{
+          const {data,error}=await supabase.from('followers_auto_snapshots')
+            .select('follower_count,captured_at').eq('platform',p)
+            .order('captured_at',{ascending:false}).limit(1);
+          if(error)throw error;
+          currentCounts[p]=data?.[0]?.follower_count??null;
+        }));
         const totalEl=$('unfollowsTotal'),topEl=$('unfollowsTopPlatform'),topCount=$('unfollowsTopCount');
         if(totalEl)totalEl.textContent=unfollowsFmt(total);
         const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
@@ -670,9 +678,10 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const el=$('unfollows'+p.charAt(0).toUpperCase()+p.slice(1));
           if(el)el.textContent=unfollowsFmt(totals[p]);
         }
-        if(tbody)tbody.innerHTML=rows.length?rows.map(r=>
-          '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[platformKey(r)])+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td>'+unfollowsFmt(r.follower_count)+'</td></tr>'
-        ).join(''):'<tr><td colspan="4">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+        if(tbody)tbody.innerHTML=rows.length?rows.map(r=>{
+          const p=platformKey(r);
+          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td></tr>';
+        }).join(''):'<tr><td colspan="5">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
         if(note)note.textContent='تم فحص '+unfollowsFmt(rows.length)+' قراءة ظهر فيها انخفاض، وجُمعت كل الانخفاضات المسجلة في الفترة دون الاقتصار على آخر 5,000 قراءة. تنبيه: الرقم يمثل الانخفاضات بين القراءات الدورية، ولا يمكنه استعادة عمليات إلغاء تمت وتزامنت مع متابعات بين قراءتين.';
       }catch(error){
         console.error('LUX WEAR unfollows report:',error);
