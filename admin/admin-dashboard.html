@@ -497,11 +497,11 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 
 /* Unfollows history table — match the approved gold-header reference; scoped to this table only. */
 #unfollows .table-wrap{width:100%;overflow-x:auto;border:1px solid #303236;border-radius:14px;background:#15171b}
-#unfollows .unfollows-table{width:100%;min-width:760px;margin:0;border-collapse:collapse;background:#15171b;table-layout:fixed}
+#unfollows .unfollows-table{width:100%;min-width:820px;margin:0;border-collapse:collapse;background:#15171b;table-layout:fixed}
 #unfollows .unfollows-table th,
-#unfollows .unfollows-table td{border:1px solid #303236;text-align:right;vertical-align:middle;padding:20px 16px;line-height:1.8}
-#unfollows .unfollows-table th{background:#c9a86d;color:#17130e;font-size:13px;font-weight:700;white-space:normal}
-#unfollows .unfollows-table td{background:#15171b;color:#f1eee8;font-size:13px}
+#unfollows .unfollows-table td{border:1px solid #303236;text-align:right;vertical-align:middle;padding:11px 12px;line-height:1.55}
+#unfollows .unfollows-table th{background:#c9a86d;color:#17130e;font-size:12px;font-weight:700;white-space:normal}
+#unfollows .unfollows-table td{background:#15171b;color:#f1eee8;font-size:12px}
 #unfollows .unfollows-table tbody tr:nth-child(even) td{background:#191b1f}
 #unfollows .unfollows-table tbody tr:hover td{background:#202126}
 #unfollows .unfollows-table td .fh-delta.down,
@@ -510,8 +510,8 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 #unfollows .unfollows-table thead th:first-child{border-top-right-radius:12px}
 #unfollows .unfollows-table thead th:last-child{border-top-left-radius:12px}
 @media(max-width:760px){
- #unfollows .unfollows-table{min-width:760px}
- #unfollows .unfollows-table th,#unfollows .unfollows-table td{padding:18px 13px}
+ #unfollows .unfollows-table{min-width:820px}
+ #unfollows .unfollows-table th,#unfollows .unfollows-table td{padding:10px 11px}
 }
 
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
@@ -852,8 +852,7 @@ button:focus:not(:focus-visible),
 </div>
 <div class="card section">
 <h3>سجل عمليات إلغاء المتابعة</h3>
-<div class="sub">كل صف يعرض مقدار الانخفاض المرصود، وعدد المتابعين بعده، وآخر عدد فعلي مسجل حاليًا على المنصة.</div>
-<div class="table-wrap"><table class="table unfollows-table"><thead><tr><th>التاريخ والوقت</th><th>المنصة</th><th>عمليات إلغاء المتابعة</th><th>عدد المتابعين بعد الإلغاء</th><th>العدد الفعلي حاليًا</th></tr></thead><tbody id="unfollowsHistory"><tr><td colspan="5">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="table unfollows-table"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المنصة</th><th>عمليات إلغاء المتابعة</th><th>عدد المتابعين بعد الإلغاء</th><th>العدد الفعلي حاليًا</th></tr></thead><tbody id="unfollowsHistory"><tr><td colspan="6">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
 <div class="notice" id="unfollowsNotice">يتم تحميل بيانات إلغاء المتابعة من سجل القراءات الآلي.</div>
 </div>
 </section>

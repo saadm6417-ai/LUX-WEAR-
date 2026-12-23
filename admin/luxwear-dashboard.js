@@ -615,7 +615,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     let platformStatus={};
     const unfollowsLabels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp'};
     const unfollowsFmt=n=>Number(n||0).toLocaleString('en-US');
-    const unfollowsDate=v=>new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+    const unfollowsDate=v=>new Date(v).toLocaleDateString('ar-EG',{dateStyle:'medium'});
+    const unfollowsTime=v=>new Date(v).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
     function setUnfollowsMonthToDate(){
       const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
       const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -680,12 +681,12 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         }
         if(tbody)tbody.innerHTML=rows.length?rows.map(r=>{
           const p=platformKey(r);
-          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td></tr>';
-        }).join(''):'<tr><td colspan="5">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td></tr>';
+        }).join(''):'<tr><td colspan="6">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
         if(note)note.textContent='تم فحص '+unfollowsFmt(rows.length)+' قراءة ظهر فيها انخفاض، وجُمعت كل الانخفاضات المسجلة في الفترة دون الاقتصار على آخر 5,000 قراءة. تنبيه: الرقم يمثل الانخفاضات بين القراءات الدورية، ولا يمكنه استعادة عمليات إلغاء تمت وتزامنت مع متابعات بين قراءتين.';
       }catch(error){
         console.error('LUX WEAR unfollows report:',error);
-        if(tbody)tbody.innerHTML='<tr><td colspan="4">تعذر تحميل سجل الانخفاضات.</td></tr>';
+        if(tbody)tbody.innerHTML='<tr><td colspan="6">تعذر تحميل سجل الانخفاضات.</td></tr>';
         if(note)note.textContent='تعذر تحميل التقرير الكامل: '+(error?.message||'خطأ غير معروف')+'. لم يتم عرض إجمالي جزئي على أنه إجمالي كامل.';
       }
     }
