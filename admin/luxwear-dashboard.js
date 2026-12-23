@@ -692,10 +692,20 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const el=$('unfollows'+p.charAt(0).toUpperCase()+p.slice(1));
           if(el)el.textContent=unfollowsFmt(totals[p]);
         }
-        if(tbody)tbody.innerHTML=rows.length?rows.map(r=>{
-          const p=platformKey(r),stamp=String(r.captured_at||''),recordId=String(r.id||'');
-          return '<tr><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td><td><div class="unfollows-actions"><button type="button" class="unfollows-action-btn" data-unfollows-more="'+esc(recordId)+'" aria-expanded="false">عرض المزيد</button><button type="button" class="unfollows-action-btn refresh" data-unfollows-refresh title="تحديث التقرير" aria-label="تحديث التقرير">↻</button></div></td></tr><tr class="unfollows-detail-row" data-unfollows-detail="'+esc(recordId)+'" hidden><td colspan="7"><div class="unfollows-detail-content"><span>وقت الرصد الكامل: <b>'+esc(new Date(stamp).toLocaleString('ar-EG'))+'</b></span><span>معرّف السجل: <b>'+esc(recordId||'—')+'</b></span></div></td></tr>';
-        }).join(''):'<tr><td colspan="7">لا توجد انخفاضات مرصودة في الفترة المحددة.</td></tr>';
+        if(tbody){
+          const summaryRows=platforms.map((p,index)=>{
+            const latest=rows.find(r=>platformKey(r)===p)||null;
+            const actionCell=index===0
+              ?'<td rowspan="4"><div class="unfollows-actions"><button type="button" class="unfollows-action-btn" data-unfollows-expand aria-expanded="false">عرض المزيد</button><button type="button" class="unfollows-action-btn refresh" data-unfollows-refresh title="تحديث تقرير المنصات الأربع" aria-label="تحديث التقرير">↻</button></div></td>'
+              :'';
+            return '<tr class="unfollows-platform-summary"><td>'+(latest?esc(unfollowsDate(latest.captured_at)):'—')+'</td><td>'+(latest?esc(unfollowsTime(latest.captured_at)):'—')+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">'+unfollowsFmt(totals[p])+'</span></td><td><span class="fh-count">'+(latest?unfollowsFmt(latest.follower_count):'—')+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td>'+actionCell+'</tr>';
+          });
+          const olderRows=rows.map(r=>{
+            const p=platformKey(r);
+            return '<tr class="unfollows-older-row" hidden><td>'+esc(unfollowsDate(r.captured_at))+'</td><td>'+esc(unfollowsTime(r.captured_at))+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">−'+unfollowsFmt(Math.abs(Number(r.delta)))+'</span></td><td><span class="fh-count">'+unfollowsFmt(r.follower_count)+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td><td>—</td></tr>';
+          });
+          tbody.innerHTML=summaryRows.join('')+(olderRows.length?olderRows.join(''):'<tr class="unfollows-older-row" hidden><td colspan="7">لا توجد عمليات إلغاء متابعة مسجلة في الفترة المحددة.</td></tr>');
+        }
         if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
       }catch(error){
@@ -716,10 +726,14 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     loadUnfollowsReport();
     $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
     $('unfollowsHistory')?.addEventListener('click',event=>{
-      const more=event.target.closest('[data-unfollows-more]');
-      if(more){
-        const id=more.getAttribute('data-unfollows-more'),detail=$('unfollowsHistory')?.querySelector('[data-unfollows-detail="'+CSS.escape(id)+'"]');
-        if(detail){detail.hidden=!detail.hidden;more.setAttribute('aria-expanded',String(!detail.hidden));more.textContent=detail.hidden?'عرض المزيد':'عرض أقل';}
+      const expand=event.target.closest('[data-unfollows-expand]');
+      if(expand){
+        const body=$('unfollowsHistory');
+        const older=body?.querySelectorAll('.unfollows-older-row');
+        const opening=expand.getAttribute('aria-expanded')!=='true';
+        older?.forEach(row=>{row.hidden=!opening;});
+        expand.setAttribute('aria-expanded',String(opening));
+        expand.textContent=opening?'عرض أقل':'عرض المزيد';
         return;
       }
       if(event.target.closest('[data-unfollows-refresh]'))loadUnfollowsReport();
