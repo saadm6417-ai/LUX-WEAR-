@@ -854,7 +854,7 @@ button:focus:not(:focus-visible),
 </div>
 <div class="card section">
 <div class="unfollows-table-heading"><h3>سجل عمليات إلغاء المتابعة</h3><span id="unfollowsDataStatus" class="unfollows-data-status is-loading" role="status" aria-live="polite"><i class="status-icon" aria-hidden="true">…</i><span>جارٍ فحص البيانات</span></span></div>
-<div class="table-wrap"><table class="table unfollows-table"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المنصة</th><th>عمليات إلغاء المتابعة</th><th>عدد المتابعين بعد الإلغاء</th><th>العدد الفعلي حاليًا</th><th>الإجراءات</th></tr></thead><tbody id="unfollowsHistory"><tr><td colspan="7">جارٍ تحميل البيانات...</td></tr></tbody></table></div><div class="unfollows-history-actions"><button class="btn follower-more-btn" id="unfollowsHistoryToggle" type="button" aria-expanded="false">عرض المزيد <span class="fh-chevron" aria-hidden="true"></span></button></div>
+<div class="table-wrap"><table class="table unfollows-table"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المنصة</th><th>عمليات إلغاء المتابعة</th><th>عدد المتابعين بعد الإلغاء</th><th>العدد الفعلي حاليًا</th><th>الإجراءات</th></tr></thead><tbody id="unfollowsHistory"><tr><td colspan="7">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
 </div>
 </section>
 <section class="view" id="reviews"><h2>تقرير التقييمات</h2><div class="sub">إحصاءات تقييمات العملاء — فلترة حسب الفترة.</div><div class="filters"><div><label>من تاريخ</label><input type="date"></div><div><label>إلى تاريخ</label><input type="date"></div><button class="btn primary">عرض التقرير</button></div><div class="stats"><div class="card stat"><span class="label">الإجمالي</span><div class="num">—</div></div><div class="card stat"><span class="label">المعتمدة</span><div class="num">—</div></div><div class="card stat"><span class="label">قيد المراجعة</span><div class="num">—</div></div><div class="card stat"><span class="label">متوسط التقييم</span><div class="num">—</div></div></div><div class="empty">يتم تحميل أرقام هذا التقرير مباشرة من جدول تقييمات العملاء عند فتح لوحة التحكم.</div></section>
@@ -1126,7 +1126,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-actions-first-cell-20261224d" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-more-button-stable-dom-20261224e" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -1923,4 +1923,8 @@ document.addEventListener('pointerdown',event=>{
 #unfollows .unfollows-table .fh-actions-cell{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;white-space:nowrap!important;min-height:36px;}
 #unfollows #unfollowsHistoryToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;}
 #unfollows #unfollowsHistoryToggle:disabled{opacity:.45!important;cursor:not-allowed!important;}
+
+/* Keep the unfollows more button visible in its live first-row action cell. */
+#unfollows .unfollows-table .fh-actions-cell .follower-more-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;}
+#unfollows .unfollows-table .fh-actions-cell .follower-more-btn:disabled{opacity:.45!important;cursor:not-allowed!important;}
 </style></body></html>
