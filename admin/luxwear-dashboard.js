@@ -696,8 +696,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const summaryRows=platforms.map((p,index)=>{
             const latest=rows.find(r=>platformKey(r)===p)||null;
             const actionCell=index===0
-              ?'<td rowspan="4"><div class="fh-actions-cell"><button class="follower-refresh-icon" type="button" data-unfollows-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button><span class="fh-actions-divider" aria-hidden="true"></span><span id="unfollowsHistoryToggleHost"></span></div></td>'
-              :'';
+              ?'<td><div class="fh-actions-cell"><button class="follower-refresh-icon" type="button" data-unfollows-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button><span class="fh-actions-divider" aria-hidden="true"></span><span id="unfollowsHistoryToggleHost"></span></div></td>'
+              :'<td class="unfollows-empty-action">-</td>';
             return '<tr class="unfollows-platform-summary"><td>'+(latest?esc(unfollowsDate(latest.captured_at)):'—')+'</td><td>'+(latest?esc(unfollowsTime(latest.captured_at)):'—')+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">'+unfollowsFmt(totals[p])+'</span></td><td><span class="fh-count">'+(latest?unfollowsFmt(latest.follower_count):'—')+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td>'+actionCell+'</tr>';
           });
           const olderRows=rows.map(r=>{
@@ -707,7 +707,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           tbody.innerHTML=summaryRows.join('')+(olderRows.length?olderRows.join(''):'<tr class="unfollows-older-row" hidden><td colspan="7">لا توجد عمليات إلغاء متابعة مسجلة في الفترة المحددة.</td></tr>');
           const historyToggle=$('unfollowsHistoryToggle'),toggleHost=$('unfollowsHistoryToggleHost');
           if(historyToggle&&toggleHost)toggleHost.appendChild(historyToggle);
-          if(historyToggle){historyToggle.hidden=olderRows.length===0;historyToggle.style.setProperty('display',olderRows.length?'inline-flex':'none','important');historyToggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';historyToggle.setAttribute('aria-expanded','false');}
+          if(historyToggle){historyToggle.hidden=false;historyToggle.style.setProperty('display','inline-flex','important');historyToggle.disabled=olderRows.length===0;historyToggle.setAttribute('aria-label',olderRows.length?'عرض المزيد من سجل إلغاء المتابعة':'لا توجد سجلات إضافية');historyToggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';historyToggle.setAttribute('aria-expanded','false');}
         }
         if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
