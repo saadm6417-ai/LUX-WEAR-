@@ -707,7 +707,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           tbody.innerHTML=summaryRows.join('')+(olderRows.length?olderRows.join(''):'<tr class="unfollows-older-row" hidden><td colspan="7">لا توجد عمليات إلغاء متابعة مسجلة في الفترة المحددة.</td></tr>');
           const historyToggle=$('unfollowsHistoryToggle'),toggleHost=$('unfollowsHistoryToggleHost');
           if(historyToggle&&toggleHost)toggleHost.appendChild(historyToggle);
-          if(historyToggle){historyToggle.hidden=olderRows.length===0;historyToggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';historyToggle.setAttribute('aria-expanded','false');}
+          if(historyToggle){historyToggle.hidden=olderRows.length===0;historyToggle.style.setProperty('display',olderRows.length?'inline-flex':'none','important');historyToggle.innerHTML='عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';historyToggle.setAttribute('aria-expanded','false');}
         }
         if(loadToken===unfollowsLoadToken)setUnfollowsDataStatus('ok');
         if(note){note.textContent='';note.hidden=true;}
