@@ -696,7 +696,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const summaryRows=platforms.map((p,index)=>{
             const latest=rows.find(r=>platformKey(r)===p)||null;
             const actionCell=index===0
-              ?'<td rowspan="4"><div class="unfollows-actions"><button type="button" class="unfollows-action-btn" data-unfollows-expand aria-expanded="false">عرض المزيد</button><button type="button" class="unfollows-action-btn refresh" data-unfollows-refresh title="تحديث تقرير المنصات الأربع" aria-label="تحديث التقرير">↻</button></div></td>'
+              ?'<td rowspan="4"><div class="fh-actions-cell"><button type="button" class="follower-refresh-icon" data-unfollows-refresh title="تحديث تقرير المنصات الأربع" aria-label="تحديث التقرير"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button><span class="fh-actions-divider" aria-hidden="true"></span><button type="button" class="btn follower-more-btn" data-unfollows-expand aria-expanded="false">عرض المزيد <span class="fh-chevron" aria-hidden="true"></span></button></div></td>'
               :'';
             return '<tr class="unfollows-platform-summary"><td>'+(latest?esc(unfollowsDate(latest.captured_at)):'—')+'</td><td>'+(latest?esc(unfollowsTime(latest.captured_at)):'—')+'</td><td>'+esc(unfollowsLabels[p]||p)+'</td><td><span class="fh-delta down">'+unfollowsFmt(totals[p])+'</span></td><td><span class="fh-count">'+(latest?unfollowsFmt(latest.follower_count):'—')+'</span></td><td><strong class="unfollows-current-count">'+(currentCounts[p]===null?'—':unfollowsFmt(currentCounts[p]))+'</strong></td>'+actionCell+'</tr>';
           });
@@ -733,7 +733,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const opening=expand.getAttribute('aria-expanded')!=='true';
         older?.forEach(row=>{row.hidden=!opening;});
         expand.setAttribute('aria-expanded',String(opening));
-        expand.textContent=opening?'عرض أقل':'عرض المزيد';
+        expand.innerHTML=opening?'عرض أقل <span class="fh-chevron" aria-hidden="true"></span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
         return;
       }
       if(event.target.closest('[data-unfollows-refresh]'))loadUnfollowsReport();
