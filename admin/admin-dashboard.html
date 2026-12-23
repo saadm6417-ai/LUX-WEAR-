@@ -1126,7 +1126,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-actions-header-compact-20261224c" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=unfollows-actions-first-cell-20261224d" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=hours-clean-design-20261213-fix1"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -1917,4 +1917,10 @@ document.addEventListener('pointerdown',event=>{
 
 /* Slightly compact only the column-title cells in the unfollows report. */
 #unfollows .unfollows-table thead th{padding:8px 8px;font-size:11px;line-height:1.35;}
+
+/* Unfollows actions: controls only in the first summary row; keep the remaining grid cells empty. */
+#unfollows .unfollows-table td.unfollows-empty-action{text-align:center!important;color:#d8c4b8!important;font-weight:600!important;}
+#unfollows .unfollows-table .fh-actions-cell{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;white-space:nowrap!important;min-height:36px;}
+#unfollows #unfollowsHistoryToggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;}
+#unfollows #unfollowsHistoryToggle:disabled{opacity:.45!important;cursor:not-allowed!important;}
 </style></body></html>
