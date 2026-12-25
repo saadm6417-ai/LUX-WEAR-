@@ -80,6 +80,32 @@ if(session){
   $('careArabicTab').classList.toggle('active',!english);$('careEnglishTab').classList.toggle('active',english);
   $('careArabicTab').setAttribute('aria-selected',String(!english));$('careEnglishTab').setAttribute('aria-selected',String(english));
  }
+ function careItemLines(id){
+  return $(id).value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>line.replace(/^[0-9٠-٩]+\s*[-–—.)、:]\s*/,'').trim()).filter(Boolean);
+ }
+ function validateCareItemCounts(){
+  const groups=[
+   ['cgWash','cgWashEn','الغسيل والتنظيف','Washing & cleaning'],
+   ['cgDry','cgDryEn','التجفيف','Drying'],
+   ['cgIron','cgIronEn','الكي','Ironing'],
+   ['cgWarnings','cgWarningsEn','الملاحظات والتحذيرات','Warnings & notes']
+  ];
+  const mismatches=[];
+  groups.forEach(([arId,enId,arLabel,enLabel])=>{
+   const ar=careItemLines(arId),en=careItemLines(enId);
+   if(ar.length===en.length)return;
+   const details=[];
+   if(ar.length>en.length){
+    for(let i=en.length;i<ar.length;i++)details.push('البند '+(i+1)+' بالعربي: '+ar[i]+' — أضف ترجمته بالإنجليزي.');
+   }else{
+    for(let i=ar.length;i<en.length;i++)details.push('البند '+(i+1)+' بالإنجليزي يحتاج بندًا مقابلًا بالعربي: '+en[i]);
+   }
+   mismatches.push(arLabel+' / '+enLabel+' ('+ar.length+' عربي، '+en.length+' إنجليزي)\\n'+details.join('\\n'));
+  });
+  if(!mismatches.length)return true;
+  showCareMessage('عدد البنود غير متساوٍ بين اللغتين','لا يمكن حفظ كود العناية قبل توحيد عدد البنود في كل لغة.\\n\\n'+mismatches.join('\\n\\n')+'\\n\\nانتقل إلى اللغة الإنجليزية وأضف ترجمة كل بند عربي ناقص، ثم أعد الحفظ.',true);
+  return false;
+ }
  function validateCareTranslations(){
   const pairs=[
    ['cgName','cgNameEn','اسم المنتج','Product name'],
