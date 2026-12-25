@@ -542,7 +542,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
       const available=platforms.map(p=>latestBy[p]).filter(Boolean);
       $('followersTotal').textContent=available.length?fmt(available.reduce((sum,r)=>sum+Number(r.follower_count||0),0)):'—';
-      $('followersAdded').textContent=fmt(plus);$('followersLost').textContent=fmt(minus);$('followersNet').textContent=fmt(plus-minus);
+      $('followersAdded').textContent=fmt(plus);$('followersLost').textContent=fmt(minus);
       const homeRange=currentMonthRange();
       const homeNow=new Date();
       const homeEnd=homeRange?new Date(Math.min(homeRange.end.getTime(),homeNow.getTime())):homeNow;
