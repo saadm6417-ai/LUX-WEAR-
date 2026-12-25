@@ -20,44 +20,60 @@ if (session) {
 
 
   const surveySection = $('surveys');
-  const table = surveySection?.querySelector('#surveyPeople');
+  const table = surveySection?.querySelector('.survey-table tbody');
   const notice = surveySection?.querySelector('.notice');
   const detail = $('surveyDetail');
-  const search = $('surveySearch'), from = $('surveyFrom'), to = $('surveyTo'), filter = $('surveyFilter');
-  const reviewFrom = $('reviewsFrom'), reviewTo = $('reviewsTo'), reviewApply = $('reviewsApply'), reviewDataStatus = $('reviewsDataStatus');
-  let surveyStatusFilter='all';
+  const search = $('surveySearch');
+  const from = $('surveyFrom');
+  const to = $('surveyTo');
+  const filter = $('surveyFilter');
+  const reviewFrom = $('reviewsFrom');
+  const reviewTo = $('reviewsTo');
+  const reviewApply = $('reviewsApply');
+  const reviewDataStatus = $('reviewsDataStatus');
   function setReviewReportDates(){const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);if(reviewFrom)reviewFrom.value=localDateInput(first);if(reviewTo)reviewTo.value=localDateInput(today);}
-  function setReviewDataStatus(state){if(!reviewDataStatus)return;const c=state==='ok'?{icon:'✓',label:'اتصال بيانات التقييمات نشط',className:'is-ok'}:state==='error'?{icon:'×',label:'اتصال بيانات التقييمات متوقف',className:'is-error'}:{icon:'…',label:'جارٍ التحقق من بيانات التقييمات',className:'is-loading'};reviewDataStatus.className='reviews-data-status '+c.className;reviewDataStatus.innerHTML='<i class="status-icon" aria-hidden="true">'+c.icon+'</i><span>'+c.label+'</span>';}
-  setReviewReportDates();setReviewDataStatus('loading');reviewApply?.addEventListener('click',updateReports);
+  function setReviewDataStatus(state){if(!reviewDataStatus)return;const config=state==='ok'?{icon:'✓',label:'اتصال بيانات التقييمات نشط',className:'is-ok'}:state==='error'?{icon:'×',label:'اتصال بيانات التقييمات متوقف',className:'is-error'}:{icon:'…',label:'جارٍ التحقق من بيانات التقييمات',className:'is-loading'};reviewDataStatus.className='reviews-data-status '+config.className;reviewDataStatus.innerHTML='<i class="status-icon" aria-hidden="true">'+config.icon+'</i><span>'+config.label+'</span>';}
+  setReviewReportDates();
+  setReviewDataStatus('loading');
+  reviewApply?.addEventListener('click',updateReports);
   document.querySelector('#nav button[data-view="reviews"]')?.addEventListener('click',()=>{setReviewReportDates();updateReports();});
-  const questions=['كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟','كيف قمت بالشراء من LUX WEAR؟','كيف تعرّفت على LUX WEAR لأول مرة؟','ما مدى رضاك عن جودة المنتجات والخامات؟','كيف ترى أسعار منتجاتنا مقارنة بجودتها؟','كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟','هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟','من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟','ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟','هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟','ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟'];
-  const answerAt=(answers,index)=>Array.isArray(answers)?(answers[index]??''):answers&&typeof answers==='object'?(answers['q'+(index+1)]??answers[index]??''):'';
-  const dateParts=value=>{const d=new Date(value);if(Number.isNaN(d.getTime()))return ['—','—','—'];return [new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(d),new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d),new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(d)];};
-  const surveyInitials=name=>{const p=String(name||'عميل').trim().split(/\\s+/).filter(Boolean);return (p[0]?.[0]||'ع')+(p[1]?.[0]||'');};
-  const surveyStatusLabel=status=>status==='approved'?'معتمد':status==='rejected'?'مرفوض':'جديد';
-  let records=[],selected=null,lastNotificationSeen=localStorage.getItem('luxwear-notifications-seen')||'';
-  function renderDetail(record){
-    if(!detail||!record)return;selected=record;const [,date,time]=dateParts(record.created_at);
-    $('surveyDetailAvatar').textContent=surveyInitials(record.customer_name);$('surveyDetailName').textContent=record.customer_name||'عميل';$('surveyDetailPhone').textContent=record.phone||'—';$('surveyDetailDate').textContent=date;$('surveyDetailTime').textContent=time;
-    const state=$('surveyDetailStatus');state.textContent=surveyStatusLabel(record.status);state.className='survey-state '+(record.status==='approved'?'approved':record.status==='rejected'?'rejected':'');
-    detail.querySelector('.survey-answer-list').innerHTML=questions.map((q,i)=>'<div class="rowline"><span class="survey-answer-number">'+String(i+1).padStart(2,'0')+'</span><div class="survey-answer-copy"><span>'+esc(q)+'</span><strong>'+esc(answerAt(record.answers,i)||'—')+'</strong></div></div>').join('');
-    $('surveyApprove').style.display=record.status==='approved'?'none':'';$('surveyReject').style.display=record.status==='rejected'?'none':'';
-    $('surveyListPanel')?.classList.add('hidden');detail.classList.add('open');detail.scrollIntoView({behavior:'smooth',block:'start'});
+  const questions = [
+    'كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟',
+    'كيف قمت بالشراء من LUX WEAR؟',
+    'كيف تعرّفت على LUX WEAR لأول مرة؟',
+    'ما مدى رضاك عن جودة المنتجات والخامات؟',
+    'كيف ترى أسعار منتجاتنا مقارنة بجودتها؟',
+    'كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟',
+    'هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟',
+    'من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟',
+    'ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟',
+    'هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟',
+    'ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟'
+  ];
+  const answerAt = (answers, index) => Array.isArray(answers) ? (answers[index] ?? '') :
+    answers && typeof answers === 'object' ? (answers['q'+(index+1)] ?? answers[index] ?? '') : '';
+  const dateParts = value => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return ['—','—','—'];
+    return [
+      new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(date),
+      new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date),
+      new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(date)
+    ];
+  };
+  let records = [];
+  let selected = null;
+  let lastNotificationSeen = localStorage.getItem('luxwear-notifications-seen') || '';
+
+  function renderDetail(record) {
+    if (!detail) return;
+    detail.querySelector('.rows').innerHTML = questions.map((question,index) =>
+      '<div class="rowline"><span>'+esc(question)+'</span><strong>'+esc(answerAt(record.answers,index) || '—')+'</strong></div>'
+    ).join('');
+    detail.classList.add('open');
+    detail.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  $('surveyBack')?.addEventListener('click',()=>{detail?.classList.remove('open');$('surveyListPanel')?.classList.remove('hidden');selected=null;});
-  async function updateSurveyStatus(status,button){
-    if(!selected)return;if(button)button.disabled=true;
-    const {data:{user}}=await supabase.auth.getUser();
-    const {error}=await supabase.from('customer_reviews').update({status,reviewed_at:new Date().toISOString(),reviewed_by:user?.id||null}).eq('id',selected.id);
-    if(error){if(notice)notice.textContent='تعذر تحديث حالة الاستبيان: '+error.message;if(button)button.disabled=false;return;}
-    selected.status=status;selected.reviewed_at=new Date().toISOString();selected.reviewed_by=user?.id||null;
-    const record=records.find(r=>String(r.id)===String(selected.id));if(record){record.status=status;record.reviewed_at=selected.reviewed_at;record.reviewed_by=selected.reviewed_by;}
-    if(notice)notice.textContent=status==='approved'?'تم اعتماد الاستبيان.':'تم رفض الاستبيان.';
-    render();renderDetail(selected);updateReports();renderNotifications();
-  }
-  $('surveyApprove')?.addEventListener('click',e=>updateSurveyStatus('approved',e.currentTarget));$('surveyReject')?.addEventListener('click',e=>updateSurveyStatus('rejected',e.currentTarget));
-  surveySection?.querySelectorAll('[data-survey-status-filter]').forEach(btn=>btn.addEventListener('click',()=>{surveyStatusFilter=btn.dataset.surveyStatusFilter;surveySection.querySelectorAll('[data-survey-status-filter]').forEach(x=>x.classList.toggle('active',x===btn));render();}));
-    const monthPicker = document.createElement('input'); monthPicker.type='month'; monthPicker.id='reportMonth'; monthPicker.style.cssText='position:absolute;opacity:0;width:1px;height:1px;pointer-events:none'; const monthToolbar=document.querySelector('.month-toolbar'); const monthButton=$('monthBtn'); if(monthToolbar&&!$('reportMonth')) monthToolbar.appendChild(monthPicker); const now=new Date(); monthPicker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'); monthButton?.addEventListener('click',()=>{monthPicker.focus();try{monthPicker.showPicker()}catch{monthPicker.click()}}); monthPicker.addEventListener('change',()=>updateReports());
+  const monthPicker = document.createElement('input'); monthPicker.type='month'; monthPicker.id='reportMonth'; monthPicker.style.cssText='position:absolute;opacity:0;width:1px;height:1px;pointer-events:none'; const monthToolbar=document.querySelector('.month-toolbar'); const monthButton=$('monthBtn'); if(monthToolbar&&!$('reportMonth')) monthToolbar.appendChild(monthPicker); const now=new Date(); monthPicker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'); monthButton?.addEventListener('click',()=>{monthPicker.focus();try{monthPicker.showPicker()}catch{monthPicker.click()}}); monthPicker.addEventListener('change',()=>updateReports());
   function currentMonthRange() {
     const month = $('reportMonth')?.value;
     if (!month) return null;
@@ -240,14 +256,40 @@ if (session) {
     if (mark) mark.insertAdjacentHTML('beforebegin',items);
     else panel.insertAdjacentHTML('beforeend',items);
   }
-  function render(){
-    if(!table)return;
-    const q=(search?.value||'').trim().toLowerCase(),start=from?.value?new Date(from.value+'T00:00:00'):null,end=to?.value?new Date(to.value+'T23:59:59'):null;
-    const shown=records.filter(r=>{const matches=!q||(String(r.customer_name||'')+' '+String(r.phone||'')).toLowerCase().includes(q);const d=new Date(r.created_at),status=r.status||'pending';return matches&&(!start||d>=start)&&(!end||d<=end)&&(surveyStatusFilter==='all'||status===surveyStatusFilter);});
-    table.innerHTML=shown.length?shown.map(r=>{const [,date,time]=dateParts(r.created_at),rating=numericRating(r),stars=rating===null?'—':'★'.repeat(Math.max(0,Math.min(5,Math.round(rating))))+'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(rating)))),status=r.status||'pending';return '<button class="survey-person" type="button" data-survey-open="'+esc(r.id)+'"><span class="survey-avatar">'+esc(surveyInitials(r.customer_name))+'</span><span class="survey-person-info"><strong class="survey-person-name">'+esc(r.customer_name||'عميل')+'</strong><span class="survey-person-phone">'+esc(r.phone||'—')+'</span></span><span class="survey-person-meta"><span class="survey-state '+(status==='approved'?'approved':status==='rejected'?'rejected':'')+'">'+surveyStatusLabel(status)+'</span><span class="survey-stars">'+stars+'</span><span class="survey-person-date">'+esc(date)+' · '+esc(time)+'</span></span></button>';}).join(''):'<div class="survey-empty">لا توجد استبيانات مطابقة للبحث أو الفلاتر المحددة.</div>';
-    table.querySelectorAll('[data-survey-open]').forEach(btn=>btn.addEventListener('click',()=>{const r=records.find(x=>String(x.id)===btn.dataset.surveyOpen);if(r)renderDetail(r);}));
-    const total=records.length,approved=records.filter(r=>r.status==='approved').length,pending=records.filter(r=>!r.status||r.status==='pending').length,ratings=records.map(numericRating).filter(n=>n!==null),avg=ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1):'—';
-    if($('surveyStatTotal'))$('surveyStatTotal').textContent=String(total);if($('surveyStatPending'))$('surveyStatPending').textContent=String(pending);if($('surveyStatApproved'))$('surveyStatApproved').textContent=String(approved);if($('surveyStatAverage'))$('surveyStatAverage').textContent=avg;
+  function render() {
+    if (!table) return;
+    const q = (search?.value || '').trim().toLowerCase();
+    const start = from?.value ? new Date(from.value+'T00:00:00') : null;
+    const end = to?.value ? new Date(to.value+'T23:59:59') : null;
+    const shown = records.filter(record => {
+      const matchesText = !q || (String(record.customer_name||'')+' '+String(record.phone||'')).toLowerCase().includes(q);
+      const date = new Date(record.created_at);
+      return matchesText && (!start || date >= start) && (!end || date <= end);
+    });
+    table.innerHTML = shown.length ? shown.map(record => {
+      const [day,date,time] = dateParts(record.created_at);
+      return '<tr><td>'+esc(day)+'</td><td>'+esc(date)+'</td><td>'+esc(time)+'</td><td>'+esc(record.customer_name)+'</td><td>'+esc(record.phone)+'</td>'+
+        questions.map((_,i)=>'<td>'+esc(answerAt(record.answers,i) || '—')+'</td>').join('')+
+        '<td>'+esc(record.status||'pending')+'</td><td><button class="btn" type="button" data-review-id="'+esc(record.id)+'">عرض</button> '+
+        (record.status==='approved'?'':'<button class="btn" type="button" data-status="approved" data-review-id="'+esc(record.id)+'">اعتماد</button> ')+
+        (record.status==='rejected'?'':'<button class="btn" type="button" data-status="rejected" data-review-id="'+esc(record.id)+'">رفض</button>')+'</td></tr>';
+    }).join('') : '<tr><td colspan="18">لا توجد تقييمات مطابقة.</td></tr>';
+    table.querySelectorAll('[data-review-id]').forEach(button => button.addEventListener('click', async () => {
+      const record = records.find(item => String(item.id) === button.dataset.reviewId);
+      if (!record) return;
+      if (!button.dataset.status) { selected = record; renderDetail(selected); return; }
+      button.disabled = true;
+      const { data:{user} } = await supabase.auth.getUser();
+      const { error } = await supabase.from('customer_reviews').update({
+        status:button.dataset.status, reviewed_at:new Date().toISOString(), reviewed_by:user.id
+      }).eq('id',record.id);
+      if (error) { if (notice) notice.textContent='تعذر تحديث حالة التقييم: '+error.message; button.disabled=false; return; }
+      record.status=button.dataset.status;
+      record.reviewed_at=new Date().toISOString();
+      record.reviewed_by=user.id;
+      if (notice) notice.textContent=record.status==='approved'?'تم اعتماد التقييم.':'تم رفض التقييم.';
+      render(); updateReports(); renderNotifications();
+    }));
   }
   async function loadReviews(silent = false) {
     if (!silent && notice) notice.textContent='جارٍ تحميل التقييمات من قاعدة البيانات...';
