@@ -929,7 +929,7 @@ button:focus:not(:focus-visible),
 @media(max-width:370px){#surveys .survey-stat strong{font-size:19px}#surveys .survey-stat{padding:8px 5px}#surveys .survey-state{font-size:9px;padding:4px 7px}}
 
 #surveys .survey-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-#surveys .survey-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#surveys .survey-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}\n#surveys .survey-actions-toolbar{justify-content:flex-start;margin:12px 0 8px;padding:0}\n#surveys .survey-actions .survey-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}\n#surveys .survey-actions .survey-action-btn svg{width:15px;height:15px;display:block;flex:0 0 15px}
 #surveys .survey-actions .survey-action-btn{min-height:31px;padding:6px 11px;border:1px solid #bd8e70;border-radius:8px;background:#242424;color:#e4bd9d;font-size:11px;line-height:1.2;white-space:nowrap;box-shadow:none}
 #surveys .survey-actions .survey-action-btn:hover{background:#493426;border-color:#c09270}
 #surveys .survey-more-wrap{display:flex;justify-content:center;margin-top:14px}
@@ -939,7 +939,7 @@ button:focus:not(:focus-visible),
 #surveys .survey-more-btn:disabled{opacity:.55;cursor:default}
 #surveys .survey-tools{grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(130px,.7fr))}
 #surveys .survey-tools input{border-color:rgba(189,142,112,.55);background:#0d0d0d}
-@media(max-width:760px){#surveys .survey-panel-heading{align-items:center}#surveys .survey-actions{gap:5px}#surveys .survey-actions .survey-action-btn{padding:6px 9px;font-size:10px}#surveys .survey-tools{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#surveys .survey-panel-heading{align-items:center}#surveys .survey-actions-toolbar{margin:10px 0 7px;gap:6px}#surveys .survey-actions{gap:5px}#surveys .survey-actions .survey-action-btn{padding:6px 9px;font-size:10px}#surveys .survey-tools{grid-template-columns:1fr 1fr}}
 @media(max-width:370px){#surveys .survey-panel-heading{gap:6px}#surveys .survey-actions .survey-action-btn{padding:5px 7px;font-size:9px}}
 </style>
 <div class="survey-shell">
@@ -951,7 +951,7 @@ button:focus:not(:focus-visible),
   <div class="survey-stat"><small>متوسط الرضا</small><strong id="surveyAverage">—</strong><em>من 5 نجوم</em></div>
  </div>
  <div class="survey-panel">
-  <div class="survey-panel-heading"><div><h3 class="survey-panel-title">سجل الاستبيانات</h3><p class="survey-panel-sub">اختر استبيانًا لعرض بيانات العميل وإجاباته.</p></div><div class="survey-actions" id="surveyActions"><button class="btn survey-action-btn" id="surveyFilter" type="button">تصفية</button></div></div>
+  <div class="survey-panel-heading"><div><h3 class="survey-panel-title">سجل الاستبيانات</h3><p class="survey-panel-sub">اختر استبيانًا لعرض بيانات العميل وإجاباته.</p></div></div>
   <div class="survey-tools">
    <div><label for="surveySearch">بحث بالاسم أو رقم الهاتف</label><input id="surveySearch" placeholder="اسم العميل أو رقم الهاتف"></div>
    <div><label for="surveyFrom">من تاريخ</label><input id="surveyFrom" type="date"></div>
@@ -963,6 +963,7 @@ button:focus:not(:focus-visible),
    <button class="survey-status-filter" type="button" data-survey-status="approved">معتمد</button>
    <button class="survey-status-filter" type="button" data-survey-status="rejected">مرفوض</button>
   </div>
+  <div class="survey-actions survey-actions-toolbar" id="surveyActions"><button class="btn survey-action-btn" id="surveyFilter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="6" r="2" fill="#242424" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="12" r="2" fill="#242424" stroke="currentColor" stroke-width="1.8"/></svg><span>تصفية</span></button></div>
   <div class="survey-list" id="surveyList"></div>
   <div class="survey-more-wrap" id="surveyMoreWrap" hidden><button class="survey-more-btn" id="surveyMore" type="button">عرض المزيد</button></div>
   <div class="survey-notice" id="surveysNotice">جارٍ الاتصال بقاعدة بيانات LUX WEAR...</div>
@@ -1243,7 +1244,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-five-latest-v96" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-actions-icons-v97" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
