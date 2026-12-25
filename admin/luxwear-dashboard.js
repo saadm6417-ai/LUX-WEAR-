@@ -21,7 +21,7 @@ if (session) {
 
   const surveySection = $('surveys');
   const table = surveySection?.querySelector('#surveyList');
-  const notice = surveySection?.querySelector('.notice');
+  const notice = surveySection?.querySelector('#surveysNotice');
   const detail = $('surveyDetail');
   const search = $('surveySearch');
   const from = $('surveyFrom');
@@ -68,7 +68,7 @@ if (session) {
   let surveyStatusFilter='all';
   const surveyStatusLabel=status=>status==='approved'?'معتمد':status==='rejected'?'مرفوض':'جديد';
   const surveyStatusClass=status=>status==='approved'?'approved':status==='rejected'?'rejected':'';
-  const surveyInitials=name=>{const parts=String(name||'عميل').trim().split(/\\s+/).filter(Boolean);return (parts[0]?.[0]||'ع')+(parts[1]?.[0]||'');};
+  const surveyInitials=name=>{const parts=String(name||'عميل').trim().split(/\s+/).filter(Boolean);return (parts[0]?.[0]||'ع')+(parts[1]?.[0]||'');};
   function renderDetail(record) {
     if (!detail || !record) return;
     selected=record;
