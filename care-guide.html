@@ -57,12 +57,12 @@ async function show(scroll=true){
   $('careGrid').innerHTML=values.map((value,i)=>value?'<article class="tile"><div class="ico">'+icons[i]+'</div><b>'+labels[i]+'</b><p></p></article>':'').join('');
   [...$('careGrid').querySelectorAll('.tile p')].forEach((p,i)=>{
    const source=values.filter(Boolean),instruction=source[i]||'';
-   const lines=instruction.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-   const numbered=lines.map(line=>line.match(/^(\\d+)\\s*[-–—.)、:]\\s*(.*)$/)).filter(Boolean);
+   const lines=instruction.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+   const numbered=lines.map(line=>line.match(/^(\d+)\s*[-–—.)、:]\s*(.*)$/)).filter(Boolean);
    if(numbered.length&&numbered.length===lines.length){
     const list=document.createElement('div');list.className='care-numbered-list';
     lines.forEach(line=>{
-     const match=line.match(/^(\\d+)\\s*[-–—.)、:]\\s*(.*)$/);
+     const match=line.match(/^(\d+)\s*[-–—.)、:]\s*(.*)$/);
      const item=document.createElement('div');item.className='care-numbered-item';
      const number=document.createElement('span');number.className='care-number';number.textContent=match[1];
      const text=document.createElement('span');text.className='care-number-text';text.textContent=match[2];
