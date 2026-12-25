@@ -60,7 +60,7 @@ if (session) {
     return [
       new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(date),
       new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date),
-      new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(date)
+      String((date.getHours()%12)||12).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')+' '+(date.getHours()>=12?'مساءً':'صباحًا')
     ];
   };
   let records = [];
@@ -320,7 +320,7 @@ if (session) {
       return '<button class="survey-person" type="button" data-review-id="'+esc(record.id)+'">'+
         '<span class="survey-avatar">'+esc(surveyInitials(record.customer_name))+'</span>'+
         '<span class="survey-person-info"><span class="survey-person-name">'+esc(record.customer_name||'عميل')+'</span><span class="survey-person-phone">'+esc(record.phone||'—')+'</span></span>'+
-        '<span class="survey-person-meta"><span class="survey-state '+surveyStatusClass(status)+'">'+surveyStatusLabel(status)+'</span><span class="survey-stars">'+stars+'</span><span class="survey-date">'+esc(date)+' · '+esc(time)+'</span></span></button>';
+        '<span class="survey-person-meta"><span class="survey-state '+surveyStatusClass(status)+'">'+surveyStatusLabel(status)+'</span><span class="survey-stars">'+stars+'</span><span class="survey-date">'+esc(date)+'</span><span class="survey-time">'+esc(time)+'</span></span></button>';
     }).join(''):'<div class="survey-empty">لا توجد استبيانات مطابقة لعملية البحث أو التصفية.</div>';
     table.querySelectorAll('[data-review-id]').forEach(button=>button.addEventListener('click',()=>{
       const record=records.find(item=>String(item.id)===button.dataset.reviewId);

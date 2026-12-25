@@ -887,14 +887,15 @@ button:focus:not(:focus-visible),
 #surveys .survey-person:hover{background:rgba(212,154,165,.055)}
 #surveys .survey-avatar{width:43px;height:43px;min-width:43px;border:1px solid #9a7056;border-radius:12px;background:linear-gradient(145deg,#3b2a20,#251c17);color:#e0b596;display:grid;place-items:center;font-size:13px;font-weight:bold}
 #surveys .survey-person-info{flex:1;min-width:0}
-#surveys .survey-person-name{font-size:12px;font-weight:bold;color:#f0e9e8;margin-bottom:6px}
-#surveys .survey-person-phone{font-size:10px;color:var(--muted);direction:ltr;text-align:right}
+#surveys .survey-person-name{display:block;font-size:12px;font-weight:bold;color:#f0e9e8;margin-bottom:6px}
+#surveys .survey-person-phone{display:block;font-size:10px;color:var(--muted);direction:ltr;text-align:right}
 #surveys .survey-person-meta{display:flex;align-items:flex-end;flex-direction:column;gap:5px}
 #surveys .survey-state{font-size:9px;padding:5px 9px;border-radius:20px;background:#493524;color:#e1c38e;white-space:nowrap}
 #surveys .survey-state.approved{background:#293a2a;color:#a8d0b4}
 #surveys .survey-state.rejected{background:#472b24;color:#e4a5aa}
 #surveys .survey-stars{color:#d6ae82;font-size:11px;direction:ltr;white-space:nowrap}
-#surveys .survey-date{font-size:9px;color:var(--muted);white-space:nowrap}
+#surveys .survey-date,#surveys .survey-time{display:block;font-size:9px;color:var(--muted);white-space:nowrap;text-align:right}
+#surveys .survey-time{direction:rtl}
 #surveys .survey-empty{padding:25px 12px;text-align:center;color:var(--muted);font-size:11px}
 #surveys .survey-detail{display:none;margin-top:14px}
 #surveys .survey-detail.open{display:block}
@@ -1229,7 +1230,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-brand-dates-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-name-phone-time-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
