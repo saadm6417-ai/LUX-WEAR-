@@ -68,6 +68,7 @@ if (session) {
   let lastNotificationSeen = localStorage.getItem('luxwear-notifications-seen') || '';
 
   let surveyStatusFilter='all';
+  let surveyVisibleCount=5;
   const surveyStatusLabel=status=>status==='approved'?'معتمد':status==='rejected'?'مرفوض':'جديد';
   const surveyStatusClass=status=>status==='approved'?'approved':status==='rejected'?'rejected':'pending';
   const surveyInitials=name=>{const parts=String(name||'عميل').trim().split(/\s+/).filter(Boolean);return (parts[0]?.[0]||'ع')+(parts[1]?.[0]||'');};
@@ -312,7 +313,8 @@ if (session) {
     setTextIfExists('surveyAverage',average);
     const statusButtons=surveySection.querySelectorAll('[data-survey-status]');
     statusButtons.forEach(button=>button.classList.toggle('active',button.dataset.surveyStatus===surveyStatusFilter));
-    table.innerHTML=filtered.length?filtered.map(record=>{
+    const visible=filtered.slice(0,surveyVisibleCount);
+    table.innerHTML=visible.length?visible.map(record=>{
       const [day,date,time]=dateParts(record.created_at);
       const status=record.status||'pending';
       const rating=numericRating(record);
@@ -322,6 +324,9 @@ if (session) {
         '<span class="survey-person-info"><span class="survey-person-name">'+esc(record.customer_name||'عميل')+'</span><span class="survey-person-phone">'+esc(record.phone||'—')+'</span></span>'+
         '<span class="survey-person-meta"><span class="survey-state '+surveyStatusClass(status)+'">'+surveyStatusLabel(status)+'</span><span class="survey-stars">'+stars+'</span><span class="survey-date">'+esc(date)+'</span><span class="survey-time">'+esc(time)+'</span></span></button>';
     }).join(''):'<div class="survey-empty">لا توجد استبيانات مطابقة لعملية البحث أو التصفية.</div>';
+    const moreWrap=$('surveyMoreWrap'),moreButton=$('surveyMore');
+    if(moreWrap)moreWrap.hidden=filtered.length<=visible.length;
+    if(moreButton)moreButton.textContent='عرض المزيد ('+Math.min(5,filtered.length-visible.length)+')';
     table.querySelectorAll('[data-review-id]').forEach(button=>button.addEventListener('click',()=>{
       const record=records.find(item=>String(item.id)===button.dataset.reviewId);
       if(record)renderDetail(record);
@@ -384,14 +389,17 @@ if (session) {
     localStorage.setItem('luxwear-notifications-seen',lastNotificationSeen);
     renderNotifications();
   });
-  filter?.addEventListener('click',render);
-  search?.addEventListener('input',render);
-  from?.addEventListener('change',render);
-  to?.addEventListener('change',render);
+  const resetSurveyList=()=>{surveyVisibleCount=5;render();};
+  filter?.addEventListener('click',resetSurveyList);
+  search?.addEventListener('input',resetSurveyList);
+  from?.addEventListener('change',resetSurveyList);
+  to?.addEventListener('change',resetSurveyList);
+  $('surveyMore')?.addEventListener('click',()=>{surveyVisibleCount+=5;render();});
   surveySection?.querySelector('#surveyStatusFilters')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-survey-status]');
     if(!button)return;
     surveyStatusFilter=button.dataset.surveyStatus||'all';
+    surveyVisibleCount=5;
     render();
   });
   $('surveyBack')?.addEventListener('click',()=>detail?.classList.remove('open'));
