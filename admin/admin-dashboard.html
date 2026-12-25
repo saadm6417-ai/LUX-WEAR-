@@ -860,46 +860,46 @@ button:focus:not(:focus-visible),
 <section class="view" id="reviews"><h2>تقرير التقييمات</h2><div class="sub">إحصاءات تقييمات العملاء — فلترة حسب الفترة.</div><div class="filters"><div><label for="reviewsFrom">من تاريخ</label><input id="reviewsFrom" type="date"></div><div><label for="reviewsTo">إلى تاريخ</label><input id="reviewsTo" type="date"></div><div class="reviews-report-actions"><button class="btn primary" id="reviewsApply" type="button">عرض التقرير</button><div class="reviews-data-status is-loading" id="reviewsDataStatus" role="status" aria-live="polite"><i class="status-icon" aria-hidden="true">…</i><span>جارٍ التحقق من بيانات التقييمات</span></div></div></div><div class="stats"><div class="card stat"><span class="label">الإجمالي</span><div class="num">—</div></div><div class="card stat"><span class="label">المعتمدة</span><div class="num">—</div></div><div class="card stat"><span class="label">قيد المراجعة</span><div class="num">—</div></div><div class="card stat"><span class="label">متوسط التقييم</span><div class="num">—</div></div></div></section>
 <section class="view" id="surveys">
 <style>
-#surveys{--survey-rose:#d49aa5;--survey-rose-soft:#e6bdc4;--survey-line:rgba(212,154,165,.25);color:var(--text)}
-#surveys .survey-shell{background:linear-gradient(150deg,rgba(31,27,29,.96),rgba(15,16,19,.98));border:1px solid rgba(212,154,165,.42);border-radius:16px;padding:18px}
+#surveys{--survey-rose:#bd8e70;--survey-rose-soft:#dfb99d;--survey-line:rgba(189,142,112,.34);color:var(--text)}
+#surveys .survey-shell{background:linear-gradient(145deg,#211914,#15110f);border:1px solid rgba(212,154,165,.42);border-radius:16px;padding:18px}
 #surveys .survey-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 #surveys .survey-head h2{font-size:21px;margin:0 0 7px;color:#f3e9e8}
 #surveys .survey-head .sub{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
 #surveys .survey-brand{color:var(--survey-rose);font-size:10px;letter-spacing:2px;font-weight:bold;white-space:nowrap}
 #surveys .survey-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:15px}
-#surveys .survey-stat{min-width:0;background:linear-gradient(145deg,#211c20,#171719);border:1px solid var(--survey-line);border-radius:12px;padding:13px}
+#surveys .survey-stat{min-width:0;background:linear-gradient(145deg,#2a211b,#1c1713);border:1px solid var(--survey-line);border-radius:12px;padding:13px}
 #surveys .survey-stat small{display:block;color:var(--muted);font-size:10px;white-space:nowrap}
 #surveys .survey-stat strong{display:block;color:var(--survey-rose-soft);font-size:25px;margin:10px 0 5px;font-variant-numeric:tabular-nums}
 #surveys .survey-stat em{font-size:9px;color:#b98e96;font-style:normal}
-#surveys .survey-panel{background:rgba(24,23,25,.82);border:1px solid var(--survey-line);border-radius:13px;padding:14px}
+#surveys .survey-panel{background:rgba(34,27,22,.92);border:1px solid var(--survey-line);border-radius:13px;padding:14px}
 #surveys .survey-panel-title{font-size:14px;margin:0 0 5px;color:#f1e9e8}
 #surveys .survey-panel-sub{font-size:10px;color:var(--muted);margin:0}
 #surveys .survey-tools{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(130px,.7fr)) auto;gap:9px;align-items:end;margin:14px 0 10px}
 #surveys .survey-tools label{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
-#surveys .survey-tools input{width:100%;min-width:0;background:#111114;border:1px solid #59434a;color:var(--text);border-radius:9px;padding:11px;font-size:11px}
-#surveys .survey-tools .btn{white-space:nowrap;padding:11px 14px;border-color:#8c626c;color:#e6bdc4;background:#30252a;font-size:11px}
+#surveys .survey-tools input{width:100%;min-width:0;background:#17120f;border:1px solid #765542;color:var(--text);border-radius:9px;padding:11px;font-size:11px}
+#surveys .survey-tools .btn{white-space:nowrap;padding:11px 14px;border-color:#a77b5d;color:#dfb99d;background:#33251c;font-size:11px}
 #surveys .survey-status-filters{display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 12px;border-bottom:1px solid var(--survey-line)}
-#surveys .survey-status-filter{border:1px solid #514047;background:#252124;color:#c8babb;border-radius:20px;padding:7px 13px;font-size:10px}
-#surveys .survey-status-filter.active{border-color:var(--survey-rose);background:#453239;color:#f1cbd1}
+#surveys .survey-status-filter{border:1px solid #6e5140;background:#2a211b;color:#c8babb;border-radius:20px;padding:7px 13px;font-size:10px}
+#surveys .survey-status-filter.active{border-color:var(--survey-rose);background:#4a3427;color:#edc8a9}
 #surveys .survey-list{display:flex;flex-direction:column}
 #surveys .survey-person{width:100%;display:flex;align-items:center;gap:11px;padding:13px 5px;border:0;border-bottom:1px solid var(--survey-line);background:transparent;color:inherit;text-align:right;cursor:pointer}
 #surveys .survey-person:last-child{border-bottom:0}
 #surveys .survey-person:hover{background:rgba(212,154,165,.055)}
-#surveys .survey-avatar{width:43px;height:43px;min-width:43px;border:1px solid #805c65;border-radius:12px;background:linear-gradient(145deg,#3b2b31,#242024);color:#e8bdc5;display:grid;place-items:center;font-size:13px;font-weight:bold}
+#surveys .survey-avatar{width:43px;height:43px;min-width:43px;border:1px solid #9a7056;border-radius:12px;background:linear-gradient(145deg,#3b2a20,#251c17);color:#e0b596;display:grid;place-items:center;font-size:13px;font-weight:bold}
 #surveys .survey-person-info{flex:1;min-width:0}
 #surveys .survey-person-name{font-size:12px;font-weight:bold;color:#f0e9e8;margin-bottom:6px}
 #surveys .survey-person-phone{font-size:10px;color:var(--muted);direction:ltr;text-align:right}
 #surveys .survey-person-meta{display:flex;align-items:flex-end;flex-direction:column;gap:5px}
-#surveys .survey-state{font-size:9px;padding:5px 9px;border-radius:20px;background:#493b2e;color:#e1c38e;white-space:nowrap}
-#surveys .survey-state.approved{background:#293a32;color:#a8d0b4}
-#surveys .survey-state.rejected{background:#482d31;color:#e4a5aa}
-#surveys .survey-stars{color:#d6b68b;font-size:11px;direction:ltr;white-space:nowrap}
+#surveys .survey-state{font-size:9px;padding:5px 9px;border-radius:20px;background:#493524;color:#e1c38e;white-space:nowrap}
+#surveys .survey-state.approved{background:#293a2a;color:#a8d0b4}
+#surveys .survey-state.rejected{background:#472b24;color:#e4a5aa}
+#surveys .survey-stars{color:#d6ae82;font-size:11px;direction:ltr;white-space:nowrap}
 #surveys .survey-date{font-size:9px;color:var(--muted);white-space:nowrap}
 #surveys .survey-empty{padding:25px 12px;text-align:center;color:var(--muted);font-size:11px}
 #surveys .survey-detail{display:none;margin-top:14px}
 #surveys .survey-detail.open{display:block}
 #surveys .survey-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#surveys .survey-back{border:1px solid #805c65;background:#30252a;color:#e8bdc5;border-radius:9px;padding:8px 12px;font-size:10px}
+#surveys .survey-back{border:1px solid #9a7056;background:#33251c;color:#e0b596;border-radius:9px;padding:8px 12px;font-size:10px}
 #surveys .survey-customer{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--survey-line)}
 #surveys .survey-customer strong{font-size:14px}
 #surveys .survey-customer small{display:block;color:var(--muted);font-size:10px;margin-top:7px;direction:ltr;text-align:right}
@@ -910,15 +910,24 @@ button:focus:not(:focus-visible),
 #surveys .survey-answers-title{color:var(--survey-rose-soft);font-size:13px;margin:17px 0 8px}
 #surveys .survey-answer{display:grid;grid-template-columns:29px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--survey-line)}
 #surveys .survey-answer:last-child{border-bottom:0}
-#surveys .survey-answer-num{width:28px;height:28px;border-radius:8px;background:#35272c;border:1px solid #805c65;color:#e3b9c0;display:grid;place-items:center;font-size:10px}
+#surveys .survey-answer-num{width:28px;height:28px;border-radius:8px;background:#35272c;border:1px solid #9a7056;color:#e3b9c0;display:grid;place-items:center;font-size:10px}
 #surveys .survey-question{font-size:10px;color:var(--muted);line-height:1.8;margin-bottom:6px}
 #surveys .survey-answer-text{font-size:12px;color:#eee7e5;line-height:1.8;white-space:pre-wrap}
 #surveys .survey-detail-actions{display:flex;gap:8px;margin-top:16px}
-#surveys .survey-detail-actions button{flex:1;border-radius:9px;padding:10px;border:1px solid #805c65;background:#30252a;color:#e8bdc5;font-size:10px}
-#surveys .survey-detail-actions .primary{background:#bd929a;color:#171315;border-color:#bd929a;font-weight:bold}
+#surveys .survey-detail-actions button{flex:1;border-radius:9px;padding:10px;border:1px solid #9a7056;background:#33251c;color:#e0b596;font-size:10px}
+#surveys .survey-detail-actions .primary{background:#bd9273;color:#17120f;border-color:#bd9273;font-weight:bold}
 #surveys .survey-notice{font-size:10px;color:var(--muted);margin-top:11px;line-height:1.8}
 @media(max-width:760px){#surveys .survey-shell{padding:12px}#surveys .survey-stats{gap:7px}#surveys .survey-stat{padding:9px 7px}#surveys .survey-stat small{font-size:8px}#surveys .survey-stat strong{font-size:20px;margin:9px 0 4px}#surveys .survey-stat em{font-size:8px}#surveys .survey-tools{grid-template-columns:1fr 1fr}#surveys .survey-tools>div:first-child{grid-column:1/-1}#surveys .survey-tools .btn{grid-column:1/-1}#surveys .survey-head h2{font-size:19px}#surveys .survey-person{gap:8px}#surveys .survey-avatar{width:39px;height:39px;min-width:39px}#surveys .survey-person-name{font-size:11px}#surveys .survey-date{font-size:8px}}
 @media(max-width:370px){#surveys .survey-stat strong{font-size:18px}#surveys .survey-stat{padding:8px 5px}#surveys .survey-state{font-size:8px;padding:4px 7px}}
+
+#surveys .survey-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#surveys .survey-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#surveys .survey-actions .survey-action-btn{min-height:31px;padding:6px 11px;border:1px solid #a77b5d;border-radius:8px;background:#33251c;color:#e4bd9d;font-size:10px;line-height:1.2;white-space:nowrap;box-shadow:none}
+#surveys .survey-actions .survey-action-btn:hover{background:#493426;border-color:#c09270}
+#surveys .survey-tools{grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(130px,.7fr))}
+#surveys .survey-tools input{border-color:#765542;background:#17120f}
+@media(max-width:760px){#surveys .survey-panel-heading{align-items:center}#surveys .survey-actions{gap:5px}#surveys .survey-actions .survey-action-btn{padding:6px 9px;font-size:9px}#surveys .survey-tools{grid-template-columns:1fr 1fr}}
+@media(max-width:370px){#surveys .survey-panel-heading{gap:6px}#surveys .survey-actions .survey-action-btn{padding:5px 7px;font-size:8px}}
 </style>
 <div class="survey-shell">
  <div class="survey-head"><div><h2>استبيانات العملاء</h2><p class="sub">متابعة آراء وتجارب عملاء LUX WEAR وعرض تفاصيل كل استبيان.</p></div><span class="survey-brand">LUX WEAR</span></div>
@@ -929,12 +938,11 @@ button:focus:not(:focus-visible),
   <div class="survey-stat"><small>متوسط الرضا</small><strong id="surveyAverage">—</strong><em>من 5 نجوم</em></div>
  </div>
  <div class="survey-panel">
-  <h3 class="survey-panel-title">سجل الاستبيانات</h3><p class="survey-panel-sub">اختر استبيانًا لعرض بيانات العميل وإجاباته.</p>
+  <div class="survey-panel-heading"><div><h3 class="survey-panel-title">سجل الاستبيانات</h3><p class="survey-panel-sub">اختر استبيانًا لعرض بيانات العميل وإجاباته.</p></div><div class="survey-actions" id="surveyActions"><button class="btn survey-action-btn" id="surveyFilter" type="button">تصفية</button></div></div>
   <div class="survey-tools">
    <div><label for="surveySearch">بحث بالاسم أو رقم الهاتف</label><input id="surveySearch" placeholder="اسم العميل أو رقم الهاتف"></div>
    <div><label for="surveyFrom">من تاريخ</label><input id="surveyFrom" type="date"></div>
    <div><label for="surveyTo">إلى تاريخ</label><input id="surveyTo" type="date"></div>
-   <button class="btn" id="surveyFilter" type="button">تطبيق التصفية</button>
   </div>
   <div class="survey-status-filters" id="surveyStatusFilters">
    <button class="survey-status-filter active" type="button" data-survey-status="all">الكل</button>
@@ -1221,7 +1229,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-cards-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-brand-dates-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
