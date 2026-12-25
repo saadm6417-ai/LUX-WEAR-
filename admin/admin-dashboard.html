@@ -858,7 +858,36 @@ button:focus:not(:focus-visible),
 </div>
 </section>
 <section class="view" id="reviews"><h2>تقرير التقييمات</h2><div class="sub">إحصاءات تقييمات العملاء — فلترة حسب الفترة.</div><div class="filters"><div><label for="reviewsFrom">من تاريخ</label><input id="reviewsFrom" type="date"></div><div><label for="reviewsTo">إلى تاريخ</label><input id="reviewsTo" type="date"></div><div class="reviews-report-actions"><button class="btn primary" id="reviewsApply" type="button">عرض التقرير</button><div class="reviews-data-status is-loading" id="reviewsDataStatus" role="status" aria-live="polite"><i class="status-icon" aria-hidden="true">…</i><span>جارٍ التحقق من بيانات التقييمات</span></div></div></div><div class="stats"><div class="card stat"><span class="label">الإجمالي</span><div class="num">—</div></div><div class="card stat"><span class="label">المعتمدة</span><div class="num">—</div></div><div class="card stat"><span class="label">قيد المراجعة</span><div class="num">—</div></div><div class="card stat"><span class="label">متوسط التقييم</span><div class="num">—</div></div></div></section>
-<section class="view" id="surveys"><h2>استبيانات العملاء</h2><div class="sub">عرض ردود الاستبيان في جدول أفقي على نمط Excel، مع البحث والتصفية وفتح الرد الكامل.</div><div class="filters survey-tools"><div><label>بحث بالاسم أو الهاتف</label><input id="surveySearch" placeholder="اسم العميل أو رقم الهاتف"></div><div><label>من تاريخ</label><input id="surveyFrom" type="date"></div><div><label>إلى تاريخ</label><input id="surveyTo" type="date"></div><button class="btn" id="surveyFilter">تصفية</button></div><div class="notice">جارٍ الاتصال بقاعدة بيانات LUX WEAR...</div><div class="survey-wrap"><table class="survey-table"><thead><tr><th>اليوم</th><th>التاريخ</th><th>الوقت</th><th>اسم العميل</th><th>رقم الهاتف</th><th>كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟</th><th>كيف قمت بالشراء من LUX WEAR؟</th><th>كيف تعرّفت على LUX WEAR لأول مرة؟</th><th>ما مدى رضاك عن جودة المنتجات والخامات؟</th><th>كيف ترى أسعار منتجاتنا مقارنة بجودتها؟</th><th>كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟</th><th>هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟</th><th>من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟</th><th>ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟</th><th>هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟</th><th>ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="btn" id="surveyDetails">عرض</button></td></tr></tbody></table></div><div class="card survey-detail" id="surveyDetail"><h3>تفاصيل رد الاستبيان</h3><div class="rows"><div class="rowline"><span>كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟</span><strong>—</strong></div><div class="rowline"><span>كيف قمت بالشراء من LUX WEAR؟</span><strong>—</strong></div><div class="rowline"><span>كيف تعرّفت على LUX WEAR لأول مرة؟</span><strong>—</strong></div><div class="rowline"><span>ما مدى رضاك عن جودة المنتجات والخامات؟</span><strong>—</strong></div><div class="rowline"><span>كيف ترى أسعار منتجاتنا مقارنة بجودتها؟</span><strong>—</strong></div><div class="rowline"><span>كيف تقيّم مستوى الخدمة والتعامل داخل المتجر؟</span><strong>—</strong></div><div class="rowline"><span>هل وجدت لدينا التنوع والموديلات التي تبحث عنها؟</span><strong>—</strong></div><div class="rowline"><span>من وجهة نظرك، ما الجانب الذي تتمنى أن نعمل على تطويره؟</span><strong>—</strong></div><div class="rowline"><span>ما المنتجات أو الموديلات التي تتمنى أن نوفرها لك مستقبلاً؟</span><strong>—</strong></div><div class="rowline"><span>هل لديك أي ملاحظات أو أفكار أخرى تود مشاركتنا بها؟</span><strong>—</strong></div><div class="rowline"><span>ما مدى احتمالية ترشيحك LUX WEAR لأصدقائك ومعارفك؟</span><strong>—</strong></div></div></div></section><section class="view" id="engagement">
+<section class="view" id="surveys">
+<div class="survey-page-head"><div><h2>استبيانات العملاء</h2><div class="sub">مركز متابعة تجربة ورضا عملاء LUX WEAR</div></div><span class="survey-brand-mark">✦</span></div>
+<div class="stats survey-summary">
+<div class="card stat"><span class="label">إجمالي الاستبيانات</span><div class="num" id="surveyStatTotal">—</div><div class="foot">كل الردود</div></div>
+<div class="card stat"><span class="label">جديدة</span><div class="num" id="surveyStatPending">—</div><div class="foot">بانتظار المراجعة</div></div>
+<div class="card stat"><span class="label">معتمدة</span><div class="num" id="surveyStatApproved">—</div><div class="foot">تمت مراجعتها</div></div>
+<div class="card stat"><span class="label">متوسط الرضا</span><div class="num" id="surveyStatAverage">—</div><div class="foot">من 5 نجوم</div></div>
+</div>
+<div class="card section survey-list-panel" id="surveyListPanel">
+<div class="survey-panel-heading"><div><h3>سجل الاستبيانات</h3><div class="sub">اختر استبيانًا لعرض بيانات العميل وإجاباته</div></div><span class="survey-panel-icon">✧</span></div>
+<div class="filters survey-tools">
+<div class="survey-search-field"><label for="surveySearch">بحث بالاسم أو الهاتف</label><input id="surveySearch" placeholder="ابحث باسم العميل أو رقم الهاتف"></div>
+<div><label for="surveyFrom">من تاريخ</label><input id="surveyFrom" type="date"></div>
+<div><label for="surveyTo">إلى تاريخ</label><input id="surveyTo" type="date"></div>
+<button class="btn primary" id="surveyFilter" type="button">تصفية</button>
+</div>
+<div class="survey-status-filters" role="group" aria-label="تصفية حالة الاستبيان">
+<button class="survey-status-filter active" type="button" data-survey-status-filter="all">الكل</button><button class="survey-status-filter" type="button" data-survey-status-filter="pending">جديد</button><button class="survey-status-filter" type="button" data-survey-status-filter="approved">معتمد</button><button class="survey-status-filter" type="button" data-survey-status-filter="rejected">مرفوض</button>
+</div>
+<div class="notice">جارٍ الاتصال بقاعدة بيانات LUX WEAR...</div>
+<div class="survey-people" id="surveyPeople"><div class="survey-empty">جارٍ تحميل الاستبيانات...</div></div>
+</div>
+<div class="card section survey-detail" id="surveyDetail" aria-live="polite">
+<div class="survey-detail-heading"><div><h3>تفاصيل الاستبيان</h3><div class="sub">REVIEW DETAILS</div></div><button class="btn survey-back" id="surveyBack" type="button">← القائمة</button></div>
+<div class="survey-detail-content">
+<div class="survey-customer"><div class="survey-avatar" id="surveyDetailAvatar">—</div><div class="survey-customer-info"><strong id="surveyDetailName">—</strong><span id="surveyDetailPhone">—</span></div><span class="survey-state" id="surveyDetailStatus">—</span></div>
+<div class="survey-date-grid"><div class="survey-date-box"><span>تاريخ الإرسال</span><strong id="surveyDetailDate">—</strong></div><div class="survey-date-box"><span>وقت الإرسال</span><strong id="surveyDetailTime">—</strong></div></div>
+<h4 class="survey-answers-heading">إجابات الاستبيان</h4><div class="rows survey-answer-list"></div>
+<div class="survey-detail-actions"><button class="btn" id="surveyReject" type="button">رفض الاستبيان</button><button class="btn primary" id="surveyApprove" type="button">اعتماد الاستبيان</button></div>
+</div></div></section><section class="view" id="engagement">
  <style>
  #engagement{color:var(--text)}
  #engagement .engagement-shell{background:linear-gradient(145deg,#15171b,#101114);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px;min-height:620px}
@@ -1931,4 +1960,48 @@ document.addEventListener('pointerdown',event=>{
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;min-width:0!important;min-height:27px!important;padding:4px 7px!important;font-size:9px!important;line-height:1.2!important;border-radius:7px!important;gap:3px!important;white-space:nowrap!important;box-sizing:border-box!important;}
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn .fh-chevron{width:6px!important;height:6px!important;}
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn:disabled{opacity:.45!important;cursor:not-allowed!important;}
+
+/* LUX WEAR customer surveys cards and detail view */
+#surveys .survey-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#surveys .survey-page-head h2{margin:0}#surveys .survey-brand-mark,#surveys .survey-panel-icon{color:var(--gold2);font-size:22px}
+#surveys .survey-summary{margin:14px 0 16px}#surveys .survey-list-panel{padding:17px}
+#surveys .survey-panel-heading,#surveys .survey-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#surveys .survey-panel-heading h3,#surveys .survey-detail-heading h3{margin:0 0 5px;font-size:15px}
+#surveys .survey-panel-heading .sub,#surveys .survey-detail-heading .sub{margin:0;font-size:11px}
+#surveys .survey-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 14px}
+#surveys .survey-tools>div{min-width:145px;flex:1}#surveys .survey-tools .survey-search-field{flex:2;min-width:190px}
+#surveys .survey-tools label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+#surveys .survey-tools input{width:100%;min-width:0;background:#111214;color:var(--text);border:1px solid rgba(212,154,165,.35);border-radius:10px;padding:11px;font:inherit;font-size:12px}
+#surveys .survey-tools .btn{white-space:nowrap}
+#surveys .survey-status-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+#surveys .survey-status-filter{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:22px;padding:8px 15px;font:inherit;font-size:11px;cursor:pointer}
+#surveys .survey-status-filter.active{background:#292426;border-color:var(--gold);color:var(--gold2)}
+#surveys .survey-people{display:flex;flex-direction:column}
+#surveys .survey-person{display:flex;align-items:center;gap:11px;width:100%;text-align:right;padding:14px 9px;border:0;border-bottom:1px solid var(--border);background:transparent;cursor:pointer;border-radius:11px;font:inherit;transition:background .15s}
+#surveys .survey-person:hover{background:rgba(212,154,165,.07)}
+#surveys .survey-avatar{width:48px;height:48px;min-width:48px;border-radius:13px;background:linear-gradient(145deg,#352b2d,#211d20);border:1px solid rgba(212,154,165,.32);color:var(--gold2);display:grid;place-items:center;font-size:15px;font-weight:700}
+#surveys .survey-person-info{flex:1;min-width:0}#surveys .survey-person-name{display:block;color:var(--text);font-size:13px;font-weight:700;margin-bottom:6px}
+#surveys .survey-person-phone{display:block;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
+#surveys .survey-person-meta{display:flex;flex-direction:column;align-items:flex-end;gap:7px;white-space:nowrap}
+#surveys .survey-person-date{font-size:10px;color:var(--muted)}#surveys .survey-stars{font-size:12px;letter-spacing:1px;color:var(--gold2);direction:ltr}
+#surveys .survey-state{display:inline-flex;align-items:center;justify-content:center;border-radius:20px;padding:5px 10px;font-size:10px;background:rgba(198,163,106,.12);color:var(--gold2);white-space:nowrap}
+#surveys .survey-state.approved{background:rgba(90,155,112,.13);color:#8fc69b}#surveys .survey-state.rejected{background:rgba(190,85,85,.13);color:#e39a9a}
+#surveys .survey-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:12px}
+#surveys .survey-detail{display:none;margin-top:14px;padding:17px}#surveys .survey-detail.open{display:block}
+#surveys .survey-detail-heading{padding-bottom:13px;border-bottom:1px solid var(--border)}#surveys .survey-back{font-size:11px;padding:9px 13px}
+#surveys .survey-customer{display:flex;align-items:center;gap:12px;padding:13px 0 17px;border-bottom:1px solid var(--border)}
+#surveys .survey-customer .survey-avatar{width:60px;height:60px;min-width:60px;font-size:18px}
+#surveys .survey-customer-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+#surveys .survey-customer-info strong{font-size:15px;color:var(--text)}#surveys .survey-customer-info span{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
+#surveys .survey-date-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 21px}
+#surveys .survey-date-box{background:rgba(212,154,165,.07);border:1px solid rgba(212,154,165,.16);border-radius:12px;padding:13px}
+#surveys .survey-date-box span{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}#surveys .survey-date-box strong{font-size:13px;color:var(--text)}
+#surveys .survey-answers-heading{font-size:14px;color:var(--gold2);margin:18px 0 7px}
+#surveys .survey-answer-list .rowline{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:13px 0;border-bottom:1px solid var(--border)}
+#surveys .survey-answer-number{width:30px;height:30px;border-radius:9px;background:rgba(212,154,165,.12);border:1px solid rgba(212,154,165,.18);color:var(--gold2);display:grid;place-items:center;font-size:10px}
+#surveys .survey-answer-copy{min-width:0}#surveys .survey-answer-copy span{display:block;color:var(--muted);font-size:11px;line-height:1.7;margin:1px 0 7px}
+#surveys .survey-answer-copy strong{display:block;color:var(--text);font-size:13px;font-weight:500;line-height:1.85;overflow-wrap:anywhere}
+#surveys .survey-detail-actions{display:flex;gap:9px;margin-top:17px}#surveys .survey-detail-actions .btn{flex:1}
+@media(max-width:760px){#surveys .survey-list-panel,#surveys .survey-detail{padding:14px}#surveys .survey-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}#surveys .survey-tools .survey-search-field{grid-column:1/-1;min-width:0}#surveys .survey-tools>div{min-width:0}#surveys .survey-tools>.btn{grid-column:1/-1;width:100%}}
+@media(max-width:390px){#surveys .survey-person{gap:8px;padding:12px 4px}#surveys .survey-avatar{width:42px;height:42px;min-width:42px}#surveys .survey-person-name{font-size:12px}#surveys .survey-person-date{font-size:9px}#surveys .survey-date-box{padding:11px}}
 </style></body></html>
