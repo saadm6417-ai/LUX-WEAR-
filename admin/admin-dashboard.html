@@ -1318,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-toolbar-card-refine-v111" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-card-focus-shadow-v112" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2215,6 +2215,31 @@ document.addEventListener('pointerdown',event=>{
  #surveys .survey-avatar{width:36px!important;height:36px!important;min-width:36px!important}
  #surveys .survey-person-name{font-size:11px!important}
  #surveys .survey-person-phone,#surveys .survey-date,#surveys .survey-time{font-size:9px!important}
+}
+</style>
+
+<style id="survey-card-focus-shadow-v112">
+/* Filter selection is a little clearer; survey cards stay visually plain until touched. */
+#surveys .survey-status-filters .survey-status-filter:is(.active,:focus,:focus-visible,:active){
+ border:1px solid rgba(255,255,255,.88)!important;
+ outline:1px solid rgba(255,255,255,.2)!important;
+ outline-offset:1px!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;
+}
+#surveys .survey-person{
+ border:1px solid transparent!important;
+ border-bottom:1px solid transparent!important;
+ box-shadow:none!important;
+ transition:background .18s ease,box-shadow .18s ease,border-color .18s ease!important;
+}
+#surveys .survey-person:hover,
+#surveys .survey-person:focus,
+#surveys .survey-person:focus-visible,
+#surveys .survey-person:active{
+ background:#1d1b1a!important;
+ border-color:rgba(212,154,165,.22)!important;
+ box-shadow:0 5px 17px rgba(0,0,0,.42),0 0 13px rgba(212,154,165,.13)!important;
+ outline:none!important;
 }
 </style>
 </body></html>
