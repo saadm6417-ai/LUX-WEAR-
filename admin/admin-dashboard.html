@@ -1318,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-card-focus-shadow-v112" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-toolbar-deep-blue-v113" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2240,6 +2240,33 @@ document.addEventListener('pointerdown',event=>{
  border-color:rgba(212,154,165,.22)!important;
  box-shadow:0 5px 17px rgba(0,0,0,.42),0 0 13px rgba(212,154,165,.13)!important;
  outline:none!important;
+}
+</style>
+
+<style id="survey-toolbar-and-approved-blue-v113">
+/* Make the survey toolbar controls a little more compact. */
+#surveys .survey-actions-toolbar .survey-action-btn{
+ flex-basis:74px!important;width:74px!important;min-width:74px!important;max-width:74px!important;
+ height:32px!important;min-height:32px!important;max-height:32px!important;
+ gap:4px!important;padding:0 6px!important;font-size:9px!important;border-radius:7px!important;
+}
+#surveys .survey-actions-toolbar .survey-action-btn svg{
+ flex-basis:13px!important;width:13px!important;height:13px!important;max-width:13px!important;max-height:13px!important;
+}
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"],
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"]:hover,
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"]:focus,
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"]:active{
+ background:#123b70!important;border-color:#285b98!important;color:#fff!important;
+}
+#surveys .survey-state.approved{
+ background:#123b70!important;border:1px solid #285b98!important;color:#fff!important;
+}
+@media(max-width:760px){
+ #surveys .survey-actions-toolbar .survey-action-btn{
+  flex-basis:72px!important;width:72px!important;min-width:72px!important;max-width:72px!important;
+  height:31px!important;min-height:31px!important;max-height:31px!important;font-size:9px!important;
+ }
 }
 </style>
 </body></html>
