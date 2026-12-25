@@ -1319,7 +1319,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-filter-cascade-fix-v105" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-filter-legacy-rule-removed-v106" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2126,30 +2126,9 @@ document.addEventListener('pointerdown',event=>{
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn:disabled{opacity:.45!important;cursor:not-allowed!important;}
 </style>
 <style id="survey-status-solid-colors">
-/* Strong, solid status fills for survey filter pills and survey-card badges. */
-#surveys .survey-status-filter[data-survey-status="pending"],
-#surveys .survey-state.pending{
- background:#176b3b!important;
- border:1px solid #269653!important;
- color:#fff!important;
-}
-#surveys .survey-status-filter[data-survey-status="approved"],
-#surveys .survey-state.approved{
- background:#1d4f8a!important;
- border:1px solid #3678bd!important;
- color:#fff!important;
-}
-#surveys .survey-status-filter[data-survey-status="rejected"],
-#surveys .survey-state.rejected{
- background:#8f252d!important;
- border:1px solid #c43b45!important;
- color:#fff!important;
-}
-#surveys .survey-status-filter[data-survey-status="pending"].active,
-#surveys .survey-status-filter[data-survey-status="approved"].active,
-#surveys .survey-status-filter[data-survey-status="rejected"].active{
- box-shadow:0 0 0 2px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
- filter:brightness(1.08);
-}
+/* Survey cards keep their status colors; filter buttons are controlled by selected state only. */
+#surveys .survey-state.pending{background:#176b3b!important;border:1px solid #269653!important;color:#fff!important}
+#surveys .survey-state.approved{background:#1d4f8a!important;border:1px solid #3678bd!important;color:#fff!important}
+#surveys .survey-state.rejected{background:#8f252d!important;border:1px solid #c43b45!important;color:#fff!important}
 </style>
 </body></html>
