@@ -544,12 +544,18 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       $('followersTotal').textContent=available.length?fmt(available.reduce((sum,r)=>sum+Number(r.follower_count||0),0)):'—';
       $('followersAdded').textContent=fmt(plus);$('followersLost').textContent=fmt(minus);$('followersNet').textContent=fmt(plus-minus);
       const homeRange=currentMonthRange();
-      const homeRows=homeRange?autoRows.filter(r=>new Date(r.captured_at)>=homeRange.start&&new Date(r.captured_at)<homeRange.end):autoRows;
-      let homeNet=0,homeLost=0;
+      const homeNow=new Date();
+      const homeEnd=homeRange?new Date(Math.min(homeRange.end.getTime(),homeNow.getTime())):homeNow;
+      const homeRows=autoRows.filter(r=>{
+        const capturedAt=new Date(r.captured_at);
+        return !Number.isNaN(capturedAt.getTime())&&(!homeRange||capturedAt>=homeRange.start)&&capturedAt<=homeEnd;
+      });
+      let homeLost=0;
+      for(const r of homeRows){
+        const delta=Number(r.delta)||0;
+        if(delta<0)homeLost+=Math.abs(delta);
+      }
       for(const p of platforms){
-        const platformRows=homeRows.filter(r=>platformKey(r)===p);
-        const delta=platformRows.reduce((sum,r)=>sum+(Number(r.delta)||0),0);
-        homeNet+=delta;homeLost+=Math.max(0,-delta);
         const homePlatform=$('homeFollower'+p.charAt(0).toUpperCase()+p.slice(1));
         if(homePlatform)homePlatform.textContent=latestBy[p]?fmt(latestBy[p].follower_count):'—';
       }
