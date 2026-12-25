@@ -732,7 +732,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     });
     $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
     loadUnfollowsReport();
-    $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
+    $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadFollowersNet();loadUnfollowsReport();});
     $('unfollowsHistory')?.addEventListener('click',event=>{
       if(event.target.closest('[data-unfollows-refresh]')){loadUnfollowsReport();return;}
       const button=event.target.closest('#unfollowsHistoryToggle');
@@ -743,6 +743,45 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       button.setAttribute('aria-expanded',String(opening));
       button.innerHTML=opening?'عرض أقل <span class="fh-chevron" aria-hidden="true"></span>':'عرض المزيد <span class="fh-chevron" aria-hidden="true"></span>';
     });
+    let followersNetLoadToken=0;
+    async function loadFollowersNet(){
+      const token=++followersNetLoadToken;
+      const from=$('followersFrom')?.value,to=$('followersTo')?.value;
+      const netEl=$('followersNet');
+      if(!netEl)return;
+      if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00')){
+        netEl.textContent='—';
+        return;
+      }
+      netEl.textContent='…';
+      try{
+        const start=from?new Date(from+'T00:00:00'):null;
+        const end=to?new Date(to+'T00:00:00'):null;
+        if(end)end.setDate(end.getDate()+1);
+        let offset=0,total=0;
+        const pageSize=1000;
+        while(true){
+          let query=supabase.from('followers_auto_snapshots').select('delta')
+            .order('captured_at',{ascending:true}).order('id',{ascending:true})
+            .range(offset,offset+pageSize-1);
+          if(start)query=query.gte('captured_at',start.toISOString());
+          if(end)query=query.lt('captured_at',end.toISOString());
+          const {data,error}=await query;
+          if(error)throw error;
+          const batch=data||[];
+          for(const row of batch)total+=Number(row.delta)||0;
+          if(batch.length<pageSize)break;
+          offset+=pageSize;
+        }
+        if(token===followersNetLoadToken){
+          const sign=total>0?'+':total<0?'−':'';
+          netEl.textContent=sign+fmt(Math.abs(total));
+        }
+      }catch(error){
+        console.error('LUX WEAR followers net total:',error);
+        if(token===followersNetLoadToken)netEl.textContent='—';
+      }
+    }
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
@@ -827,11 +866,12 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const from=$('followersFrom')?.value,to=$('followersTo')?.value;
       if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00'))return;
       renderAutoFollowers();
+      loadFollowersNet();
     });
     $('followersHistory')?.addEventListener('click',event=>{
-      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers();
+      if(event.target.closest('[data-followers-refresh]')){loadAutoFollowers();loadFollowersNet();}
     });
-    loadAutoFollowers();setInterval(()=>{if(!document.hidden)loadAutoFollowers();},300000);
+    loadAutoFollowers();loadFollowersNet();setInterval(()=>{if(!document.hidden){loadAutoFollowers();loadFollowersNet();}},300000);
   }
 
 }
