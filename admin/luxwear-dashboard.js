@@ -27,7 +27,6 @@ if (session) {
   const search = $('surveySearch');
   const from = $('surveyFrom');
   const to = $('surveyTo');
-  const filter = $('surveyFilter');
   if(from&&!from.value){const now=new Date();from.value=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));}
   if(to&&!to.value){to.value=localDateInput(new Date());}
   const reviewFrom = $('reviewsFrom');
@@ -357,29 +356,7 @@ if (session) {
     render(); updateReports(); renderNotifications();
   }
 
-  // Month selector already initialized above; remove duplicate declaration.
-  // Export filtered survey responses to a spreadsheet-friendly CSV file.
-  if (surveySection && !$('surveyExport')) {
-    const exportButton=document.createElement('button');
-    exportButton.id='surveyExport'; exportButton.className='btn survey-action-btn'; exportButton.type='button';
-    exportButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تصدير</span>';
-    $('surveyActions')?.appendChild(exportButton);
-    exportButton.addEventListener('click',()=>{
-      const q=(search?.value||'').trim().toLowerCase();
-      const start=from?.value?new Date(from.value+'T00:00:00'):null;
-      const end=to?.value?new Date(new Date(to.value+'T00:00:00').getTime()+86400000):null;
-      const rows=records.filter(r=>{
-        const d=new Date(r.created_at);
-        return (!q||(String(r.customer_name||'')+' '+String(r.phone||'')).toLowerCase().includes(q))&&(!start||d>=start)&&(!end||d<end);
-      });
-      const headers=['التاريخ','الوقت','اسم العميل','الهاتف',...questions,'الحالة'];
-      const safeCsv=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-      const csv=[headers,...rows.map(r=>[new Date(r.created_at).toLocaleDateString('en-CA'),new Date(r.created_at).toLocaleTimeString('en-GB'),r.customer_name,r.phone,...questions.map((_,i)=>answerAt(r.answers,i)),r.status||'pending'])]
-        .map(row=>row.map(safeCsv).join(',')).join('\r\n');
-      const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
-      const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='luxwear-surveys-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-    });
-  }
+  // Survey export control removed; search, date, and status filters remain active.
 
   // Notifications are based on real pending survey records, not demo messages.
   $('notifications')?.addEventListener('click',event=>{
@@ -397,7 +374,6 @@ if (session) {
     renderNotifications();
   });
   const resetSurveyList=()=>{surveyVisibleCount=5;render();};
-  filter?.addEventListener('click',resetSurveyList);
   search?.addEventListener('input',resetSurveyList);
   from?.addEventListener('change',resetSurveyList);
   to?.addEventListener('change',resetSurveyList);
