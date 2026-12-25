@@ -1318,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-compact-cards-v110" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-toolbar-card-refine-v111" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2169,6 +2169,50 @@ document.addEventListener('pointerdown',event=>{
  #surveys .survey-person{padding:7px 8px!important;gap:5px!important}
  #surveys .survey-avatar{width:34px!important;height:34px!important;min-width:34px!important}
  #surveys .survey-person-info{gap:7px!important}
+ #surveys .survey-person-name{font-size:11px!important}
+ #surveys .survey-person-phone,#surveys .survey-date,#surveys .survey-time{font-size:9px!important}
+}
+</style>
+
+<style id="survey-card-and-toolbar-refinement-v111">
+/* Slightly smaller filter/export controls, gently roomier cards, and a softer white selected-filter outline. */
+#surveys .survey-actions-toolbar{gap:7px!important;margin:9px 0 8px!important}
+#surveys .survey-actions-toolbar .survey-action-btn{
+ flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important;
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+ gap:5px!important;padding:0 7px!important;font-size:10px!important;border-radius:8px!important
+}
+#surveys .survey-actions-toolbar .survey-action-btn svg{
+ flex-basis:15px!important;width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important
+}
+#surveys .survey-person{
+ padding:10px 12px!important;gap:7px!important;border-radius:11px!important
+}
+#surveys .survey-person-top{gap:10px!important}
+#surveys .survey-person-info{gap:9px!important}
+#surveys .survey-avatar{width:39px!important;height:39px!important;min-width:39px!important;font-size:14px!important}
+#surveys .survey-person-name{font-size:12px!important}
+#surveys .survey-person-phone{font-size:10px!important}
+#surveys .survey-state{font-size:10px!important;padding:4px 8px!important}
+#surveys .survey-stars{font-size:12px!important}
+#surveys .survey-person-bottom{gap:16px!important;padding-top:6px!important}
+#surveys .survey-date,#surveys .survey-time{font-size:10px!important}
+#surveys .survey-status-filters .survey-status-filter:is(.active,:focus,:focus-visible,:active){
+ border:1px solid rgba(255,255,255,.68)!important;
+ outline:1px solid rgba(255,255,255,.12)!important;
+ outline-offset:1px!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.08)!important;
+}
+@media(max-width:760px){
+ #surveys .survey-actions-toolbar{gap:7px!important;margin:9px 0 8px!important}
+ #surveys .survey-actions-toolbar .survey-action-btn{
+  flex-basis:82px!important;width:82px!important;min-width:82px!important;max-width:82px!important;
+  height:35px!important;min-height:35px!important;max-height:35px!important;font-size:10px!important
+ }
+}
+@media(max-width:370px){
+ #surveys .survey-person{padding:9px 10px!important}
+ #surveys .survey-avatar{width:36px!important;height:36px!important;min-width:36px!important}
  #surveys .survey-person-name{font-size:11px!important}
  #surveys .survey-person-phone,#surveys .survey-date,#surveys .survey-time{font-size:9px!important}
 }
