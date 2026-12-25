@@ -57,10 +57,15 @@ if (session) {
   const dateParts = value => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return ['—','—','—'];
+    const cardDay = new Intl.DateTimeFormat('en-GB',{day:'2-digit'}).format(date);
+    const cardMonth = new Intl.DateTimeFormat('ar-EG',{month:'long'}).format(date);
+    const cardDate = cardDay+' '+cardMonth;
+    const clock = String((date.getHours()%12)||12).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+    const period = date.getHours()>=12?'م':'ص';
     return [
       new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(date),
-      new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date),
-      String((date.getHours()%12)||12).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')+' '+(date.getHours()>=12?'مساءً':'صباحًا')
+      cardDate,
+      clock+' '+period
     ];
   };
   let records = [];
@@ -81,7 +86,7 @@ if (session) {
     setText('surveyDetailAvatar',surveyInitials(record.customer_name));
     setText('surveyDetailName',record.customer_name||'عميل');
     setText('surveyDetailPhone',record.phone||'—');
-    setText('surveyDetailDate',new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(record.created_at)));
+    setText('surveyDetailDate',new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(record.created_at)));
     setText('surveyDetailTime',time);
     const state=$('surveyDetailState');
     if(state){state.className='survey-state '+surveyStatusClass(status);state.textContent=surveyStatusLabel(status);}
