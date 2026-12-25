@@ -73,7 +73,7 @@ if (session) {
   let selected = null;
   let lastNotificationSeen = localStorage.getItem('luxwear-notifications-seen') || '';
 
-  let surveyMenuChoice='newest';
+  let surveyStatusFilter='all';
   let surveyVisibleCount=5;
   const surveyStatusLabel=status=>status==='approved'?'معتمد':status==='rejected'?'مرفوض':'جديد';
   const surveyStatusClass=status=>status==='approved'?'approved':status==='rejected'?'rejected':'pending';
@@ -300,23 +300,15 @@ if (session) {
   }
   function render() {
     if(!table)return;
-    const statusChoice=['pending','approved','rejected'].includes(surveyMenuChoice)?surveyMenuChoice:null;
-    const filtered=records.filter(record=>!statusChoice||(record.status||'pending')===statusChoice);
-    const ratingSort=surveyMenuChoice==='highest'||surveyMenuChoice==='lowest';
-    filtered.sort((a,b)=>{
-      if(ratingSort){
-        const ar=numericRating(a),br=numericRating(b);
-        const av=ar===null?-1:ar,bv=br===null?-1:br;
-        return surveyMenuChoice==='highest'?bv-av:av-bv;
-      }
-      const diff=new Date(b.created_at)-new Date(a.created_at);
-      return surveyMenuChoice==='oldest'?-diff:diff;
-    });
-    const menu=surveySection.querySelector('#surveyFilterMenu');
-    menu?.querySelectorAll('[data-survey-choice]').forEach(button=>{
-      const active=button.dataset.surveyChoice===surveyMenuChoice;
-      button.classList.toggle('active',active);
-      const tick=button.querySelector('span');if(tick)tick.textContent=active?'✓':'';
+    const q=(search?.value||'').trim().toLowerCase();
+    const start=from?.value?new Date(from.value+'T00:00:00'):null;
+    const end=to?.value?new Date(new Date(to.value+'T00:00:00').getTime()+86400000):null;
+    const filtered=records.filter(record=>{
+      const text=(String(record.customer_name||'')+' '+String(record.phone||'')).toLowerCase();
+      const date=new Date(record.created_at);
+      const status=record.status||'pending';
+      return (!q||text.includes(q))&&(!start||date>=start)&&(!end||date<end)&&
+        (surveyStatusFilter==='all'||status===surveyStatusFilter);
     });
     const pending=records.filter(r=>!r.status||r.status==='pending').length;
     const approved=records.filter(r=>r.status==='approved').length;
@@ -326,6 +318,8 @@ if (session) {
     setTextIfExists('surveyPending',pending.toLocaleString('en-US'));
     setTextIfExists('surveyApproved',approved.toLocaleString('en-US'));
     setTextIfExists('surveyAverage',average);
+    const statusButtons=surveySection.querySelectorAll('[data-survey-status]');
+    statusButtons.forEach(button=>button.classList.toggle('active',button.dataset.surveyStatus===surveyStatusFilter));
     const visible=filtered.slice(0,surveyVisibleCount);
     table.innerHTML=visible.length?visible.map(record=>{
       const [day,date,time]=dateParts(record.created_at);
@@ -402,27 +396,19 @@ if (session) {
     localStorage.setItem('luxwear-notifications-seen',lastNotificationSeen);
     renderNotifications();
   });
-  const filterMenu=$('surveyFilterMenu');
-  filter?.addEventListener('click',()=>{
-    if(!filterMenu)return;
-    filterMenu.hidden=!filterMenu.hidden;
-    filter.setAttribute('aria-expanded',String(!filterMenu.hidden));
-  });
-  filterMenu?.addEventListener('click',event=>{
-    const option=event.target.closest('[data-survey-choice]');
-    if(!option)return;
-    surveyMenuChoice=option.dataset.surveyChoice||'newest';
+  const resetSurveyList=()=>{surveyVisibleCount=5;render();};
+  filter?.addEventListener('click',resetSurveyList);
+  search?.addEventListener('input',resetSurveyList);
+  from?.addEventListener('change',resetSurveyList);
+  to?.addEventListener('change',resetSurveyList);
+  $('surveyMore')?.addEventListener('click',()=>{surveyVisibleCount+=5;render();});
+  surveySection?.querySelector('#surveyStatusFilters')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-survey-status]');
+    if(!button)return;
+    surveyStatusFilter=button.dataset.surveyStatus||'all';
     surveyVisibleCount=5;
-    filterMenu.hidden=true;
-    filter?.setAttribute('aria-expanded','false');
     render();
   });
-  document.addEventListener('click',event=>{
-    if(filterMenu&&!filterMenu.hidden&&!event.target.closest('#surveyActions')){
-      filterMenu.hidden=true;filter?.setAttribute('aria-expanded','false');
-    }
-  });
-  $('surveyMore')?.addEventListener('click',()=>{surveyVisibleCount+=5;render();});
   $('surveyBack')?.addEventListener('click',()=>{detail?.classList.remove('open');if(surveyListPanel){surveyListPanel.hidden=false;surveyListPanel.scrollIntoView({behavior:'smooth',block:'start'});}});
   $('surveyDetailActions')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-survey-action]');
