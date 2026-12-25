@@ -517,23 +517,22 @@ body:has(#home.view.active) .manager-greeting{text-align:right!important;}
 .unfollows-history-actions{display:none!important}
 .unfollows-actions{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.unfollows-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:29px;padding:4px 8px;border:1px solid #b99a70;border-radius:7px;background:#211d18;color:#e1c38e;font:inherit;font-size:11px;cursor:pointer}.unfollows-action-btn:hover{background:#30271e}.unfollows-action-btn.refresh{width:29px;padding:4px;font-size:16px}.unfollows-action-btn:disabled{opacity:.55;cursor:wait}.unfollows-detail-row td{background:#111317!important;color:#d8c4a6!important;text-align:right!important;font-size:11px!important}.unfollows-detail-content{display:flex;gap:16px;flex-wrap:wrap;padding:4px 8px}.unfollows-detail-content span{display:inline-flex;gap:5px}.unfollows-detail-content b{color:#e1c38e}.unfollows-table-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.unfollows-table-heading h3{margin:0}.unfollows-data-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;white-space:nowrap}.reviews-report-actions{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;width:100%;flex:0 0 100%;margin:0;white-space:nowrap;text-align:right}.reviews-data-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;white-space:nowrap;margin:0}.reviews-data-status .status-icon{font-style:normal;width:13px;height:13px;min-width:13px;border:1px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:700}.reviews-data-status.is-loading{color:var(--muted)}.reviews-data-status.is-ok{color:#6bb79a}.reviews-data-status.is-error{color:#e05b60}.unfollows-data-status .status-icon{font-style:normal;width:13px;height:13px;min-width:13px;border:1px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:700}.unfollows-data-status.is-loading{color:var(--muted)}.unfollows-data-status.is-ok{color:#6bb79a}.unfollows-data-status.is-error{color:#e05b60}@media(max-width:430px){.unfollows-table-heading{gap:7px}.unfollows-table-heading h3{font-size:13px}.unfollows-data-status{font-size:10px}}
 
-/* Final survey filter state colors: neutral by default, solid only when selected */
-#surveys .survey-status-filters .survey-status-filter,
-#surveys .survey-status-filters .survey-status-filter.active{
- background:#1d1d1d!important;
- border:1px solid #bd8e70!important;
- color:#e4c5ae!important;
- box-shadow:none!important;
- filter:none!important;
+/* Survey filters retain their original status colors; white border marks the selected filter. */
+#surveys .survey-status-filters .survey-status-filter{
+ background:#1d1d1d!important;border:1px solid #bd8e70!important;color:#e4c5ae!important;
+ box-shadow:none!important;filter:none!important;
 }
-#surveys .survey-status-filters .survey-status-filter[data-survey-status="pending"].active{
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="pending"]{
  background:#176b3b!important;border:1px solid #269653!important;color:#fff!important;
 }
-#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"].active{
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="approved"]{
  background:#1d4f8a!important;border:1px solid #3678bd!important;color:#fff!important;
 }
-#surveys .survey-status-filters .survey-status-filter[data-survey-status="rejected"].active{
+#surveys .survey-status-filters .survey-status-filter[data-survey-status="rejected"]{
  background:#8f252d!important;border:1px solid #c43b45!important;color:#fff!important;
+}
+#surveys .survey-status-filters .survey-status-filter.active{
+ border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.16)!important;
 }
 </style><style>#storeFormCard .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}#storeFormCard textarea{width:100%;background:#101215;color:var(--text);border:1px solid #383a3e;border-radius:9px;padding:11px;font:inherit}#storeFormCard input,#storeFormCard select{width:100%;min-width:0}#storeFormCard label{display:block;color:var(--gold2);margin-bottom:7px;font-size:12px}@media(max-width:600px){#storeFormCard .filters{grid-template-columns:1fr}}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b0c0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LUX WEAR"><link rel="icon" type="image/svg+xml" href="./icons/luxwear-icon.svg"><link rel="apple-touch-icon" href="./icons/luxwear-icon.svg"><style>/* Profile controls layout */#profile .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#profile .profile-photo-actions input{flex:1;min-width:0}#profile .profile-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}.password-field{position:relative;display:flex;width:100%}.password-field input{width:100%;padding-left:44px!important}.password-eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold2);padding:8px;cursor:pointer}#profile .filters>div:has(.password-field){width:min(100%,320px)}@media(max-width:760px){#profile .profile-actions button{flex:1}.profile-photo-actions{width:100%}}</style><style>#profile .password-field{position:relative!important;width:100%!important;display:block!important}#profile .password-field input{width:100%!important;min-width:0!important;padding-left:48px!important}#profile .password-eye{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:6px!important;top:50%!important;transform:translateY(-50%)!important;width:38px!important;height:38px!important;z-index:5!important;visibility:visible!important;opacity:1!important;color:#e1c38e!important;background:transparent!important;border:0!important;padding:0!important}#profile .password-field{min-width:0!important}</style>
 <style id="followers-history-polish">
@@ -1319,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-filter-legacy-rule-removed-v106" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-original-colors-white-active-border-v107" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
