@@ -115,7 +115,7 @@ if (session) {
     const approved = monthly.filter(r => r.status === 'approved').length;
     const pending = monthly.filter(r => !r.status || r.status === 'pending').length;
     const ratings = monthly.map(numericRating).filter(n => n !== null);
-    const average = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1).replace('.',',') : '—';
+    const average = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1) : '—';
 
     const homeStats = $('home')?.querySelectorAll('.stats .stat .num');
     if (homeStats?.[3]) homeStats[3].textContent = String(monthly.length);
