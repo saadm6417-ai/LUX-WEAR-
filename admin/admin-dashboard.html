@@ -1318,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-original-colors-white-active-border-v107" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-white-border-any-pressed-filter-v108" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2129,5 +2129,15 @@ document.addEventListener('pointerdown',event=>{
 #surveys .survey-state.pending{background:#176b3b!important;border:1px solid #269653!important;color:#fff!important}
 #surveys .survey-state.approved{background:#1d4f8a!important;border:1px solid #3678bd!important;color:#fff!important}
 #surveys .survey-state.rejected{background:#8f252d!important;border:1px solid #c43b45!important;color:#fff!important}
+</style>
+
+<style id="survey-filter-white-pressed-border">
+/* Keep status colors unchanged; whichever survey filter is pressed or selected gets a white outline. */
+#surveys .survey-status-filters .survey-status-filter:is(.active,:focus,:focus-visible,:active){
+ border:2px solid #fff!important;
+ outline:1px solid rgba(255,255,255,.22)!important;
+ outline-offset:1px!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.16)!important;
+}
 </style>
 </body></html>
