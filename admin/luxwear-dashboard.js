@@ -21,6 +21,7 @@ if (session) {
 
   const surveySection = $('surveys');
   const table = surveySection?.querySelector('#surveyList');
+  const surveyListPanel = table?.closest('.survey-panel');
   const notice = surveySection?.querySelector('#surveysNotice');
   const detail = $('surveyDetail');
   const search = $('surveySearch');
@@ -97,8 +98,9 @@ if (session) {
     const actions=$('surveyDetailActions');
     if(actions)actions.innerHTML=(status==='rejected'?'':'<button type="button" data-survey-action="rejected">رفض الاستبيان</button>')+
       (status==='approved'?'':'<button type="button" class="primary" data-survey-action="approved">اعتماد الاستبيان</button>');
+    if(surveyListPanel)surveyListPanel.hidden=true;
     detail.classList.add('open');
-    detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+    detail.scrollIntoView({behavior:'smooth',block:'start'});
   }
   async function updateSurveyStatus(record,status,button) {
     if(!record)return;
@@ -407,7 +409,7 @@ if (session) {
     surveyVisibleCount=5;
     render();
   });
-  $('surveyBack')?.addEventListener('click',()=>detail?.classList.remove('open'));
+  $('surveyBack')?.addEventListener('click',()=>{detail?.classList.remove('open');if(surveyListPanel){surveyListPanel.hidden=false;surveyListPanel.scrollIntoView({behavior:'smooth',block:'start'});}});
   $('surveyDetailActions')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-survey-action]');
     if(!button||!selected)return;
