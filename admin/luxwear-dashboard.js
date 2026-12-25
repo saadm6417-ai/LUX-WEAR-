@@ -355,7 +355,7 @@ if (session) {
   if (surveySection && !$('surveyExport')) {
     const exportButton=document.createElement('button');
     exportButton.id='surveyExport'; exportButton.className='btn survey-action-btn'; exportButton.type='button';
-    exportButton.textContent='تصدير';
+    exportButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تصدير</span>';
     $('surveyActions')?.appendChild(exportButton);
     exportButton.addEventListener('click',()=>{
       const q=(search?.value||'').trim().toLowerCase();
