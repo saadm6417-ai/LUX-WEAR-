@@ -152,6 +152,7 @@ if(session){
  $('careSearch').oninput=renderCare;
  $('careSave').onclick=async()=>{
   if(!validateCareTranslations())return;
+  if(!validateCareItemCounts())return;
   const row={};Object.entries(careFields).forEach(([id,key])=>row[key]=$(id).value.trim());
   row.code=row.code.toUpperCase();
   row.is_active=$('cgActive').checked;
