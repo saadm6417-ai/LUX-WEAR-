@@ -2042,4 +2042,32 @@ document.addEventListener('pointerdown',event=>{
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important;min-width:0!important;min-height:27px!important;padding:4px 7px!important;font-size:9px!important;line-height:1.2!important;border-radius:7px!important;gap:3px!important;white-space:nowrap!important;box-sizing:border-box!important;}
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn .fh-chevron{width:6px!important;height:6px!important;}
 #unfollows .unfollows-table .fh-actions-cell .follower-more-btn:disabled{opacity:.45!important;cursor:not-allowed!important;}
-</style></body></html>
+</style>
+<style id="survey-status-solid-colors">
+/* Strong, solid status fills for survey filter pills and survey-card badges. */
+#surveys .survey-status-filter[data-survey-status="pending"],
+#surveys .survey-state.pending{
+ background:#176b3b!important;
+ border:1px solid #269653!important;
+ color:#fff!important;
+}
+#surveys .survey-status-filter[data-survey-status="approved"],
+#surveys .survey-state.approved{
+ background:#1d4f8a!important;
+ border:1px solid #3678bd!important;
+ color:#fff!important;
+}
+#surveys .survey-status-filter[data-survey-status="rejected"],
+#surveys .survey-state.rejected{
+ background:#8f252d!important;
+ border:1px solid #c43b45!important;
+ color:#fff!important;
+}
+#surveys .survey-status-filter[data-survey-status="pending"].active,
+#surveys .survey-status-filter[data-survey-status="approved"].active,
+#surveys .survey-status-filter[data-survey-status="rejected"].active{
+ box-shadow:0 0 0 2px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ filter:brightness(1.08);
+}
+</style>
+</body></html>
