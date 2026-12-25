@@ -1318,7 +1318,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-single-detail-view-v109" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-compact-cards-v110" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
@@ -2142,4 +2142,35 @@ document.addEventListener('pointerdown',event=>{
 </style>
 
 <style id="survey-list-hidden-in-detail">#surveys .survey-panel[hidden]{display:none!important}</style>
+
+<style id="survey-compact-independent-cards-v110">
+/* Compact independent survey cards: customer identity first, status and stars retained, date/time together below. */
+#surveys .survey-list{display:flex!important;flex-direction:column!important;gap:7px!important}
+#surveys .survey-person{
+ width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;gap:6px!important;padding:8px 10px!important;margin:0!important;
+ border:1px solid rgba(154,112,86,.58)!important;border-radius:10px!important;
+ border-bottom:1px solid rgba(154,112,86,.58)!important;background:#181818!important;
+ color:inherit!important;text-align:right!important;box-sizing:border-box!important;
+}
+#surveys .survey-person:hover{background:#1d1b1a!important}
+#surveys .survey-person-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important}
+#surveys .survey-person-info{display:flex!important;align-items:center!important;gap:8px!important;flex:1 1 auto!important;min-width:0!important}
+#surveys .survey-avatar{width:36px!important;height:36px!important;min-width:36px!important;border-radius:9px!important;font-size:13px!important}
+#surveys .survey-person-identity{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;min-width:0!important}
+#surveys .survey-person-name{font-size:12px!important;line-height:1.35!important;margin:0!important}
+#surveys .survey-person-phone{font-size:10px!important;line-height:1.3!important}
+#surveys .survey-person-meta{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:3px!important}
+#surveys .survey-state{font-size:9px!important;padding:3px 7px!important;line-height:1.25!important}
+#surveys .survey-stars{font-size:11px!important;line-height:1!important}
+#surveys .survey-person-bottom{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:100%!important;padding-top:5px!important;border-top:1px solid rgba(154,112,86,.22)!important}
+#surveys .survey-date,#surveys .survey-time{display:inline-block!important;font-size:9px!important;line-height:1.3!important;text-align:right!important}
+@media(max-width:370px){
+ #surveys .survey-person{padding:7px 8px!important;gap:5px!important}
+ #surveys .survey-avatar{width:34px!important;height:34px!important;min-width:34px!important}
+ #surveys .survey-person-info{gap:7px!important}
+ #surveys .survey-person-name{font-size:11px!important}
+ #surveys .survey-person-phone,#surveys .survey-date,#surveys .survey-time{font-size:9px!important}
+}
+</style>
 </body></html>
