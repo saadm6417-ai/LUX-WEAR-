@@ -531,18 +531,18 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     }
     function renderAutoFollowers(){
       const rows=periodRows().sort((a,b)=>new Date(a.captured_at)-new Date(b.captured_at));
-      let plus=0,minus=0;const latestBy={};
+      const latestBy={};
       for(const p of platforms){
         const all=autoRows.filter(r=>platformKey(r)===p).sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));
         latestBy[p]=all[0]||null;const period=rows.filter(r=>platformKey(r)===p);
-        const d=period.reduce((sum,r)=>sum+(Number(r.delta)||0),0);plus+=Math.max(0,d);minus+=Math.max(0,-d);
+        const d=period.reduce((sum,r)=>sum+(Number(r.delta)||0),0);
         const valueEl=$('f'+p.charAt(0).toUpperCase()+p.slice(1)),deltaEl=$('f'+p.charAt(0).toUpperCase()+p.slice(1)+'Delta');
         if(valueEl)valueEl.textContent=all[0]?fmt(all[0].follower_count):'—';
         if(deltaEl)deltaEl.textContent=all[0]?(d===0?'لا تغيّر مسجل خلال الفترة':(d>0?'+':'−')+fmt(Math.abs(d))+' خلال الفترة · آخر رصد '+datefmt(all[0].captured_at)):'لم يتم الربط/الرصد بعد';
       }
       const available=platforms.map(p=>latestBy[p]).filter(Boolean);
       $('followersTotal').textContent=available.length?fmt(available.reduce((sum,r)=>sum+Number(r.follower_count||0),0)):'—';
-      $('followersAdded').textContent=fmt(plus);$('followersLost').textContent=fmt(minus);
+      
       const homeRange=currentMonthRange();
       const homeNow=new Date();
       const homeEnd=homeRange?new Date(Math.min(homeRange.end.getTime(),homeNow.getTime())):homeNow;
@@ -758,7 +758,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const start=from?new Date(from+'T00:00:00'):null;
         const end=to?new Date(to+'T00:00:00'):null;
         if(end)end.setDate(end.getDate()+1);
-        let offset=0,total=0;
+        let offset=0,total=0,added=0,lost=0;
         const pageSize=1000;
         while(true){
           let query=supabase.from('followers_auto_snapshots').select('delta')
@@ -769,12 +769,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           const {data,error}=await query;
           if(error)throw error;
           const batch=data||[];
-          for(const row of batch)total+=Number(row.delta)||0;
+          for(const row of batch){const delta=Number(row.delta)||0;total+=delta;if(delta>0)added+=delta;else if(delta<0)lost+=Math.abs(delta);}
           if(batch.length<pageSize)break;
           offset+=pageSize;
         }
         if(token===followersNetLoadToken){
           const sign=total>0?'+':total<0?'−':'';
+          const addedEl=$('followersAdded'),lostEl=$('followersLost');
+          if(addedEl)addedEl.textContent='+'+fmt(added);
+          if(lostEl)lostEl.textContent=fmt(lost);
           netEl.textContent=sign+fmt(Math.abs(total));
         }
       }catch(error){
