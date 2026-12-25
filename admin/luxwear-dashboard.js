@@ -732,7 +732,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     });
     $('unfollowsPlatform')?.addEventListener('change',loadUnfollowsReport);
     loadUnfollowsReport();
-    $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadUnfollowsReport();});
+    $('unfollowsRefresh')?.addEventListener('click',()=>{loadAutoFollowers();loadFollowersNet();loadUnfollowsReport();});
     $('unfollowsHistory')?.addEventListener('click',event=>{
       if(event.target.closest('[data-unfollows-refresh]')){loadUnfollowsReport();return;}
       const button=event.target.closest('#unfollowsHistoryToggle');
@@ -762,7 +762,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const pageSize=1000;
         while(true){
           let query=supabase.from('followers_auto_snapshots').select('delta')
-            .order('captured_at',{ascending:true})
+            .order('captured_at',{ascending:true}).order('id',{ascending:true})
             .range(offset,offset+pageSize-1);
           if(start)query=query.gte('captured_at',start.toISOString());
           if(end)query=query.lt('captured_at',end.toISOString());
@@ -869,7 +869,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       loadFollowersNet();
     });
     $('followersHistory')?.addEventListener('click',event=>{
-      if(event.target.closest('[data-followers-refresh]'))loadAutoFollowers();
+      if(event.target.closest('[data-followers-refresh]')){loadAutoFollowers();loadFollowersNet();}
     });
     loadAutoFollowers();loadFollowersNet();setInterval(()=>{if(!document.hidden){loadAutoFollowers();loadFollowersNet();}},300000);
   }
