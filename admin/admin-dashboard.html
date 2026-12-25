@@ -916,23 +916,24 @@ button:focus:not(:focus-visible),
 #surveys .survey-status-filters{display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 12px;border-bottom:1px solid var(--survey-line)}
 #surveys .survey-status-filter{
  border:1px solid #bd8e70!important;background:#1d1d1d!important;color:#e4c5ae!important;
- border-radius:20px!important;padding:7px 13px!important;font-size:10px!important
+ border-radius:20px!important;padding:7px 13px!important;font-size:10px!important;
+ box-shadow:none!important
 }
 #surveys .survey-status-filter.active{
- border-color:#bd8e70!important;background:#30251f!important;color:#edc8a9!important;
- box-shadow:0 0 0 1px rgba(189,142,112,.16)!important
+ border:1px solid #bd8e70!important;background:#1d1d1d!important;color:#e4c5ae!important;
+ box-shadow:none!important
 }
 #surveys .survey-status-filter[data-survey-status="pending"].active{
- border-color:#54c982!important;background:rgba(40,145,82,.28)!important;color:#b4f0c8!important;
- box-shadow:0 0 0 1px rgba(84,201,130,.14)!important
+ border-color:#269653!important;background:#176b3b!important;color:#fff!important;
+ box-shadow:none!important
 }
 #surveys .survey-status-filter[data-survey-status="approved"].active{
- border-color:#579bea!important;background:rgba(44,112,190,.28)!important;color:#c3ddff!important;
- box-shadow:0 0 0 1px rgba(87,155,234,.14)!important
+ border-color:#3678bd!important;background:#1d4f8a!important;color:#fff!important;
+ box-shadow:none!important
 }
 #surveys .survey-status-filter[data-survey-status="rejected"].active{
- border-color:#e0525b!important;background:rgba(166,39,48,.3)!important;color:#ffc0c3!important;
- box-shadow:0 0 0 1px rgba(224,82,91,.15)!important
+ border-color:#c43b45!important;background:#8f252d!important;color:#fff!important;
+ box-shadow:none!important
 }
 #surveys .survey-list{display:flex;flex-direction:column}
 #surveys .survey-person{width:100%;display:flex;align-items:center;gap:11px;padding:13px 5px;border:0;border-bottom:1px solid var(--survey-line);background:transparent;color:inherit;text-align:right;cursor:pointer}
@@ -1299,7 +1300,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-neutral-status-filters-v103" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-solid-active-filters-v104" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
