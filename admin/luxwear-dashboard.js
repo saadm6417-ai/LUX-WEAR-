@@ -27,6 +27,16 @@ if (session) {
   const from = $('surveyFrom');
   const to = $('surveyTo');
   const filter = $('surveyFilter');
+  const reviewFrom = $('reviewsFrom');
+  const reviewTo = $('reviewsTo');
+  const reviewApply = $('reviewsApply');
+  const reviewDataStatus = $('reviewsDataStatus');
+  function setReviewReportDates(){const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);if(reviewFrom)reviewFrom.value=localDateInput(first);if(reviewTo)reviewTo.value=localDateInput(today);}
+  function setReviewDataStatus(state){if(!reviewDataStatus)return;const config=state==='ok'?{icon:'✓',label:'اتصال بيانات التقييمات نشط',className:'is-ok'}:state==='error'?{icon:'×',label:'اتصال بيانات التقييمات متوقف',className:'is-error'}:{icon:'…',label:'جارٍ التحقق من بيانات التقييمات',className:'is-loading'};reviewDataStatus.className='reviews-data-status '+config.className;reviewDataStatus.innerHTML='<i class="status-icon" aria-hidden="true">'+config.icon+'</i><span>'+config.label+'</span>';}
+  setReviewReportDates();
+  setReviewDataStatus('loading');
+  reviewApply?.addEventListener('click',updateReports);
+  document.querySelector('#nav button[data-view="reviews"]')?.addEventListener('click',()=>{setReviewReportDates();updateReports();});
   const questions = [
     'كيف تقيّم تجربتك بشكل عام مع LUX WEAR؟',
     'كيف قمت بالشراء من LUX WEAR؟',
@@ -83,8 +93,12 @@ if (session) {
     return n >= 1 && n <= 5 ? n : null;
   }
   function updateReports() {
-    const range = currentMonthRange();
-    const monthly = records.filter(r => inMonth(r,range));
+    const start=reviewFrom?.value?new Date(reviewFrom.value+'T00:00:00'):new Date(new Date().getFullYear(),new Date().getMonth(),1);
+    const end=reviewTo?.value?new Date(reviewTo.value+'T00:00:00'):new Date();
+    const validRange=end>=start;
+    end.setDate(end.getDate()+1);
+    const monthly=validRange?records.filter(r=>{const date=new Date(r.created_at);return date>=start&&date<end;}):[];
+    if(!validRange)setReviewDataStatus('error');
     const approved = monthly.filter(r => r.status === 'approved').length;
     const pending = monthly.filter(r => !r.status || r.status === 'pending').length;
     const ratings = monthly.map(numericRating).filter(n => n !== null);
@@ -104,9 +118,7 @@ if (session) {
     if (reviewStats?.[3]) reviewStats[3].textContent = average;
 
     const reviewNotice = $('reviews')?.querySelector('.empty');
-    if (reviewNotice) reviewNotice.textContent = 'تم ربط التقرير بجدول تقييمات العملاء. الفترة المعروضة: '+(range ? $('reportMonth').value : 'كل الفترات')+'.';
-    const monthLabel = document.querySelector('.month-toolbar .month');
-    if (monthLabel) monthLabel.textContent = range ? 'التقرير الشهري · '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start) : 'كل الفترات';
+    if (reviewNotice) reviewNotice.remove();
   }
   // Website analytics: page views are recorded by the public-site tracking script.
   function localDateInput(date) {
@@ -272,11 +284,13 @@ if (session) {
       .select('id, customer_name, phone, language, answers, status, created_at, reviewed_at, reviewed_by')
       .order('created_at',{ascending:false});
     if (error) {
+      setReviewDataStatus('error');
       if (notice && !silent) notice.textContent='تعذر تحميل التقييمات. راجع صلاحيات القراءة وسياسات RLS لجدول customer_reviews.';
       console.error('LUX WEAR customer_reviews:',error);
       return;
     }
     records=data||[];
+    setReviewDataStatus('ok');
     if (!silent && notice) notice.textContent='تم تحميل '+records.length+' تقييم من قاعدة البيانات.';
     render(); updateReports(); renderNotifications();
   }
