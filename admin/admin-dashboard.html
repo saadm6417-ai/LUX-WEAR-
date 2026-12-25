@@ -881,6 +881,12 @@ button:focus:not(:focus-visible),
 #surveys .survey-status-filters{display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 12px;border-bottom:1px solid var(--survey-line)}
 #surveys .survey-status-filter{border:1px solid rgba(189,142,112,.55);background:#1d1d1d;color:#c8babb;border-radius:20px;padding:7px 13px;font-size:10px}
 #surveys .survey-status-filter.active{border-color:var(--survey-rose);background:#30251f;color:#edc8a9}
+#surveys .survey-status-filter[data-survey-status="pending"]{border-color:rgba(92,190,132,.55);background:rgba(38,104,66,.13);color:#8bd4a7}
+#surveys .survey-status-filter[data-survey-status="pending"].active{border-color:#54c982;background:rgba(40,145,82,.28);color:#b4f0c8;box-shadow:0 0 0 1px rgba(84,201,130,.14)}
+#surveys .survey-status-filter[data-survey-status="approved"]{border-color:rgba(91,156,232,.55);background:rgba(38,86,145,.14);color:#91c2ff}
+#surveys .survey-status-filter[data-survey-status="approved"].active{border-color:#579bea;background:rgba(44,112,190,.28);color:#c3ddff;box-shadow:0 0 0 1px rgba(87,155,234,.14)}
+#surveys .survey-status-filter[data-survey-status="rejected"]{border-color:rgba(224,83,83,.58);background:rgba(135,35,42,.16);color:#ff9298}
+#surveys .survey-status-filter[data-survey-status="rejected"].active{border-color:#e0525b;background:rgba(166,39,48,.3);color:#ffc0c3;box-shadow:0 0 0 1px rgba(224,82,91,.15)}
 #surveys .survey-list{display:flex;flex-direction:column}
 #surveys .survey-person{width:100%;display:flex;align-items:center;gap:11px;padding:13px 5px;border:0;border-bottom:1px solid var(--survey-line);background:transparent;color:inherit;text-align:right;cursor:pointer}
 #surveys .survey-person:last-child{border-bottom:0}
@@ -891,8 +897,9 @@ button:focus:not(:focus-visible),
 #surveys .survey-person-phone{display:block;font-size:10px;color:var(--muted);direction:ltr;text-align:right}
 #surveys .survey-person-meta{display:flex;align-items:flex-end;flex-direction:column;gap:5px}
 #surveys .survey-state{font-size:9px;padding:5px 9px;border-radius:20px;background:#29251f;color:#e1c38e;white-space:nowrap}
-#surveys .survey-state.approved{background:#293a2a;color:#a8d0b4}
-#surveys .survey-state.rejected{background:#472b24;color:#e4a5aa}
+#surveys .survey-state.pending{background:rgba(40,145,82,.22);border:1px solid rgba(84,201,130,.58);color:#a9edbf}
+#surveys .survey-state.approved{background:rgba(44,112,190,.22);border:1px solid rgba(87,155,234,.62);color:#b8d8ff}
+#surveys .survey-state.rejected{background:rgba(166,39,48,.24);border:1px solid rgba(224,82,91,.65);color:#ffb6bb}
 #surveys .survey-stars{color:#d6ae82;font-size:11px;direction:ltr;white-space:nowrap}
 #surveys .survey-date,#surveys .survey-time{display:block;font-size:9px;color:var(--muted);white-space:nowrap;text-align:right}
 #surveys .survey-time{direction:rtl}
@@ -1230,7 +1237,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-surveys-pure-black-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=customer-survey-status-colors-20261225" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 

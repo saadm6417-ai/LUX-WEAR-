@@ -69,7 +69,7 @@ if (session) {
 
   let surveyStatusFilter='all';
   const surveyStatusLabel=status=>status==='approved'?'معتمد':status==='rejected'?'مرفوض':'جديد';
-  const surveyStatusClass=status=>status==='approved'?'approved':status==='rejected'?'rejected':'';
+  const surveyStatusClass=status=>status==='approved'?'approved':status==='rejected'?'rejected':'pending';
   const surveyInitials=name=>{const parts=String(name||'عميل').trim().split(/\s+/).filter(Boolean);return (parts[0]?.[0]||'ع')+(parts[1]?.[0]||'');};
   function renderDetail(record) {
     if (!detail || !record) return;
