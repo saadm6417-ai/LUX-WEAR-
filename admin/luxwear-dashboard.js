@@ -27,6 +27,8 @@ if (session) {
   const from = $('surveyFrom');
   const to = $('surveyTo');
   const filter = $('surveyFilter');
+  if(from&&!from.value){const now=new Date();from.value=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));}
+  if(to&&!to.value){to.value=localDateInput(new Date());}
   const reviewFrom = $('reviewsFrom');
   const reviewTo = $('reviewsTo');
   const reviewApply = $('reviewsApply');
@@ -292,12 +294,12 @@ if (session) {
     if(!table)return;
     const q=(search?.value||'').trim().toLowerCase();
     const start=from?.value?new Date(from.value+'T00:00:00'):null;
-    const end=to?.value?new Date(to.value+'T23:59:59'):null;
+    const end=to?.value?new Date(new Date(to.value+'T00:00:00').getTime()+86400000):null;
     const filtered=records.filter(record=>{
       const text=(String(record.customer_name||'')+' '+String(record.phone||'')).toLowerCase();
       const date=new Date(record.created_at);
       const status=record.status||'pending';
-      return (!q||text.includes(q))&&(!start||date>=start)&&(!end||date<=end)&&
+      return (!q||text.includes(q))&&(!start||date>=start)&&(!end||date<end)&&
         (surveyStatusFilter==='all'||status===surveyStatusFilter);
     });
     const pending=records.filter(r=>!r.status||r.status==='pending').length;
@@ -347,16 +349,16 @@ if (session) {
   // Export filtered survey responses to a spreadsheet-friendly CSV file.
   if (surveySection && !$('surveyExport')) {
     const exportButton=document.createElement('button');
-    exportButton.id='surveyExport'; exportButton.className='btn'; exportButton.type='button';
-    exportButton.textContent='تصدير الاستبيانات CSV';
-    filter?.insertAdjacentElement('afterend',exportButton);
+    exportButton.id='surveyExport'; exportButton.className='btn survey-action-btn'; exportButton.type='button';
+    exportButton.textContent='تصدير';
+    $('surveyActions')?.appendChild(exportButton);
     exportButton.addEventListener('click',()=>{
       const q=(search?.value||'').trim().toLowerCase();
       const start=from?.value?new Date(from.value+'T00:00:00'):null;
-      const end=to?.value?new Date(to.value+'T23:59:59'):null;
+      const end=to?.value?new Date(new Date(to.value+'T00:00:00').getTime()+86400000):null;
       const rows=records.filter(r=>{
         const d=new Date(r.created_at);
-        return (!q||(String(r.customer_name||'')+' '+String(r.phone||'')).toLowerCase().includes(q))&&(!start||d>=start)&&(!end||d<=end);
+        return (!q||(String(r.customer_name||'')+' '+String(r.phone||'')).toLowerCase().includes(q))&&(!start||d>=start)&&(!end||d<end);
       });
       const headers=['التاريخ','الوقت','اسم العميل','الهاتف',...questions,'الحالة'];
       const safeCsv=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
