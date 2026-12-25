@@ -87,9 +87,22 @@ if (session) {
   }
   function numericRating(record) {
     const raw = answerAt(record.answers,0);
-    const match = String(raw ?? '').match(/[1-5](?:\.\d+)?/);
+    const normalized = String(raw ?? '').trim().toLowerCase()
+      .replace(/[ًٌٍَُِّْـ]/g,'')
+      .replace(/[أإآ]/g,'ا')
+      .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (!normalized) return null;
+    const textRatings = [
+      [/ممتاز/,5],
+      [/جيد\\s*جدا|جيدة\\s*جدا/,4],
+      [/جيد|جيدة/,3],
+      [/مقبول|مقبولة/,2],
+      [/ضعيف|ضعيفة|سيئ|سيئة/,1]
+    ];
+    for (const [pattern,score] of textRatings) if (pattern.test(normalized)) return score;
+    const match = normalized.match(/(?:^|\\D)([1-5](?:\\.\\d+)?)(?:\\D|$)/);
     if (!match) return null;
-    const n = Number(match[0]);
+    const n = Number(match[1]);
     return n >= 1 && n <= 5 ? n : null;
   }
   function updateReports() {
