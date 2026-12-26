@@ -973,7 +973,7 @@ button:focus:not(:focus-visible),
 #surveys .survey-detail{display:none;margin-top:14px}
 #surveys .survey-detail.open{display:block}
 #surveys .survey-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#surveys .survey-back{border:1px solid #9a7056;background:#242424;color:#e0b596;border-radius:9px;padding:8px 12px;font-size:11px}
+#surveys .survey-back{border:1px solid #9a7056;background:#242424;color:#e0b596;border-radius:9px;padding:8px 12px;font-size:11px;direction:ltr;white-space:nowrap}
 #surveys .survey-customer{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--survey-line)}
 #surveys .survey-customer strong{font-size:15px}
 #surveys .survey-customer small{display:block;color:var(--muted);font-size:11px;margin-top:7px;direction:ltr;text-align:right}
@@ -1042,7 +1042,7 @@ button:focus:not(:focus-visible),
   <div class="survey-notice" id="surveysNotice">جارٍ الاتصال بقاعدة بيانات LUX WEAR...</div>
  </div>
  <div class="survey-panel survey-detail" id="surveyDetail">
-  <div class="survey-detail-head"><div><h3 class="survey-panel-title">تفاصيل الاستبيان</h3><p class="survey-panel-sub">بيانات العميل وإجاباته الكاملة</p></div><button class="survey-back" id="surveyBack" type="button">← القائمة</button></div>
+  <div class="survey-detail-head"><div><h3 class="survey-panel-title">تفاصيل الاستبيان</h3><p class="survey-panel-sub">بيانات العميل وإجاباته الكاملة</p></div><button class="survey-back" id="surveyBack" type="button">القائمة ←</button></div>
   <div class="survey-customer"><span class="survey-avatar" id="surveyDetailAvatar">—</span><div style="flex:1;min-width:0"><strong id="surveyDetailName">—</strong><small id="surveyDetailPhone">—</small></div><span class="survey-state" id="surveyDetailState">جديد</span></div>
   <div class="survey-dates"><div class="survey-datebox"><small>تاريخ الإرسال</small><b id="surveyDetailDate">—</b></div><div class="survey-datebox"><small>وقت الإرسال</small><b id="surveyDetailTime">—</b></div></div>
   <h3 class="survey-answers-title">إجابات الاستبيان</h3><div class="survey-answers" id="surveyAnswers"></div>
@@ -1317,7 +1317,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=survey-show-less-v124" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=survey-back-arrow-v125" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
