@@ -1143,13 +1143,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const inAdmin=!!document.getElementById('engagement');
     if(!inAdmin)return;
     monitorReportClientError('admin','browser_runtime_error','أخطاء JavaScript في لوحة التحكم',
-      event.message||'JavaScript runtime error',{file:event.filename||'',line:event.lineno||0,column:event.colno||0});
+      event.message||'JavaScript runtime error',{file:event.filename||'',line:event.lineno||0,column:event.colno||0,stack:event.error?.stack||'',source_url:location.href});
   });
   window.addEventListener('unhandledrejection',event=>{
     if(!document.getElementById('engagement'))return;
     const reason=event.reason;
     monitorReportClientError('admin','browser_unhandled_rejection','أخطاء العمليات غير المعالجة',
-      reason?.message||String(reason||'Unhandled promise rejection'),{});
+      reason?.message||String(reason||'Unhandled promise rejection'),{stack:reason?.stack||'',source_url:location.href});
   });
   document.querySelector('#engagement [data-lux-report]')?.closest('.lux-report-tabs')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-lux-report]');if(button)monitorSelect(button.dataset.luxReport);
