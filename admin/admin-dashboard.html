@@ -1092,7 +1092,52 @@ button:focus:not(:focus-visible),
  @media(max-width:760px){#engagement .engagement-shell{padding:12px}#engagement .engagement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#engagement .engagement-middle{grid-template-columns:1fr}#engagement .engagement-bottom{grid-template-columns:1fr}#engagement .engagement-head h2{font-size:18px}#engagement .engagement-period{width:100%}#engagement .engagement-period>div{flex:1}#engagement .engagement-period input{width:100%;min-width:0}}
  
 </style>
- <div class="engagement-shell">
+ <style id="lux-monitor-ui">
+#engagement .lux-report-intro{padding:18px 18px 15px;margin:0 0 14px;border:1px solid #8d6957;border-radius:15px;background:radial-gradient(ellipse at 90% 0%,#30211b 0,#151515 60%);box-shadow:0 10px 28px #0005}
+#engagement .lux-report-kicker{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c8957d;margin-bottom:8px}
+#engagement .lux-report-intro h2{margin:0 0 7px;font-size:20px;color:#f3e5dc}
+#engagement .lux-report-intro p{margin:0;color:#b7a398;font-size:11px;line-height:1.9}
+#engagement .lux-report-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#engagement .lux-report-tab{border:1px solid #8d6957;background:#101010;color:#e0b59d;border-radius:10px;padding:11px 7px;font-size:11px;font-weight:700;cursor:pointer}
+#engagement .lux-report-tab.active{background:linear-gradient(145deg,#30221d,#191514);border-color:#e0b59d;box-shadow:inset 0 0 0 1px #e0b59d44;color:#fff}
+#engagement .lux-monitor-panel{background:#101113;border:1px solid #8d6957;border-radius:15px;padding:15px;color:#f2e6dc}
+#engagement .lux-monitor-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+#engagement .lux-monitor-head h2{font-size:19px;margin:0 0 5px}
+#engagement .lux-monitor-muted{font-size:10px;color:#b7a398;line-height:1.8}
+#engagement .lux-monitor-actions{display:flex;gap:7px;flex-wrap:wrap}
+#engagement .lux-monitor-btn{background:#211915;border:1px solid #9e7964;color:#e0b59d;border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer}
+#engagement .lux-monitor-btn:disabled{opacity:.55;cursor:wait}
+#engagement .lux-monitor-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+#engagement .lux-monitor-kpi{background:#18191c;border:1px solid #37302d;border-radius:10px;padding:11px;min-width:0}
+#engagement .lux-monitor-kpi span{display:block;color:#b7a398;font-size:10px}
+#engagement .lux-monitor-kpi b{display:block;font-size:22px;color:#e0b59d;margin-top:7px}
+#engagement .lux-monitor-status{display:inline-flex;border:1px solid #6c625a;border-radius:20px;padding:4px 8px;font-size:9px;white-space:nowrap}
+#engagement .lux-monitor-status.ok{color:#78d6a7;border-color:#387c5b}
+#engagement .lux-monitor-status.warning{color:#f0c46f;border-color:#8e7137}
+#engagement .lux-monitor-status.error{color:#ff8989;border-color:#9d4949}
+#engagement .lux-monitor-list{display:grid;gap:7px;margin-top:10px}
+#engagement .lux-monitor-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#17181a;border:1px solid #36302d;border-radius:9px}
+#engagement .lux-monitor-row strong{font-size:11px;display:block;margin-bottom:4px}
+#engagement .lux-monitor-row small{font-size:9px;color:#b7a398;line-height:1.7}
+#engagement .lux-monitor-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#engagement .lux-monitor-filter{background:#101010;border:1px solid #8d6957;color:#e0b59d;border-radius:20px;padding:6px 10px;font-size:9px}
+#engagement .lux-monitor-filter.active{border-color:#fff;color:#fff}
+#engagement .lux-monitor-empty{padding:18px;text-align:center;color:#b7a398;font-size:11px}
+#engagement .lux-monitor-incident{cursor:pointer}
+#engagement .lux-monitor-incident:hover{border-color:#c8957d}
+@media(max-width:760px){#engagement .lux-report-intro{padding:15px}#engagement .lux-report-tabs{gap:5px}#engagement .lux-report-tab{font-size:9px;padding:10px 4px}#engagement .lux-monitor-panel{padding:11px}#engagement .lux-monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#engagement .lux-monitor-kpi:last-child{grid-column:span 2}}
+</style>
+<div class="lux-report-intro">
+ <div class="lux-report-kicker">LUX WEAR · REPORTS CENTER</div>
+ <h2>تقارير الأداء والمراقبة</h2>
+ <p>تابع أداء الموقع، واكتشف مشكلات لوحة التحكم والموقع الرسمي، وراجع حالة الخدمات والعمليات من مكان واحد.</p>
+</div>
+<div class="lux-report-tabs" role="tablist" aria-label="اختيار تقرير الأداء">
+ <button type="button" class="lux-report-tab active" data-lux-report="website">أداء الموقع</button>
+ <button type="button" class="lux-report-tab" data-lux-report="admin">أداء لوحة التحكم</button>
+ <button type="button" class="lux-report-tab" data-lux-report="official">أداء الموقع الرسمي</button>
+</div>
+<div class="engagement-shell">
   <div class="engagement-head">
    <div><div class="engagement-brand">LUX WEAR</div><h2>تقرير أداء الموقع</h2><div class="engagement-sub">تحليل حركة الزوار وتفاعل العملاء مع الموقع</div></div>
    <div class="engagement-period">
@@ -1131,7 +1176,22 @@ button:focus:not(:focus-visible),
   </div>
   <div class="engagement-notice" id="engagementNotice">جارٍ تحميل التقرير...</div>
  </div>
-</section>
+<div class="lux-monitor-panel" id="luxMonitorAdmin" hidden>
+ <div class="lux-monitor-head"><div><h2>مركز مراقبة لوحة التحكم</h2><div class="lux-monitor-muted">فحص قاعدة البيانات والصلاحيات والمهام المجدولة وملفات ووظائف الإدارة.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="admin">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
+ <div class="lux-monitor-muted" id="luxMonitorAdminUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
+ <div class="lux-monitor-kpis" id="luxMonitorAdminKpis"></div>
+ <div class="lux-monitor-filters" data-monitor-filters="admin"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
+ <h3>حالة مكونات لوحة التحكم</h3><div class="lux-monitor-list" id="luxMonitorAdminChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
+ <h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div>
+</div>
+<div class="lux-monitor-panel" id="luxMonitorOfficial" hidden>
+ <div class="lux-monitor-head"><div><h2>مركز مراقبة الموقع الرسمي</h2><div class="lux-monitor-muted">مراقبة صفحات العملاء وملفاتها واتصالها بخدمات الموقع وقاعدة البيانات.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="official">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
+ <div class="lux-monitor-muted" id="luxMonitorOfficialUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
+ <div class="lux-monitor-kpis" id="luxMonitorOfficialKpis"></div>
+ <div class="lux-monitor-filters" data-monitor-filters="official"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
+ <h3>حالة صفحات وخدمات الموقع</h3><div class="lux-monitor-list" id="luxMonitorOfficialChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
+ <h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorOfficialIncidents"></div>
+</div></section>
 <section class="view" id="hours">
  <div class="lw-hours-head"><div><div class="lw-hours-eyebrow">LUX WEAR · STORE MANAGEMENT</div><h2>إدارة مواعيد المتجر</h2><p>تحكم كامل في مواعيد العمل والصلاة وحالة المتجر ورسائل الموقع.</p></div></div>
  <div class="lw-hours-summary"><div class="lw-hours-metric"><span>أيام العمل</span><strong id="hoursOpenDays">—</strong><small>أيام مفعّلة خلال الأسبوع</small></div><div class="lw-hours-metric"><span>فترات العمل</span><strong id="hoursPeriodCount">—</strong><small>إجمالي فترات الأسبوع</small></div><div class="lw-hours-metric"><span>الإجازات والاستثناءات</span><strong id="hoursSpecialCount">—</strong><small>المسجلة في الجدول</small></div></div>
@@ -1317,7 +1377,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=survey-back-arrow-left-centered-v130" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=lux-monitoring-v131" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
