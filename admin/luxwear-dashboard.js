@@ -985,7 +985,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const stateColor=counts.error?'#ff8989':counts.warning?'#f0c46f':'#78d6a7';
       target.innerHTML=
         '<div class="lux-monitor-kpi"><div class="lux-monitor-kpi-head"><span>ملخص الحالة</span><b class="lux-monitor-kpi-state" style="color:'+stateColor+'">'+esc(overall)+'</b></div><b style="color:'+(counts.error?'#159b54':'#159b54')+'">'+completionRate+'%</b><div class="lux-monitor-kpi-note">الحالة العامة للمراقبة</div></div>'+
-        '<div class="lux-monitor-kpi"><div class="lux-monitor-kpi-head"><span>الأخطاء</span></div><b class="lux-monitor-kpi-error">'+Number(issues).toLocaleString('en-US')+'</b><div class="lux-monitor-kpi-note">أخطاء تحتاج مراجعة</div></div>';
+        '<div class="lux-monitor-kpi"><div class="lux-monitor-kpi-head"><span>الأخطاء المسجلة</span></div><b class="lux-monitor-kpi-error">'+Number(issues).toLocaleString('en-US')+'</b><div class="lux-monitor-kpi-note">أخطاء تحتاج مراجعة</div></div>';
     }else{
       target.innerHTML=[
         ['إجمالي الفحوصات',rows.length],
