@@ -977,13 +977,22 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     rows.forEach(row=>counts[row.status]=(counts[row.status]||0)+1);
     const target=$('luxMonitor'+(scope==='admin'?'Admin':'Official')+'Kpis');
     if(!target)return;
-    target.innerHTML=[
-      ['إجمالي الفحوصات',rows.length],
-      ['سليم',counts.ok],
-      ['أخطاء',counts.error],
-      ['تحذيرات',counts.warning],
-      ['قيد الفحص',counts.pending+counts.unchecked]
-    ].map(([label,value])=>'<div class="lux-monitor-kpi"><span>'+label+'</span><b>'+Number(value).toLocaleString('en-US')+'</b></div>').join('');
+    if(scope==='admin'){
+      const issues=counts.error+counts.warning;
+      const overall=counts.error?'توجد أخطاء حرجة':counts.warning?'توجد تحذيرات':(counts.pending+counts.unchecked)?'توجد فحوصات غير مكتملة':'لا توجد أخطاء مرصودة';
+      target.innerHTML=[
+        ['الحالة العامة',overall],
+        ['أخطاء وتحذيرات تحتاج مراجعة',issues]
+      ].map(([label,value],index)=>'<div class="lux-monitor-kpi"><span>'+label+'</span><b'+(index===0?' style="font-size:15px;line-height:1.7"':'')+'>'+esc(String(value))+'</b></div>').join('');
+    }else{
+      target.innerHTML=[
+        ['إجمالي الفحوصات',rows.length],
+        ['سليم',counts.ok],
+        ['أخطاء',counts.error],
+        ['تحذيرات',counts.warning],
+        ['قيد الفحص',counts.pending+counts.unchecked]
+      ].map(([label,value])=>'<div class="lux-monitor-kpi"><span>'+label+'</span><b>'+Number(value).toLocaleString('en-US')+'</b></div>').join('');
+    }
   }
   const monitorGroupLabels={pages:'صفحات وأقسام لوحة التحكم',database:'قاعدة البيانات',browser:'الأخطاء البرمجية',services:'الخدمات والعمليات',security:'الأمان والصلاحيات',incidents:'سجل الحوادث والتنبيهات'};
   function monitorGroupFor(row,scope){
