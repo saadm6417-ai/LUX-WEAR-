@@ -404,7 +404,7 @@ if (session) {
     surveyVisibleCount=5;
     render();
   });
-  $('surveyBack')?.addEventListener('click',()=>{detail?.classList.remove('open');if(surveyListPanel){surveyListPanel.hidden=false;surveyListPanel.scrollIntoView({behavior:'smooth',block:'start'});}});
+  $('surveyBack')?.addEventListener('click',()=>{detail?.classList.remove('open');if(surveyListPanel){surveyListPanel.hidden=false;surveyListPanel.scrollIntoView({behavior:'smooth',block:'start'});}});surveySection?.addEventListener('luxwear:section-exit',()=>{detail?.classList.remove('open');if(surveyListPanel)surveyListPanel.hidden=false;selected=null;});
   $('surveyDetailActions')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-survey-action]');
     if(!button||!selected)return;
