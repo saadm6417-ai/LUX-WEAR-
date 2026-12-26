@@ -1060,7 +1060,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
           renderNotifications();
           if(payload.eventType==='INSERT'||(payload.eventType==='UPDATE'&&row.state==='open'&&idx>=0&&monitorState.incidents[idx]?.state!=='open')){
             const label=row.title||'مشكلة مراقبة جديدة';
-            if('Notification'in window&&Notification.permission==='granted'&&!document.hidden)new Notification('LUX WEAR · '+label,{body:row.message||'تم رصد مشكلة جديدة.'});
+            if('Notification'in window&&Notification.permission==='granted')new Notification('LUX WEAR · '+label,{body:row.message||'تم رصد مشكلة جديدة.'});
           }
         }else await monitorLoad();
       })
@@ -1122,7 +1122,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   renderNotifications=function(){
     originalRenderNotifications();
     const list=$('notificationList');if(!list)return;
-    const incidents=monitorState.incidents.filter(row=>row.state==='open');
+    const monitorReadAt=(()=>{try{return new Date(localStorage.getItem('luxwear-monitor-read-at')||0);}catch(_){return new Date(0);}})();
+    const incidents=monitorState.incidents.filter(row=>row.state==='open'&&new Date(row.last_seen_at)>monitorReadAt);
     if(!incidents.length)return;
     const incidentHtml=incidents.slice(0,8).map(row=>
       '<div class="notification-item unread" data-monitor-incident="'+esc(row.id)+'">'+
@@ -1142,11 +1143,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const matching={customer_reviews:'surveys',care_guides:'care',store_hours:'hours',site_settings:'hours',luxwear_content:'content',website_page_views:'visitors',website_events:'visitors',followers_auto_snapshots:'followers',followers_sync_cron:'followers',prayer_auto_close_cron:'hours',admin_dashboard_logic:'home',admin_dashboard_shell:'home',admin_hours_logic:'hours',admin_editors_logic:'care',admin_store_logic:'store',admin_profile_logic:'profile'};
     const target=matching[row.component_key];if(target)document.querySelector('#nav button[data-view="'+target+'"]')?.click();
   });
-  const originalMarkRead=$('markRead')?.onclick;
   $('markRead')?.addEventListener('click',()=>{
     // Monitor incidents remain in the incident log; marking all read only hides their bell entries locally.
     try{localStorage.setItem('luxwear-monitor-read-at',new Date().toISOString());}catch(_){}
-    monitorState.incidents=monitorState.incidents.filter(row=>new Date(row.last_seen_at)>new Date(localStorage.getItem('luxwear-monitor-read-at')||0));
     ['admin','official'].forEach(monitorRenderIncidents);renderNotifications();
   });
   const bell=$('bell');
