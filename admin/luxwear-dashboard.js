@@ -288,14 +288,12 @@ if (session) {
     if (count) { count.textContent = unread > 9 ? '9+' : String(unread); count.style.display = unread ? 'grid' : 'none'; }
     const dot = $('surveyDot');
     if (dot) dot.style.display = pending.length ? 'inline-block' : 'none';
-    const oldItems = panel.querySelectorAll('.notification-item');
-    oldItems.forEach(n=>n.remove());
+    const list = $('notificationList');
+    if (!list) return;
     const items = pending.length ? pending.map(r =>
       '<div class="notification-item '+(!lastNotificationSeen || new Date(r.created_at)>new Date(lastNotificationSeen)?'unread':'read')+'" data-review-notification="'+esc(r.id)+'">استبيان جديد من '+esc(r.customer_name || 'عميل')+' · '+esc(new Date(r.created_at).toLocaleDateString('ar-EG'))+'</div>'
     ).join('') : '<div class="notification-item read">لا توجد تقييمات جديدة قيد المراجعة.</div>';
-    const header = panel.querySelector('.notifications-head');
-    if (header) header.insertAdjacentHTML('afterend',items);
-    else panel.insertAdjacentHTML('beforeend',items);
+    list.innerHTML = items;
   }
   function render() {
     if(!table)return;
