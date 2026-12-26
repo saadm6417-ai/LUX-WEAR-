@@ -1220,11 +1220,12 @@ button:focus:not(:focus-visible),
   <button type="button" class="lux-monitor-group" data-monitor-group="security"><span>الأمان والصلاحيات</span><small data-group-count>—</small></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span>سجل الحوادث والتنبيهات</span><small data-group-count>—</small></button>
  </div>
- <div data-monitor-checks-view="admin">
+ <div data-monitor-checks-view="admin" hidden>
+  <button type="button" class="lux-monitor-btn" data-monitor-back="admin">→ العودة إلى أقسام الفحص</button>
   <div class="lux-monitor-filters" data-monitor-filters="admin"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
   <h3 data-monitor-group-title>صفحات وأقسام لوحة التحكم</h3><div class="lux-monitor-list" id="luxMonitorAdminChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
  </div>
- <div data-monitor-incidents-view="admin" hidden><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div></div>
+ <div data-monitor-incidents-view="admin" hidden><button type="button" class="lux-monitor-btn" data-monitor-back="admin">→ العودة إلى أقسام الفحص</button><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div></div>
 </div>
 <div class="lux-monitor-panel" id="luxMonitorOfficial" hidden>
  <div class="lux-monitor-head"><div><h2>مركز مراقبة الموقع الرسمي</h2><div class="lux-monitor-muted">مراقبة صفحات العملاء وملفاتها واتصالها بخدمات الموقع وقاعدة البيانات.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="official">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
@@ -1238,11 +1239,12 @@ button:focus:not(:focus-visible),
   <button type="button" class="lux-monitor-group" data-monitor-group="security"><span>الأمان والصلاحيات</span><small data-group-count>—</small></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span>سجل الحوادث والتنبيهات</span><small data-group-count>—</small></button>
  </div>
- <div data-monitor-checks-view="official">
+ <div data-monitor-checks-view="official" hidden>
+  <button type="button" class="lux-monitor-btn" data-monitor-back="official">→ العودة إلى أقسام الفحص</button>
   <div class="lux-monitor-filters" data-monitor-filters="official"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
   <h3 data-monitor-group-title>صفحات ووظائف الموقع</h3><div class="lux-monitor-list" id="luxMonitorOfficialChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
  </div>
- <div data-monitor-incidents-view="official" hidden><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorOfficialIncidents"></div></div>
+ <div data-monitor-incidents-view="official" hidden><button type="button" class="lux-monitor-btn" data-monitor-back="official">→ العودة إلى أقسام الفحص</button><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorOfficialIncidents"></div></div>
 </div>
 <div class="lux-monitor-detail" id="luxMonitorDetail" hidden aria-live="polite">
  <div class="lux-monitor-head"><div><h3 id="luxMonitorDetailTitle">تفاصيل المشكلة</h3><div class="lux-monitor-muted" id="luxMonitorDetailSubtitle"></div></div><button class="lux-monitor-btn" type="button" id="luxMonitorDetailClose">إغلاق التفاصيل</button></div>
