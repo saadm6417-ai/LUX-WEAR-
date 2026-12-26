@@ -28,18 +28,6 @@ function showError(message) {
   errorBox.style.display = 'block';
 }
 
-function showFinishStatus(message, warning = false) {
-  if (!finish) return;
-  let status = document.getElementById('submissionStatus');
-  if (!status) {
-    status = document.createElement('p');
-    status.id = 'submissionStatus';
-    status.style.cssText = 'font-size:13px;line-height:1.8;margin:12px 0;padding:10px;border-radius:9px;background:#242018;color:#e5cc91;';
-    finish.prepend(status);
-  }
-  status.textContent = message;
-  status.style.color = warning ? '#f0b8a8' : '#e5cc91';
-}
 
 if (!form || !submitButton || !finish) {
   console.error('LUX WEAR survey: required form elements were not found.');
@@ -97,8 +85,6 @@ if (!form || !submitButton || !finish) {
 
     form.style.display = 'none';
     finish.style.display = 'block';
-    const statusMessage = databaseSaved && sheetsSent ? messages.both : databaseSaved ? messages.dbOnly : messages.sheetsOnly;
-    showFinishStatus(statusMessage, !databaseSaved || !sheetsSent);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
