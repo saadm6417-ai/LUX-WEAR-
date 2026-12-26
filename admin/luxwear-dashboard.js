@@ -979,11 +979,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     if(!target)return;
     if(scope==='admin'){
       const issues=counts.error+counts.warning;
-      const overall=counts.error?'توجد أخطاء حرجة':counts.warning?'توجد تحذيرات':(counts.pending+counts.unchecked)?'توجد فحوصات غير مكتملة':'لا توجد أخطاء مرصودة';
-      target.innerHTML=[
-        ['الحالة العامة',overall],
-        ['أخطاء وتحذيرات تحتاج مراجعة',issues]
-      ].map(([label,value],index)=>'<div class="lux-monitor-kpi"><span>'+label+'</span><b'+(index===0?' style="font-size:15px;line-height:1.7"':'')+'>'+esc(String(value))+'</b></div>').join('');
+      const completed=counts.ok+counts.warning+counts.error;
+      const completionRate=rows.length?Math.round((completed/rows.length)*100):0;
+      const overall=counts.error?'يحتاج مراجعة':counts.warning?'يوجد تحذير':(counts.pending+counts.unchecked)?'الفحص غير مكتمل':'سليم';
+      const stateColor=counts.error?'#ff8989':counts.warning?'#f0c46f':'#78d6a7';
+      target.innerHTML=
+        '<div class="lux-monitor-kpi"><span>ملخص الحالة</span><b class="lux-monitor-kpi-state" style="color:'+stateColor+'">'+esc(overall)+'</b><div class="lux-monitor-kpi-note"><strong style="font-size:19px;color:#e8c6b3">'+completionRate+'%</strong> نتيجة الفحوصات المكتملة</div></div>'+
+        '<div class="lux-monitor-kpi"><span>الأخطاء المسجلة</span><b>'+Number(issues).toLocaleString('en-US')+'</b><div class="lux-monitor-kpi-note">أخطاء وتحذيرات تحتاج مراجعة</div></div>';
     }else{
       target.innerHTML=[
         ['إجمالي الفحوصات',rows.length],
