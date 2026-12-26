@@ -987,27 +987,37 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   }
   const monitorGroupLabels={pages:'صفحات وأقسام لوحة التحكم',database:'قاعدة البيانات',browser:'الأخطاء البرمجية',services:'الخدمات والعمليات',security:'الأمان والصلاحيات',incidents:'سجل الحوادث والتنبيهات'};
   function monitorGroupFor(row,scope){
-    const key=String(row.component_key||'').toLowerCase(),source=String(row.source||'').toLowerCase(),label=String(row.component_label||'').toLowerCase();
-    const all=key+' '+source+' '+label;
-    if(/browser|javascript|runtime|unhandled|script_error|client_error|http|endpoint|page_load/.test(all))return 'browser';
-    if(/cron|edge|function|sync|integration|external|service|api|webhook|scheduled/.test(all))return 'services';
-    if(/auth|permission|policy|rls|security|access|privilege/.test(all))return 'security';
-    if(/database|table|rpc|sql|schema|query|postgres/.test(all))return 'database';
-    if(scope==='admin'&&/admin_dashboard|admin_hours|admin_editors|admin_store|admin_profile/.test(key))return 'pages';
-    if(scope==='official'&&/customer_reviews|care_guides|store_hours|site_settings|luxwear_content|website_page_views|website_events/.test(key))return 'pages';
+    const key=String(row.component_key||'').toLowerCase();
+    const source=String(row.source||'').toLowerCase();
+    if(scope==='admin'){
+      if(['admin_auth_rpc','admin_users'].includes(key))return 'security';
+      if(['followers_sync_cron','prayer_auto_close_cron','followers_function_endpoint','prayer_function_endpoint'].includes(key))return 'services';
+      if(['follower_snapshots','followers_auto_snapshots','followers_summary_rpc','care_guides','customer_reviews','luxwear_content','site_settings','store_hours','store_prayer_times','website_events','website_page_views'].includes(key))return 'database';
+      if(['admin_dashboard_logic','admin_dashboard_shell','admin_editors_logic','admin_hours_logic','admin_profile_logic','admin_store_logic'].includes(key))return 'pages';
+      if(/runtime|javascript|script_error|browser_error|client_error/.test(key)||source==='browser_runtime')return 'browser';
+      if(source==='cron'||source==='edge_function'||source==='scheduled_http')return 'services';
+      if(source==='database')return 'database';
+      return 'pages';
+    }
+    if(['analytics_script','survey_script'].includes(key)||/runtime|javascript|script_error|browser_error/.test(key))return 'browser';
+    if(['public_home','business_hours_page','care_guide_page','customer_review_page','policy_page','privacy_page','terms_page'].includes(key))return 'pages';
+    if(source==='database')return 'database';
+    if(source==='cron'||source==='edge_function'||source==='scheduled_http')return 'services';
+    if(/auth|permission|policy|rls|security/.test(key))return 'security';
     return 'pages';
   }
   function monitorRenderGroups(scope){
     const root=document.querySelector('[data-monitor-groups="'+scope+'"]');if(!root)return;
     const rows=monitorState[scope]||[];
     const counts={pages:0,database:0,browser:0,services:0,security:0};
-    rows.forEach(row=>counts[monitorGroupFor(row,scope)]++);
+    rows.forEach(row=>{const group=monitorGroupFor(row,scope);counts[group]=(counts[group]||0)+1;});
     counts.incidents=monitorState.incidents.filter(row=>row.scope===scope).length;
     root.querySelectorAll('[data-monitor-group]').forEach(button=>{
       const group=button.dataset.monitorGroup;
       button.classList.toggle('active',monitorState.groups[scope]===group);
       const count=button.querySelector('[data-group-count]');
       if(count)count.textContent=String(counts[group]||0);
+      button.setAttribute('aria-pressed',monitorState.groups[scope]===group?'true':'false');
     });
     const selected=monitorState.groups[scope]||'pages';
     const checksView=document.querySelector('[data-monitor-checks-view="'+scope+'"]');
@@ -1190,14 +1200,17 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   });
   document.querySelectorAll('#engagement [data-monitor-refresh]').forEach(button=>button.addEventListener('click',monitorLoad));
   document.querySelectorAll('#engagement [data-monitor-run]').forEach(button=>button.addEventListener('click',monitorRun));
-  document.querySelectorAll('#engagement [data-monitor-groups]').forEach(group=>group.addEventListener('click',event=>{
-    const button=event.target.closest('[data-monitor-group]');if(!button)return;
-    const scope=group.dataset.monitorGroups,next=button.dataset.monitorGroup;
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('#engagement [data-monitor-group]');
+    if(!button)return;
+    const root=button.closest('[data-monitor-groups]');if(!root)return;
+    const scope=root.dataset.monitorGroups,next=button.dataset.monitorGroup;
+    if(!['admin','official'].includes(scope))return;
     monitorState.groups[scope]=next;
     const detail=$('luxMonitorDetail');if(detail)detail.hidden=true;
     monitorRenderGroups(scope);
     if(next==='incidents')monitorRenderIncidents(scope);else monitorRenderChecks(scope);
-  }));
+  },true);
   document.querySelectorAll('#engagement [data-monitor-filters]').forEach(group=>group.addEventListener('click',event=>{
     const button=event.target.closest('[data-status]');if(!button)return;
     const scope=group.dataset.monitorFilters;monitorState.filters[scope]=button.dataset.status;
