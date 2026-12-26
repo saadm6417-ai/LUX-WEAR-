@@ -1026,17 +1026,22 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   }
   async function monitorRun(){
     const buttons=document.querySelectorAll('#engagement [data-monitor-run]');
-    buttons.forEach(button=>{button.disabled=true;button.textContent='جارٍ الفحص...';});
+    buttons.forEach(button=>{button.disabled=true;button.textContent='جارٍ تسجيل الطلب...';});
     try{
-      const {data,error}=await supabase.rpc('luxwear_monitor_run_now');
+      const {data,error}=await supabase.rpc('luxwear_monitor_request_run');
       if(error)throw error;
-      await monitorLoad();
-      const stamp=data?.checked_at?monitorDate(data.checked_at):'الآن';
-      ['Admin','Official'].forEach(suffix=>{const el=$('luxMonitor'+suffix+'Updated');if(el)el.textContent='تم طلب الفحص اليدوي · '+stamp+' · قد تستغرق فحوصات HTTP دورة مراقبة إضافية.';});
+      ['Admin','Official'].forEach(suffix=>{
+        const el=$('luxMonitor'+suffix+'Updated');
+        if(el)el.textContent='تم تسجيل طلب الفحص بنجاح. ستبدأ الفحوصات التفصيلية في دورة المراقبة القادمة خلال دقيقة تقريبًا.';
+      });
+      buttons.forEach(button=>button.textContent='تم تسجيل الطلب');
+      window.setTimeout(()=>monitorLoad(),65000);
     }catch(error){
-      console.error('LUX WEAR monitor run failed:',error);
-      alert('تعذر تشغيل الفحص: '+(error.message||'خطأ غير معروف'));
-    }finally{buttons.forEach(button=>{button.disabled=false;button.textContent='فحص الآن';});}
+      console.error('LUX WEAR monitor request failed:',error);
+      alert('تعذر تسجيل طلب الفحص: '+(error.message||'خطأ غير معروف'));
+    }finally{
+      window.setTimeout(()=>buttons.forEach(button=>{button.disabled=false;button.textContent='فحص الآن';}),2500);
+    }
   }
   function monitorSelect(scope){
     document.querySelectorAll('#engagement [data-lux-report]').forEach(button=>button.classList.toggle('active',button.dataset.luxReport===scope));
