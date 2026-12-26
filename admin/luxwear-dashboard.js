@@ -71,6 +71,21 @@ if (session) {
   let records = [];
   let selected = null;
   let lastNotificationSeen = localStorage.getItem('luxwear-notifications-seen') || '';
+  let seenNotificationIds = new Set();
+  try {
+    const savedSeenIds = JSON.parse(localStorage.getItem('luxwear-notifications-seen-ids') || '[]');
+    if (Array.isArray(savedSeenIds)) seenNotificationIds = new Set(savedSeenIds.map(String));
+  } catch (_) {}
+  function markNotificationRead(reviewId) {
+    if (reviewId === undefined || reviewId === null) return;
+    seenNotificationIds.add(String(reviewId));
+    try { localStorage.setItem('luxwear-notifications-seen-ids', JSON.stringify([...seenNotificationIds])); } catch (_) {}
+    renderNotifications();
+  }
+  function isNotificationUnread(record) {
+    return !seenNotificationIds.has(String(record.id)) &&
+      (!lastNotificationSeen || new Date(record.created_at) > new Date(lastNotificationSeen));
+  }
 
   let surveyStatusFilter='all';
   let surveyVisibleCount=5;
@@ -80,6 +95,7 @@ if (session) {
   function renderDetail(record) {
     if (!detail || !record) return;
     selected=record;
+    markNotificationRead(record.id);
     const [day,date,time]=dateParts(record.created_at);
     const status=record.status||'pending';
     const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value||'—';};
@@ -281,18 +297,18 @@ if (session) {
   function renderNotifications() {
     const panel = $('notifications');
     if (!panel) return;
-    const pending = records.filter(r => !r.status || r.status === 'pending')
+    const unreadItems = records.filter(r => (!r.status || r.status === 'pending') && isNotificationUnread(r))
       .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
-    const unread = pending.filter(r => !lastNotificationSeen || new Date(r.created_at) > new Date(lastNotificationSeen)).length;
+    const unread = unreadItems.length;
     const count = $('bellCount');
     if (count) { count.textContent = unread > 9 ? '9+' : String(unread); count.style.display = unread ? 'grid' : 'none'; }
     const dot = $('surveyDot');
-    if (dot) dot.style.display = pending.length ? 'inline-block' : 'none';
+    if (dot) dot.style.display = unread ? 'inline-block' : 'none';
     const list = $('notificationList');
     if (!list) return;
-    const items = pending.length ? pending.map(r =>
-      '<div class="notification-item '+(!lastNotificationSeen || new Date(r.created_at)>new Date(lastNotificationSeen)?'unread':'read')+'" data-review-notification="'+esc(r.id)+'">استبيان جديد من '+esc(r.customer_name || 'عميل')+' · '+esc(new Date(r.created_at).toLocaleDateString('ar-EG'))+'</div>'
-    ).join('') : '<div class="notification-item read">لا توجد تقييمات جديدة قيد المراجعة.</div>';
+    const items = unreadItems.length ? unreadItems.map(r =>
+      '<div class="notification-item unread" data-review-notification="'+esc(r.id)+'">استبيان جديد من '+esc(r.customer_name || 'عميل')+' · '+esc(new Date(r.created_at).toLocaleDateString('ar-EG'))+'</div>'
+    ).join('') : '<div class="notification-item read">لا توجد إشعارات جديدة.</div>';
     list.innerHTML = items;
   }
   function render() {
@@ -367,8 +383,13 @@ if (session) {
     $('notifications')?.classList.remove('open');
   });
   $('markRead')?.addEventListener('click',()=>{
+    const pending=records.filter(r=>!r.status||r.status==='pending');
+    pending.forEach(record=>seenNotificationIds.add(String(record.id)));
     lastNotificationSeen=new Date().toISOString();
-    localStorage.setItem('luxwear-notifications-seen',lastNotificationSeen);
+    try {
+      localStorage.setItem('luxwear-notifications-seen',lastNotificationSeen);
+      localStorage.setItem('luxwear-notifications-seen-ids',JSON.stringify([...seenNotificationIds]));
+    } catch (_) {}
     renderNotifications();
   });
   const resetSurveyList=()=>{surveyVisibleCount=5;render();};
