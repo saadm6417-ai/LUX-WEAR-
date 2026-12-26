@@ -967,7 +967,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
 
 
   // LUX WEAR performance monitoring: live incident feed and read-only checks.
-  const monitorState={admin:[],official:[],incidents:[],filters:{admin:'all',official:'all'},groups:{admin:'pages',official:'pages'},channel:null,loaded:false};
+  const monitorState={admin:[],official:[],incidents:[],filters:{admin:'all',official:'all'},groups:{admin:null,official:null},channel:null,loaded:false};
   const monitorStatusLabel={ok:'سليم',warning:'تحذير',error:'خطأ',pending:'قيد الفحص',unchecked:'لم يتم الفحص'};
   const monitorStatusIcon={ok:'✓',warning:'!',error:'×',pending:'…',unchecked:'—'};
   const monitorDate=value=>value?new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
@@ -1019,10 +1019,11 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(count)count.textContent=String(counts[group]||0);
       button.setAttribute('aria-pressed',monitorState.groups[scope]===group?'true':'false');
     });
-    const selected=monitorState.groups[scope]||'pages';
+    const selected=monitorState.groups[scope]||null;
+    root.hidden=!!selected;
     const checksView=document.querySelector('[data-monitor-checks-view="'+scope+'"]');
     const incidentsView=document.querySelector('[data-monitor-incidents-view="'+scope+'"]');
-    if(checksView)checksView.hidden=selected==='incidents';
+    if(checksView)checksView.hidden=!selected||selected==='incidents';
     if(incidentsView)incidentsView.hidden=selected!=='incidents';
     const title=checksView?.querySelector('[data-monitor-group-title]');
     if(title)title.textContent=(scope==='admin'&&selected==='pages'?'صفحات وأقسام لوحة التحكم':scope==='official'&&selected==='pages'?'صفحات ووظائف الموقع':monitorGroupLabels[selected]||'الفحوصات');
@@ -1031,7 +1032,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const suffix=scope==='admin'?'Admin':'Official',target=$('luxMonitor'+suffix+'Checks');
     if(!target)return;
     const filter=monitorState.filters[scope]||'all';
-    const selectedGroup=monitorState.groups[scope]||'pages';
+    const selectedGroup=monitorState.groups[scope];
+    if(!selectedGroup){target.innerHTML='<div class="lux-monitor-empty">اختر قسمًا من أقسام الفحص لعرض تفاصيله.</div>';monitorKpis(scope);monitorRenderGroups(scope);return;}
     const rows=(monitorState[scope]||[]).filter(row=>monitorGroupFor(row,scope)===selectedGroup&&(filter==='all'||row.status===filter))
       .sort((a,b)=>({error:0,warning:1,pending:2,unchecked:3,ok:4}[a.status]??5)-({error:0,warning:1,pending:2,unchecked:3,ok:4}[b.status]??5));
     target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row" role="button" tabindex="0" data-monitor-check="'+esc(row.component_key)+'" data-monitor-scope="'+esc(scope)+'"><div><strong>'+esc(row.component_label)+'</strong><small>'+esc(row.summary||'—')+'<br>آخر فحص: '+esc(monitorDate(row.checked_at))+' · اضغط لعرض التفاصيل الفنية</small></div><span class="lux-monitor-status '+esc(row.status)+'">'+monitorStatusIcon[row.status]+' '+(monitorStatusLabel[row.status]||'غير معروف')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد عناصر في هذا التصنيف.</div>';
@@ -1200,6 +1202,10 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   });
   document.querySelectorAll('#engagement [data-monitor-refresh]').forEach(button=>button.addEventListener('click',monitorLoad));
   document.querySelectorAll('#engagement [data-monitor-run]').forEach(button=>button.addEventListener('click',monitorRun));
+  document.addEventListener('click',event=>{
+    const back=event.target.closest('#engagement [data-monitor-back]');
+    if(back){const scope=back.dataset.monitorBack;if(['admin','official'].includes(scope)){monitorState.groups[scope]=null;const detail=$('luxMonitorDetail');if(detail)detail.hidden=true;monitorRenderGroups(scope);monitorRenderChecks(scope);}return;}
+  });
   document.addEventListener('click',event=>{
     const button=event.target.closest('#engagement [data-monitor-group]');
     if(!button)return;
