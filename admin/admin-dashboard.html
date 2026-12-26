@@ -1176,13 +1176,35 @@ button:focus:not(:focus-visible),
   </div>
   <div class="engagement-notice" id="engagementNotice">جارٍ تحميل التقرير...</div>
  </div>
+
+<style id="lux-monitor-detail-style">
+#engagement .lux-monitor-row{cursor:pointer}
+#engagement .lux-monitor-detail{margin-top:14px;padding:15px;background:#171719;border:1px solid #9e7964;border-radius:12px}
+#engagement .lux-monitor-detail h3{margin:0 0 12px;color:#e8c6b3;font-size:15px}
+#engagement .lux-monitor-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#engagement .lux-monitor-detail-cell{padding:9px;background:#101113;border:1px solid #36302d;border-radius:8px;min-width:0}
+#engagement .lux-monitor-detail-cell small{display:block;color:#b7a398;font-size:9px;margin-bottom:5px}
+#engagement .lux-monitor-detail-cell strong{display:block;color:#f1e6df;font-size:10px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.7}
+#engagement .lux-monitor-detail-summary{padding:11px;margin:10px 0;background:#211915;border-right:3px solid #c8957d;border-radius:7px;color:#f2e6dc;font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+#engagement .lux-monitor-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#0b0c0d;border:1px solid #39312d;padding:10px;border-radius:8px;color:#d8c8bd;font:10px/1.7 monospace;max-height:260px;overflow:auto}
+#engagement .lux-monitor-detail-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#engagement .lux-monitor-row:focus{outline:1px solid #fff;outline-offset:2px}
+@media(max-width:600px){#engagement .lux-monitor-detail-grid{grid-template-columns:1fr}}
+</style>
 <div class="lux-monitor-panel" id="luxMonitorAdmin" hidden>
  <div class="lux-monitor-head"><div><h2>مركز مراقبة لوحة التحكم</h2><div class="lux-monitor-muted">فحص قاعدة البيانات والصلاحيات والمهام المجدولة وملفات ووظائف الإدارة.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="admin">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
  <div class="lux-monitor-muted" id="luxMonitorAdminUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
  <div class="lux-monitor-kpis" id="luxMonitorAdminKpis"></div>
  <div class="lux-monitor-filters" data-monitor-filters="admin"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
  <h3>حالة مكونات لوحة التحكم</h3><div class="lux-monitor-list" id="luxMonitorAdminChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
- <h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div>
+ 
+<div class="lux-monitor-detail" id="luxMonitorDetail" hidden aria-live="polite">
+ <div class="lux-monitor-head"><div><h3 id="luxMonitorDetailTitle">تفاصيل المشكلة</h3><div class="lux-monitor-muted" id="luxMonitorDetailSubtitle"></div></div><button class="lux-monitor-btn" type="button" id="luxMonitorDetailClose">إغلاق التفاصيل</button></div>
+ <div class="lux-monitor-detail-summary" id="luxMonitorDetailSummary"></div>
+ <div class="lux-monitor-detail-grid" id="luxMonitorDetailGrid"></div>
+ <div class="lux-monitor-detail-actions"><button class="lux-monitor-btn" type="button" id="luxMonitorDetailOpen">فتح الجزء المرتبط</button></div>
+ <details style="margin-top:12px"><summary style="cursor:pointer;color:#e0b59d;font-size:11px">عرض البيانات الفنية الخام</summary><pre id="luxMonitorDetailRaw"></pre></details>
+</div><h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div>
 </div>
 <div class="lux-monitor-panel" id="luxMonitorOfficial" hidden>
  <div class="lux-monitor-head"><div><h2>مركز مراقبة الموقع الرسمي</h2><div class="lux-monitor-muted">مراقبة صفحات العملاء وملفاتها واتصالها بخدمات الموقع وقاعدة البيانات.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="official">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
@@ -1377,7 +1399,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=lux-monitoring-v132" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js"></script><script type="module" src="./luxwear-dashboard.js?v=lux-monitoring-v133" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=20261221-1"></script><script type="module" src="./luxwear-hours.js?v=prayer-auto-obour-20261219a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
