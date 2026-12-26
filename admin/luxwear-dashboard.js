@@ -984,8 +984,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const overall=counts.error?'يحتاج مراجعة':counts.warning?'يوجد تحذير':(counts.pending+counts.unchecked)?'الفحص غير مكتمل':'سليم';
       const stateColor=counts.error?'#ff8989':counts.warning?'#f0c46f':'#78d6a7';
       target.innerHTML=
-        '<div class="lux-monitor-kpi"><span>ملخص الحالة</span><b class="lux-monitor-kpi-state" style="color:'+stateColor+'">'+esc(overall)+'</b><div class="lux-monitor-kpi-note"><strong style="font-size:19px;color:#e8c6b3">'+completionRate+'%</strong> نتيجة الفحوصات المكتملة</div></div>'+
-        '<div class="lux-monitor-kpi"><span>الأخطاء المسجلة</span><b>'+Number(issues).toLocaleString('en-US')+'</b><div class="lux-monitor-kpi-note">أخطاء وتحذيرات تحتاج مراجعة</div></div>';
+        '<div class="lux-monitor-kpi lux-monitor-kpi-status"><span class="lux-monitor-kpi-icon" aria-hidden="true">✓</span><div class="lux-monitor-kpi-content"><span>ملخص الحالة</span><b class="lux-monitor-kpi-state" style="color:'+stateColor+'">'+esc(overall)+'</b><div class="lux-monitor-kpi-note"><strong style="font-size:19px;color:#9fdaad">'+completionRate+'%</strong> نتيجة الفحوصات المكتملة</div></div></div>'+
+        '<div class="lux-monitor-kpi lux-monitor-kpi-errors"><span class="lux-monitor-kpi-icon" aria-hidden="true">!</span><div class="lux-monitor-kpi-content"><span>الأخطاء المسجلة</span><b>'+Number(issues).toLocaleString('en-US')+'</b><div class="lux-monitor-kpi-note">أخطاء وتحذيرات تحتاج مراجعة</div></div></div>';
     }else{
       target.innerHTML=[
         ['إجمالي الفحوصات',rows.length],

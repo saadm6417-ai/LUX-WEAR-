@@ -1238,7 +1238,7 @@ button:focus:not(:focus-visible),
   <button type="button" class="lux-monitor-group" data-monitor-group="pages"><span class="lux-monitor-group-icon">▦</span><span class="lux-monitor-group-copy"><strong>صفحات وأقسام لوحة التحكم</strong><small>فحص الصفحات والتحميل والتنقل والوظائف</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="database"><span class="lux-monitor-group-icon">▤</span><span class="lux-monitor-group-copy"><strong>قاعدة البيانات</strong><small>الاتصال والجداول والاستعلامات والصلاحيات</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="browser"><span class="lux-monitor-group-icon">⌘</span><span class="lux-monitor-group-copy"><strong>الأخطاء البرمجية</strong><small>JavaScript والملفات والطلبات وأخطاء المتصفح</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span class="lux-monitor-group-icon">⟳</span><span class="lux-monitor-group-copy"><strong>الخدمات والعمليات</strong><small>Edge Functions والمهام المجدولة والمزامنة</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span class="lux-monitor-group-icon">☁</span><span class="lux-monitor-group-copy"><strong>الخدمات والعمليات</strong><small>Edge Functions والمهام المجدولة والمزامنة</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="security"><span class="lux-monitor-group-icon">◇</span><span class="lux-monitor-group-copy"><strong>الأمان والصلاحيات</strong><small>المستخدمون والأدوار وسياسات الوصول</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
   <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span class="lux-monitor-group-icon">◷</span><span class="lux-monitor-group-copy"><strong>سجل الحوادث والتنبيهات</strong><small>الأخطاء الحالية والسابقة وحالة معالجتها</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
  </div>
@@ -2443,5 +2443,26 @@ document.addEventListener('pointerdown',event=>{
  outline-offset:1px!important;
  box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;
 }
+</style>
+
+<style id="lux-monitor-preview-exact-colors-icons">
+/* Approved preview palette and icon treatment, scoped only to admin monitoring. */
+#engagement #luxMonitorAdmin.lux-monitor-panel{background:#101114!important;border-color:#594333!important;border-radius:14px!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi{min-height:112px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;padding:13px!important;background:#171719!important;border:1px solid #49382e!important;border-radius:10px!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-icon{width:35px!important;height:35px!important;min-width:35px!important;display:grid!important;place-items:center!important;border:1px solid #74543e!important;border-radius:9px!important;background:#171311!important;color:#d0a78e!important;font-size:19px!important;font-weight:700!important;line-height:1!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-content{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-content>span{color:#d8c6b9!important;font-size:11px!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-content>b{font-size:22px!important;line-height:1.35!important;color:#ffaaa0!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-content>b.lux-monitor-kpi-state{font-size:14px!important;color:#9fdaad!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-note{color:#b7a398!important;font-size:9px!important;line-height:1.6!important}
+#engagement #luxMonitorAdmin .lux-monitor-kpi-note strong{color:#9fdaad!important}
+#engagement #luxMonitorAdmin .lux-monitor-group{border-color:#594333!important;background:#171719!important;border-radius:10px!important;color:#e5d6cb!important}
+#engagement #luxMonitorAdmin .lux-monitor-group-icon{width:35px!important;height:35px!important;border:1px solid #74543e!important;border-radius:9px!important;background:#171311!important;color:#d0a78e!important;font-size:17px!important}
+#engagement #luxMonitorAdmin .lux-monitor-group-copy strong{color:#e5d6cb!important}
+#engagement #luxMonitorAdmin .lux-monitor-group-copy small{color:#b7a398!important}
+#engagement #luxMonitorAdmin .lux-monitor-group-count{background:#211b19!important;color:#d0a78e!important}
+#engagement #luxMonitorAdmin .lux-monitor-group-arrow{color:#d0a78e!important}
+#engagement #luxMonitorAdmin .lux-monitor-group.active{border-color:#fff!important;background:#211b19!important}
+@media(max-width:430px){#engagement #luxMonitorAdmin .lux-monitor-kpi{gap:7px!important;padding:9px!important}#engagement #luxMonitorAdmin .lux-monitor-kpi-icon{width:31px!important;height:31px!important;min-width:31px!important}}
 </style>
 </body></html>
