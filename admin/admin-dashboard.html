@@ -1116,6 +1116,15 @@ button:focus:not(:focus-visible),
 #engagement .lux-monitor-status.warning{color:#f0c46f;border-color:#8e7137}
 #engagement .lux-monitor-status.error{color:#ff8989;border-color:#9d4949}
 #engagement .lux-monitor-list{display:grid;gap:7px;margin-top:10px}
+#engagement .lux-monitor-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+#engagement .lux-monitor-group{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:12px;border:1px solid #8d6957;border-radius:10px;background:#111;color:#e0b59d;text-align:right;font-size:11px;font-weight:700;cursor:pointer}
+#engagement .lux-monitor-group small{flex:0 0 auto;min-width:25px;padding:4px 6px;border-radius:20px;background:#29201d;color:#e7c6b5;text-align:center;font-size:9px}
+#engagement .lux-monitor-group.active{border-color:#fff;background:linear-gradient(145deg,#30221d,#191514);box-shadow:inset 0 0 0 1px #ffffff33;color:#fff}
+#engagement .lux-monitor-group:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#engagement [data-monitor-checks-view],#engagement [data-monitor-incidents-view]{margin-top:10px}
+@media(max-width:760px){#engagement .lux-monitor-groups{grid-template-columns:1fr 1fr}#engagement .lux-monitor-group{padding:10px 8px;font-size:10px}}
+@media(max-width:390px){#engagement .lux-monitor-groups{grid-template-columns:1fr}}
+
 #engagement .lux-monitor-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#17181a;border:1px solid #36302d;border-radius:9px}
 #engagement .lux-monitor-row strong{font-size:11px;display:block;margin-bottom:4px}
 #engagement .lux-monitor-row small{font-size:9px;color:#b7a398;line-height:1.7}
@@ -1195,24 +1204,44 @@ button:focus:not(:focus-visible),
  <div class="lux-monitor-head"><div><h2>مركز مراقبة لوحة التحكم</h2><div class="lux-monitor-muted">فحص قاعدة البيانات والصلاحيات والمهام المجدولة وملفات ووظائف الإدارة.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="admin">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
  <div class="lux-monitor-muted" id="luxMonitorAdminUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
  <div class="lux-monitor-kpis" id="luxMonitorAdminKpis"></div>
- <div class="lux-monitor-filters" data-monitor-filters="admin"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
- <h3>حالة مكونات لوحة التحكم</h3><div class="lux-monitor-list" id="luxMonitorAdminChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
- 
+ <div class="lux-monitor-groups" data-monitor-groups="admin">
+  <button type="button" class="lux-monitor-group active" data-monitor-group="pages"><span>صفحات وأقسام لوحة التحكم</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="database"><span>قاعدة البيانات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="browser"><span>الأخطاء البرمجية</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span>الخدمات والعمليات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="security"><span>الأمان والصلاحيات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span>سجل الحوادث والتنبيهات</span><small data-group-count>—</small></button>
+ </div>
+ <div data-monitor-checks-view="admin">
+  <div class="lux-monitor-filters" data-monitor-filters="admin"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
+  <h3 data-monitor-group-title>صفحات وأقسام لوحة التحكم</h3><div class="lux-monitor-list" id="luxMonitorAdminChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
+ </div>
+ <div data-monitor-incidents-view="admin" hidden><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div></div>
+</div>
+<div class="lux-monitor-panel" id="luxMonitorOfficial" hidden>
+ <div class="lux-monitor-head"><div><h2>مركز مراقبة الموقع الرسمي</h2><div class="lux-monitor-muted">مراقبة صفحات العملاء وملفاتها واتصالها بخدمات الموقع وقاعدة البيانات.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="official">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
+ <div class="lux-monitor-muted" id="luxMonitorOfficialUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
+ <div class="lux-monitor-kpis" id="luxMonitorOfficialKpis"></div>
+ <div class="lux-monitor-groups" data-monitor-groups="official">
+  <button type="button" class="lux-monitor-group active" data-monitor-group="pages"><span>صفحات ووظائف الموقع</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="database"><span>قاعدة البيانات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="browser"><span>الأخطاء البرمجية والاتصال</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span>الخدمات والتكاملات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="security"><span>الأمان والصلاحيات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span>سجل الحوادث والتنبيهات</span><small data-group-count>—</small></button>
+ </div>
+ <div data-monitor-checks-view="official">
+  <div class="lux-monitor-filters" data-monitor-filters="official"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
+  <h3 data-monitor-group-title>صفحات ووظائف الموقع</h3><div class="lux-monitor-list" id="luxMonitorOfficialChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
+ </div>
+ <div data-monitor-incidents-view="official" hidden><h3>سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorOfficialIncidents"></div></div>
+</div>
 <div class="lux-monitor-detail" id="luxMonitorDetail" hidden aria-live="polite">
  <div class="lux-monitor-head"><div><h3 id="luxMonitorDetailTitle">تفاصيل المشكلة</h3><div class="lux-monitor-muted" id="luxMonitorDetailSubtitle"></div></div><button class="lux-monitor-btn" type="button" id="luxMonitorDetailClose">إغلاق التفاصيل</button></div>
  <div class="lux-monitor-detail-summary" id="luxMonitorDetailSummary"></div>
  <div class="lux-monitor-detail-grid" id="luxMonitorDetailGrid"></div>
  <div class="lux-monitor-detail-actions"><button class="lux-monitor-btn" type="button" id="luxMonitorDetailOpen">فتح الجزء المرتبط</button></div>
  <details style="margin-top:12px"><summary style="cursor:pointer;color:#e0b59d;font-size:11px">عرض البيانات الفنية الخام</summary><pre id="luxMonitorDetailRaw"></pre></details>
-</div><h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorAdminIncidents"></div>
-</div>
-<div class="lux-monitor-panel" id="luxMonitorOfficial" hidden>
- <div class="lux-monitor-head"><div><h2>مركز مراقبة الموقع الرسمي</h2><div class="lux-monitor-muted">مراقبة صفحات العملاء وملفاتها واتصالها بخدمات الموقع وقاعدة البيانات.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="official">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
- <div class="lux-monitor-muted" id="luxMonitorOfficialUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
- <div class="lux-monitor-kpis" id="luxMonitorOfficialKpis"></div>
- <div class="lux-monitor-filters" data-monitor-filters="official"><button class="lux-monitor-filter active" data-status="all">الكل</button><button class="lux-monitor-filter" data-status="error">أخطاء</button><button class="lux-monitor-filter" data-status="warning">تحذيرات</button><button class="lux-monitor-filter" data-status="ok">سليم</button><button class="lux-monitor-filter" data-status="pending">قيد الفحص</button></div>
- <h3>حالة صفحات وخدمات الموقع</h3><div class="lux-monitor-list" id="luxMonitorOfficialChecks"><div class="lux-monitor-empty">جارٍ تحميل الفحوصات...</div></div>
- <h3 style="margin-top:18px">سجل الحوادث والتنبيهات</h3><div class="lux-monitor-list" id="luxMonitorOfficialIncidents"></div>
 </div></section>
 <section class="view" id="hours">
  <div class="lw-hours-head"><div><div class="lw-hours-eyebrow">LUX WEAR · STORE MANAGEMENT</div><h2>إدارة مواعيد المتجر</h2><p>تحكم كامل في مواعيد العمل والصلاة وحالة المتجر ورسائل الموقع.</p></div></div>
