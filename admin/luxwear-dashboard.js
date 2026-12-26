@@ -991,20 +991,20 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const filter=monitorState.filters[scope]||'all';
     const rows=(monitorState[scope]||[]).filter(row=>filter==='all'||row.status===filter)
       .sort((a,b)=>({error:0,warning:1,pending:2,unchecked:3,ok:4}[a.status]??5)-({error:0,warning:1,pending:2,unchecked:3,ok:4}[b.status]??5));
-    target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row"><div><strong>'+esc(row.component_label)+'</strong><small>'+esc(row.summary||'—')+'<br>آخر فحص: '+esc(monitorDate(row.checked_at))+'</small></div><span class="lux-monitor-status '+esc(row.status)+'">'+monitorStatusIcon[row.status]+' '+(monitorStatusLabel[row.status]||'غير معروف')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد عناصر في هذا التصنيف.</div>';
+    target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row" role="button" tabindex="0" data-monitor-check="'+esc(row.component_key)+'" data-monitor-scope="'+esc(scope)+'"><div><strong>'+esc(row.component_label)+'</strong><small>'+esc(row.summary||'—')+'<br>آخر فحص: '+esc(monitorDate(row.checked_at))+' · اضغط لعرض التفاصيل الفنية</small></div><span class="lux-monitor-status '+esc(row.status)+'">'+monitorStatusIcon[row.status]+' '+(monitorStatusLabel[row.status]||'غير معروف')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد عناصر في هذا التصنيف.</div>';
     monitorKpis(scope);
   }
   function monitorRenderIncidents(scope){
     const suffix=scope==='admin'?'Admin':'Official',target=$('luxMonitor'+suffix+'Incidents');
     if(!target)return;
     const rows=monitorState.incidents.filter(row=>row.scope===scope).slice(0,40);
-    target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row lux-monitor-incident" role="button" tabindex="0" data-monitor-incident="'+esc(row.id)+'"><div><strong>'+esc(row.title)+'</strong><small>'+esc(row.message)+'<br>آخر رصد: '+esc(monitorDate(row.last_seen_at))+' · مرات الرصد: '+Number(row.occurrences||1)+'</small></div><span class="lux-monitor-status '+(row.severity==='critical'?'error':'warning')+'">'+(row.state==='open'?'مفتوح':'تم الحل')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد حوادث مسجلة.</div>';
+    target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row lux-monitor-incident" role="button" tabindex="0" data-monitor-incident="'+esc(row.id)+'"><div><strong>'+esc(row.title)+'</strong><small>'+esc(row.message)+'<br>آخر رصد: '+esc(monitorDate(row.last_seen_at))+' · مرات الرصد: '+Number(row.occurrences||1)+' · اضغط للتفاصيل</small></div><span class="lux-monitor-status '+(row.severity==='critical'?'error':'warning')+'">'+(row.state==='open'?'مفتوح':'تم الحل')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد حوادث مسجلة.</div>';
   }
   async function monitorLoad(){
     try{
       const [checks,incidents]=await Promise.all([
         supabase.from('luxwear_monitor_checks').select('scope,component_key,component_label,status,summary,details,source,checked_at').order('checked_at',{ascending:false}).limit(250),
-        supabase.from('luxwear_monitor_incidents').select('id,scope,component_key,component_label,severity,title,message,state,first_seen_at,last_seen_at,occurrences').order('last_seen_at',{ascending:false}).limit(100)
+        supabase.from('luxwear_monitor_incidents').select('id,scope,component_key,component_label,severity,title,message,details,state,first_seen_at,last_seen_at,resolved_at,occurrences').order('last_seen_at',{ascending:false}).limit(100)
       ]);
       if(checks.error)throw checks.error;if(incidents.error)throw incidents.error;
       monitorState.admin=(checks.data||[]).filter(row=>row.scope==='admin');
@@ -1043,6 +1043,63 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       window.setTimeout(()=>buttons.forEach(button=>{button.disabled=false;button.textContent='فحص الآن';}),2500);
     }
   }
+
+  const monitorComponentDestinations={
+    customer_reviews:'surveys',care_guides:'care',store_hours:'hours',site_settings:'hours',
+    luxwear_content:'content',website_page_views:'visitors',website_events:'visitors',
+    followers_auto_snapshots:'followers',follower_snapshots:'followers',
+    followers_summary_rpc:'followers',admin_auth_rpc:'profile',
+    followers_sync_cron:'followers',prayer_auto_close_cron:'hours',
+    admin_dashboard_logic:'home',admin_dashboard_shell:'home',
+    admin_hours_logic:'hours',admin_editors_logic:'care',admin_store_logic:'store',
+    admin_profile_logic:'profile'
+  };
+  function monitorErrorType(row){
+    const d=row.details||{},key=(row.component_key||'').toLowerCase(),source=(row.source||'').toLowerCase();
+    if(d.sqlstate||/database|rpc|table|sql/.test(source)||/rpc|summary/.test(key))return 'خطأ قاعدة بيانات أو دالة SQL';
+    if(d.http_status!==undefined||/http|endpoint|page|script|logic|shell/.test(source)||/page|script|endpoint|logic|shell/.test(key))return 'خطأ اتصال HTTP أو تحميل ملف';
+    if(d.file||d.line||/browser|javascript/.test(source)||/browser|javascript/.test(key))return 'خطأ JavaScript في المتصفح';
+    if(/cron/.test(source)||/cron/.test(key)||d.job_id)return 'خطأ مهمة مجدولة';
+    return row.severity==='warning'?'تحذير تشغيلي':'خطأ في فحص المكوّن';
+  }
+  function monitorShowDetail(row,kind='check'){
+    const panel=$('luxMonitorDetail');if(!panel)return;
+    const d=row.details||{};
+    const cells=[
+      ['نوع الخطأ',monitorErrorType(row)],
+      ['القسم',row.scope==='admin'?'لوحة التحكم':'الموقع الرسمي'],
+      ['المكوّن',row.component_label||'—'],
+      ['المعرّف الفني',row.component_key||'—'],
+      ['مصدر الفحص',row.source||'غير محدد'],
+      ['الحالة',monitorStatusLabel[row.status]|| (row.state==='open'?'مفتوح':row.state==='resolved'?'تم الحل':'—')],
+      ['أول رصد',monitorDate(row.first_seen_at||row.checked_at)],
+      ['آخر رصد',monitorDate(row.last_seen_at||row.checked_at)],
+      ['عدد مرات الرصد',row.occurrences??'—'],
+      ['رمز HTTP',d.http_status??'غير متاح'],
+      ['SQLSTATE',d.sqlstate||'غير متاح'],
+      ['ملف الخطأ',d.file||d.url||d.table||'غير محدد'],
+      ['السطر / العمود',d.line?String(d.line)+(d.column?':'+d.column:''):'غير متاح'],
+      ['معرّف المهمة / الطلب',d.job_id??d.request_id??'غير متاح'],
+      ['وقت الطلب / الاستجابة',d.requested_at?monitorDate(d.requested_at):'غير متاح']
+    ];
+    $('luxMonitorDetailTitle').textContent=row.title||('تفاصيل: '+(row.component_label||'المكوّن'));
+    $('luxMonitorDetailSubtitle').textContent=(row.component_key||'')+' · '+(kind==='incident'?'سجل حادث':'نتيجة فحص');
+    $('luxMonitorDetailSummary').textContent=row.message||row.summary||'لم يتم تسجيل وصف إضافي لهذا الفحص.';
+    $('luxMonitorDetailGrid').innerHTML=cells.map(([label,value])=>'<div class="lux-monitor-detail-cell"><small>'+esc(label)+'</small><strong>'+esc(String(value??'—'))+'</strong></div>').join('');
+    $('luxMonitorDetailRaw').textContent=JSON.stringify({scope:row.scope,component_key:row.component_key,component_label:row.component_label,status:row.status,severity:row.severity,source:row.source,summary:row.summary,message:row.message,details:d,first_seen_at:row.first_seen_at,last_seen_at:row.last_seen_at,resolved_at:row.resolved_at,occurrences:row.occurrences},null,2);
+    panel.hidden=false;
+    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    panel.dataset.scope=row.scope||'admin';panel.dataset.componentKey=row.component_key||'';
+  }
+  $('luxMonitorDetailClose')?.addEventListener('click',()=>{const panel=$('luxMonitorDetail');if(panel)panel.hidden=true;});
+  $('luxMonitorDetailOpen')?.addEventListener('click',()=>{
+    const panel=$('luxMonitorDetail');if(!panel)return;
+    const scope=panel.dataset.scope,key=panel.dataset.componentKey;
+    const target=monitorComponentDestinations[key];
+    if(target)document.querySelector('#nav button[data-view="'+target+'"]')?.click();
+    else if(scope)alert('تم تحديد المكوّن: '+key+'، لكن لا يوجد رابط مباشر لقسمه داخل القائمة.');
+  });
+
   function monitorSelect(scope){
     document.querySelectorAll('#engagement [data-lux-report]').forEach(button=>button.classList.toggle('active',button.dataset.luxReport===scope));
     const website=document.querySelector('#engagement .engagement-shell');
@@ -1086,13 +1143,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const inAdmin=!!document.getElementById('engagement');
     if(!inAdmin)return;
     monitorReportClientError('admin','browser_runtime_error','أخطاء JavaScript في لوحة التحكم',
-      event.message||'JavaScript runtime error',{file:event.filename||'',line:event.lineno||0,column:event.colno||0});
+      event.message||'JavaScript runtime error',{file:event.filename||'',line:event.lineno||0,column:event.colno||0,stack:event.error?.stack||'',source_url:location.href});
   });
   window.addEventListener('unhandledrejection',event=>{
     if(!document.getElementById('engagement'))return;
     const reason=event.reason;
     monitorReportClientError('admin','browser_unhandled_rejection','أخطاء العمليات غير المعالجة',
-      reason?.message||String(reason||'Unhandled promise rejection'),{});
+      reason?.message||String(reason||'Unhandled promise rejection'),{stack:reason?.stack||'',source_url:location.href});
   });
   document.querySelector('#engagement [data-lux-report]')?.closest('.lux-report-tabs')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-lux-report]');if(button)monitorSelect(button.dataset.luxReport);
@@ -1106,22 +1163,20 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     monitorRenderChecks(scope);
   }));
   document.querySelector('#engagement')?.addEventListener('click',event=>{
-    const item=event.target.closest('[data-monitor-incident]');if(!item)return;
-    const row=monitorState.incidents.find(entry=>String(entry.id)===item.dataset.monitorIncident);if(!row)return;
-    const matching={
-      customer_reviews:'surveys',care_guides:'care',store_hours:'hours',site_settings:'hours',
-      luxwear_content:'content',website_page_views:'visitors',website_events:'visitors',
-      followers_auto_snapshots:'followers',follower_snapshots:'followers',
-      followers_summary_rpc:'followers',admin_auth_rpc:'profile',
-      followers_sync_cron:'followers',prayer_auto_close_cron:'hours',
-      admin_dashboard_logic:'home',admin_dashboard_shell:'home',
-      admin_hours_logic:'hours',admin_editors_logic:'care',admin_store_logic:'store',
-      admin_profile_logic:'profile'
-    };
-    const target=matching[row.component_key];
-    if(target)document.querySelector('#nav button[data-view="'+target+'"]')?.click();
-    else alert(row.message||row.title);
+    const checkItem=event.target.closest('[data-monitor-check]');
+    if(checkItem){
+      const scope=checkItem.dataset.monitorScope,key=checkItem.dataset.monitorCheck;
+      const row=(monitorState[scope]||[]).find(entry=>entry.component_key===key);
+      if(row)monitorShowDetail(row,'check');
+      return;
+    }
+    const incidentItem=event.target.closest('[data-monitor-incident]');
+    if(incidentItem){
+      const row=monitorState.incidents.find(entry=>String(entry.id)===incidentItem.dataset.monitorIncident);
+      if(row)monitorShowDetail(row,'incident');
+    }
   });
+
   // Extend the existing bell list with monitor incidents while preserving review notifications.
   const originalRenderNotifications=renderNotifications;
   renderNotifications=function(){
