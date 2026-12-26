@@ -1208,17 +1208,35 @@ button:focus:not(:focus-visible),
 #engagement .lux-monitor-row:focus{outline:1px solid #fff;outline-offset:2px}
 @media(max-width:600px){#engagement .lux-monitor-detail-grid{grid-template-columns:1fr}}
 </style>
+
+<style id="lux-monitor-admin-groups-final-layout">
+/* Admin monitoring only: compact summary and distinct navigable category rows. */
+#engagement #luxMonitorAdmin .lux-monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#engagement #luxMonitorAdmin .lux-monitor-kpi{padding:14px;border:1px solid rgba(184,138,114,.58);background:linear-gradient(145deg,#191615,#111);border-radius:11px}
+#engagement #luxMonitorAdmin .lux-monitor-gpi span{font-size:11px}
+#engagement #luxMonitorAdmin .lux-monitor-groups{grid-template-columns:1fr;gap:8px;margin:14px 0}
+#engagement #luxMonitorAdmin .lux-monitor-group{min-height:68px;display:grid;grid-template-columns:34px minmax(0,1fr) auto 12px;align-items:center;gap:10px;padding:11px 12px;text-align:right;border:1px solid #765541;background:#111;border-radius:10px}
+#engagement #luxMonitorAdmin .lux-monitor-group-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid #654b3a;border-radius:8px;color:#d9b39e;background:#211915;font-size:17px}
+#engagement #luxMonitorAdmin .lux-monitor-group-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+#engagement #luxMonitorAdmin .lux-monitor-group-copy strong{font-size:11px;color:#e8d7cc}
+#engagement #luxMonitorAdmin .lux-monitor-group-copy small{font-size:9px;color:#a99a91;line-height:1.5;background:none;padding:0;text-align:right}
+#engagement #luxMonitorAdmin .lux-monitor-group-count{min-width:27px;padding:5px 7px;border-radius:20px;background:#29201d;color:#e7c6b5;text-align:center;font-size:9px}
+#engagement #luxMonitorAdmin .lux-monitor-group-arrow{font-size:20px;color:#c49a83}
+#engagement #luxMonitorAdmin .lux-monitor-group.active{border-color:#fff;background:linear-gradient(120deg,#251c18,#141313);box-shadow:inset 0 0 0 1px #ffffff25}
+#engagement #luxMonitorAdmin .lux-monitor-group:active{transform:scale(.995)}
+@media(max-width:430px){#engagement #luxMonitorAdmin .lux-monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#engagement #luxMonitorAdmin .lux-monitor-group{grid-template-columns:30px minmax(0,1fr) auto 10px;padding:10px;gap:8px}}
+</style>
 <div class="lux-monitor-panel" id="luxMonitorAdmin" hidden>
  <div class="lux-monitor-head"><div><h2>مركز مراقبة لوحة التحكم</h2><div class="lux-monitor-muted">فحص قاعدة البيانات والصلاحيات والمهام المجدولة وملفات ووظائف الإدارة.</div></div><div class="lux-monitor-actions"><button class="lux-monitor-btn" type="button" data-monitor-refresh="admin">تحديث النتائج</button><button class="lux-monitor-btn" type="button" data-monitor-run>فحص الآن</button></div></div>
  <div class="lux-monitor-muted" id="luxMonitorAdminUpdated">لم يتم تحميل نتائج المراقبة بعد.</div>
  <div class="lux-monitor-kpis" id="luxMonitorAdminKpis"></div>
  <div class="lux-monitor-groups" data-monitor-groups="admin">
-  <button type="button" class="lux-monitor-group active" data-monitor-group="pages"><span>صفحات وأقسام لوحة التحكم</span><small data-group-count>—</small></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="database"><span>قاعدة البيانات</span><small data-group-count>—</small></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="browser"><span>الأخطاء البرمجية</span><small data-group-count>—</small></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span>الخدمات والعمليات</span><small data-group-count>—</small></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="security"><span>الأمان والصلاحيات</span><small data-group-count>—</small></button>
-  <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span>سجل الحوادث والتنبيهات</span><small data-group-count>—</small></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="pages"><span class="lux-monitor-group-icon">▦</span><span class="lux-monitor-group-copy"><strong>صفحات وأقسام لوحة التحكم</strong><small>فحص الصفحات والتحميل والتنقل والوظائف</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="database"><span class="lux-monitor-group-icon">▤</span><span class="lux-monitor-group-copy"><strong>قاعدة البيانات</strong><small>الاتصال والجداول والاستعلامات والصلاحيات</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="browser"><span class="lux-monitor-group-icon">⌘</span><span class="lux-monitor-group-copy"><strong>الأخطاء البرمجية</strong><small>JavaScript والملفات والطلبات وأخطاء المتصفح</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="services"><span class="lux-monitor-group-icon">⟳</span><span class="lux-monitor-group-copy"><strong>الخدمات والعمليات</strong><small>Edge Functions والمهام المجدولة والمزامنة</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="security"><span class="lux-monitor-group-icon">◇</span><span class="lux-monitor-group-copy"><strong>الأمان والصلاحيات</strong><small>المستخدمون والأدوار وسياسات الوصول</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
+  <button type="button" class="lux-monitor-group" data-monitor-group="incidents"><span class="lux-monitor-group-icon">◷</span><span class="lux-monitor-group-copy"><strong>سجل الحوادث والتنبيهات</strong><small>الأخطاء الحالية والسابقة وحالة معالجتها</small></span><small class="lux-monitor-group-count" data-group-count>—</small><span class="lux-monitor-group-arrow">‹</span></button>
  </div>
  <div data-monitor-checks-view="admin" hidden>
   <button type="button" class="lux-monitor-btn" data-monitor-back="admin">→ العودة إلى أقسام الفحص</button>
