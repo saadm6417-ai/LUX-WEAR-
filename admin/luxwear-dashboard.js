@@ -345,8 +345,8 @@ if (session) {
         '<span class="survey-person-bottom"><span class="survey-date">'+esc(date)+'</span><span class="survey-time">'+esc(time)+'</span></span></button>';
     }).join(''):'<div class="survey-empty">لا توجد استبيانات مطابقة لعملية البحث أو التصفية.</div>';
     const moreWrap=$('surveyMoreWrap'),moreButton=$('surveyMore');
-    if(moreWrap)moreWrap.hidden=filtered.length<=visible.length;
-    if(moreButton)moreButton.textContent='عرض المزيد ('+Math.min(5,filtered.length-visible.length)+')';
+    if(moreWrap)moreWrap.hidden=filtered.length<=5;
+    if(moreButton)moreButton.textContent=surveyVisibleCount>5&&visible.length>=filtered.length?'عرض أقل':'عرض المزيد ('+Math.min(5,filtered.length-visible.length)+')';
     table.querySelectorAll('[data-review-id]').forEach(button=>button.addEventListener('click',()=>{
       const record=records.find(item=>String(item.id)===button.dataset.reviewId);
       if(record)renderDetail(record);
@@ -396,7 +396,7 @@ if (session) {
   search?.addEventListener('input',resetSurveyList);
   from?.addEventListener('change',resetSurveyList);
   to?.addEventListener('change',resetSurveyList);
-  $('surveyMore')?.addEventListener('click',()=>{surveyVisibleCount+=5;render();});
+  $('surveyMore')?.addEventListener('click',()=>{const q=(search?.value||'').trim().toLowerCase();const start=from?.value?new Date(from.value+'T00:00:00'):null;const end=to?.value?new Date(new Date(to.value+'T00:00:00').getTime()+86400000):null;const total=records.filter(record=>{const text=(String(record.customer_name||'')+' '+String(record.phone||'')).toLowerCase();const date=new Date(record.created_at);const status=record.status||'pending';return (!q||text.includes(q))&&(!start||date>=start)&&(!end||date<end)&&(surveyStatusFilter==='all'||status===surveyStatusFilter);}).length;surveyVisibleCount=surveyVisibleCount>=total?5:surveyVisibleCount+5;render();});
   surveySection?.querySelector('#surveyStatusFilters')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-survey-status]');
     if(!button)return;
