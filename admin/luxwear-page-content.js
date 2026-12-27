@@ -106,6 +106,40 @@ if (session) {
   const rows=[['contact','قسم تواصل معنا','Contact section'],['follow','قسم تابعنا عبر','Follow us section'],['services','دليل الخدمات','Services guide'],['legal','روابط الشروط والخصوصية','Legal links']];
   $('pcmVisibility').innerHTML=rows.map(([key,ar,en])=>'<article class="pcm-record"><label class="pcm-toggle"><input type="checkbox" data-pcm-field="visibility.'+key+'" '+(model.visibility[key]?'checked':'')+'> '+ar+' <span style="opacity:.6">/ '+en+'</span></label></article>').join('');
  }
+ function validateBilingualFields(){
+  const pairs=[];
+  (model.pages||[]).forEach((x,i)=>{pairs.push(['pages.'+i+'.headingAr','pages.'+i+'.headingEn','عنوان '+(x.titleAr||'الصفحة')]);pairs.push(['pages.'+i+'.descriptionAr','pages.'+i+'.descriptionEn','وصف '+(x.titleAr||'الصفحة')]);});
+  (model.socialLinks||[]).forEach((x,i)=>{pairs.push(['socialLinks.'+i+'.nameAr','socialLinks.'+i+'.nameEn','اسم رابط '+(x.nameAr||x.key)]);pairs.push(['socialLinks.'+i+'.descriptionAr','socialLinks.'+i+'.descriptionEn','وصف رابط '+(x.nameAr||x.key)]);});
+  (model.serviceLinks||[]).forEach((x,i)=>pairs.push(['serviceLinks.'+i+'.nameAr','serviceLinks.'+i+'.nameEn','اسم خدمة '+(x.nameAr||x.key)]));
+  pairs.push(['policy.titleAr','policy.titleEn','عنوان سياسة الاستبدال']);
+  (model.policy.sections||[]).forEach((x,i)=>{pairs.push(['policy.sections.'+i+'.titleAr','policy.sections.'+i+'.titleEn','عنوان قسم السياسة '+(i+1)]);(x.items||[]).forEach((item,j)=>pairs.push(['policy.sections.'+i+'.items.'+j+'.ar','policy.sections.'+i+'.items.'+j+'.en','بند السياسة '+(i+1)+'-'+(j+1)]));});
+  for(const key of ['terms','privacy']){
+   const x=model.legalPages?.[key];if(!x)continue;
+   const label=key==='terms'?'شروط الاستخدام':'سياسة الخصوصية';
+   pairs.push(['legalPages.'+key+'.titleAr','legalPages.'+key+'.titleEn','عنوان '+label]);
+   pairs.push(['legalPages.'+key+'.introAr','legalPages.'+key+'.introEn','مقدمة '+label]);
+   (x.sections||[]).forEach((section,i)=>{pairs.push(['legalPages.'+key+'.sections.'+i+'.titleAr','legalPages.'+key+'.sections.'+i+'.titleEn','عنوان قسم '+label+' '+(i+1)]);pairs.push(['legalPages.'+key+'.sections.'+i+'.bodyAr','legalPages.'+key+'.sections.'+i+'.bodyEn','نص قسم '+label+' '+(i+1)]);});
+  }
+  for(const [arPath,enPath,label] of pairs){
+   const ar=String(arPath.split('.').reduce((o,k)=>o?.[k],model)??'').trim();
+   const en=String(enPath.split('.').reduce((o,k)=>o?.[k],model)??'').trim();
+   if(Boolean(ar)!==Boolean(en)){
+    const missing=ar?'الإنجليزية':'العربية';
+    notice('لا يمكن الحفظ: '+label+' يحتاج استكمال اللغة '+missing+'.');
+    const target=$('content').querySelector('[data-pcm-field="'+(ar?enPath:arPath)+'"]');
+    if(target){target.focus();target.scrollIntoView({behavior:'smooth',block:'center'});}
+    return false;
+   }
+  }
+  if(!validateBilingualFields())return;
+  for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){
+   if(item.visible&&(!String(item.nameAr||'').trim()||!String(item.nameEn||'').trim())){
+    notice('لا يمكن النشر: يجب كتابة اسم العنصر بالعربية والإنجليزية أو إخفاؤه.');
+    return false;
+   }
+  }
+  return true;
+ }
  function render(){
   renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();
   $('pcmPagesCount').textContent=model.pages.length;$('pcmSocialCount').textContent=model.socialLinks.length;$('pcmServicesCount').textContent=model.serviceLinks.length;
@@ -141,6 +175,12 @@ if (session) {
   }
   loaded=true;render();notice('تم تحميل المحتوى. عدّل الحقول ثم اضغط حفظ ونشر التعديلات.');
  }
+ $('content').addEventListener('click',event=>{
+  const tabButton=event.target.closest('[data-pcm-tab-open]');
+  if(tabButton){const target=document.querySelector('[data-pcm-tab="'+tabButton.dataset.pcmTabOpen+'"]');target?.click();return;}
+  const viewButton=event.target.closest('[data-pcm-open-view]');
+  if(viewButton){document.querySelector('#nav button[data-view="'+viewButton.dataset.pcmOpenView+'"]')?.click();}
+ });
  $('pcmSave').addEventListener('click',async()=>{
   if(!loaded){notice('لم يتم تحميل البيانات بعد؛ لم يتم الحفظ.');return;}
   for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){if(item.visible&&(!String(item.url||'').trim()||!validUrl(item.url))){notice('يوجد رابط ظاهر بدون URL. أضف الرابط أو أخفِ العنصر قبل الحفظ.');return;}}
