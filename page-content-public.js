@@ -5,7 +5,13 @@
  const applyLink=(node,item,social)=>{
   if(!node||!item)return;node.href=item.url||'#';node.hidden=item.visible===false;node.style.display=item.visible===false?'none':'';
   if(social){applyText(node.querySelector('.social-name'),item.nameAr,item.nameEn);applyText(node.querySelector('.social-desc'),item.descriptionAr,item.descriptionEn);node.setAttribute('aria-label',item.nameEn||item.nameAr||'LUX WEAR');}
-  else{const label=node.querySelector('.action-text');if(label)applyText(label,item.nameAr,item.nameEn);else applyText(node,item.nameAr,item.nameEn);}
+  else{
+   const label=node.querySelector('.action-text');
+   if(label){
+    const textTarget=label.matches('[data-ar][data-en]')?label:(label.querySelector('[data-ar][data-en]')||label);
+    applyText(textTarget,item.nameAr,item.nameEn);
+   }else applyText(node,item.nameAr,item.nameEn);
+  }
  };
  try{
   const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key',settingKey).maybeSingle();if(error||!data?.setting_value)return;
