@@ -49,14 +49,17 @@ if (session) {
  }
  function header(title,path,visible){return '<div class="pcm-record-head"><h4>'+esc(title)+'</h4><label class="pcm-toggle"><input type="checkbox" data-pcm-field="'+path+'" '+(visible?'checked':'')+'> ظاهر على الموقع</label></div>';}
  function renderPages(){
-  $('pcmPages').innerHTML=model.pages.map((x,i)=>'<article class="pcm-record">'+header(x.titleAr+' / '+x.titleEn,'pages.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
+  const independentViews=new Set(['hours','care']);
+  $('pcmPages').innerHTML=model.pages.map((x,i)=>({item:x,index:i})).filter(({item})=>!independentViews.has(item.key)).map(({item:x,index:i})=>'<article class="pcm-record">'+header(x.titleAr+' / '+x.titleEn,'pages.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
    field('العنوان بالعربية','pages.'+i+'.headingAr',x.headingAr)+field('Title in English','pages.'+i+'.headingEn',x.headingEn)+
    field('الوصف بالعربية','pages.'+i+'.descriptionAr',x.descriptionAr,'textarea')+field('Description in English','pages.'+i+'.descriptionEn',x.descriptionEn,'textarea')+
    '</div></article>').join('');
  }
  function renderLinks(target,list,path){
   const addButton=path==='serviceLinks'?'<button type="button" class="btn" data-pcm-add-service>＋ إضافة رابط خدمة</button>':'';
-  $(target).innerHTML=addButton+list.map((x,i)=>'<article class="pcm-record">'+header((x.nameAr||'')+' / '+(x.nameEn||''),path+'.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
+  const independentViews=new Set(['hours','care']);
+  const visibleItems=list.map((item,index)=>({item,index})).filter(({item})=>path!=='serviceLinks'||!independentViews.has(item.key));
+  $(target).innerHTML=addButton+visibleItems.map(({item:x,index:i})=>'<article class="pcm-record">'+header((x.nameAr||'')+' / '+(x.nameEn||''),path+'.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
    field('الاسم بالعربية',path+'.'+i+'.nameAr',x.nameAr)+field('Name in English',path+'.'+i+'.nameEn',x.nameEn)+
    field('الوصف بالعربية',path+'.'+i+'.descriptionAr',x.descriptionAr||'','textarea')+field('Description in English',path+'.'+i+'.descriptionEn',x.descriptionEn||'','textarea')+
    field('الرابط URL',path+'.'+i+'.url',x.url,'input',true)+'</div></article>').join('');
