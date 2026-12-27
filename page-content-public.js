@@ -25,7 +25,15 @@
     const grid=document.querySelector('[data-cms-section="services"] .grid');
     if(grid){node=document.createElement('a');node.className='action-card';node.dataset.cmsLink=item.key;node.innerHTML='<span class="action-icon" aria-hidden="true">↗</span><span class="action-text"></span><span class="action-arrow" aria-hidden="true">›</span>';grid.appendChild(node);}
    }
-   applyLink(node,item,false);
+   if(item.key==='hours'&&node){
+    node.href=item.url||'#';
+    node.hidden=item.visible===false;
+    node.style.display=item.visible===false?'none':'';
+    applyText(node.querySelector('.hours-title'),item.nameAr,item.nameEn);
+    applyText(node.querySelector('.hours-info small'),page?.descriptionAr||'ساعات استقبال العملاء',page?.descriptionEn||'Customer service hours');
+   }else{
+    applyLink(node,item,false);
+   }
   });
   const v=config.visibility||{};
   for(const [key,selector] of Object.entries({contact:'[data-cms-section="contact"]',follow:'[data-cms-section="follow"]',services:'[data-cms-section="services"]',legal:'[data-cms-section="legal"]'})){const node=document.querySelector(selector);if(node)node.hidden=v[key]===false;}
