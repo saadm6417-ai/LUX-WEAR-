@@ -186,6 +186,8 @@ if (session) {
   loaded=true;render();notice('تم تحميل المحتوى. عدّل الحقول ثم اضغط حفظ ونشر التعديلات.');
  }
  $('content').addEventListener('click',event=>{
+  const sideButton=event.target.closest('.pcm-side button');
+  if(sideButton){$('content').querySelectorAll('.pcm-side button').forEach(x=>x.classList.toggle('active',x===sideButton));}
   const tabButton=event.target.closest('[data-pcm-tab-open]');
   if(tabButton){const target=document.querySelector('[data-pcm-tab="'+tabButton.dataset.pcmTabOpen+'"]');target?.click();return;}
   const viewButton=event.target.closest('[data-pcm-open-view]');
