@@ -696,13 +696,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     }
     const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
-    function setFollowersMonthToDate(){
-      const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
-      if(followersFromInput)followersFromInput.value=localDateValue(first);
-      if(followersToInput)followersToInput.value=localDateValue(today);
+    function setFollowersToday(){
+      const today=new Date(),value=localDateValue(today);
+      if(followersFromInput)followersFromInput.value=value;
+      if(followersToInput)followersToInput.value=value;
     }
-    setFollowersMonthToDate();
-    document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
+    setFollowersToday();
+    document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersToday);
     let autoFollowersLoading=false;
     let autoPeriodNet=null;
     let platformStatus={};
