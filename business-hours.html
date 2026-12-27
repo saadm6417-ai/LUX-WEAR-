@@ -56,12 +56,53 @@ function updateStatus(){if(Object.keys(weeklyHours).length!==7)return;const now=
 cards.forEach(c=>{const day=Number(c.dataset.day),isToday=day===today,showToday=advancedHours?.settings?.highlightToday!==false,cardDate=new Date(now);cardDate.setHours(12,0,0,0);cardDate.setDate(cardDate.getDate()+((day-today+7)%7));const cardSpecial=specialForDate(cardDate),cardHours=advancedHours?.weekly?.[day],cardClosed=periodsForDate(cardDate).length===0,visuallyClosed=cardClosed||(isToday&&!result.open),time=c.querySelector('.time'),b=c.querySelector('.status');c.classList.toggle('today',isToday&&showToday);c.classList.toggle('closed-day',visuallyClosed);b.className='status hidden-status';b.textContent='';if(cardClosed){const reason=cardSpecial?.type==='closed'?localizedClosureReason(cardSpecial,lang==='ar'?'إجازة':'Holiday'):localizedClosureReason(cardHours,lang==='ar'?'إجازة':'Closed');if(!isToday||(!manualClosureInRange&&!prayerClosureInRange))time.textContent=reason;b.className='status closed';b.textContent=words[lang].isClosed}if(!isToday)return;b.className='status';if(manualClosureInRange||prayerClosureInRange){if(prayerClosureInRange&&prayerEnd&&Number.isFinite(prayerEnd.getTime())){const remaining=Math.max(0,Math.ceil((prayerEnd.getTime()-now.getTime())/1000)),countdown=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');time.textContent=lang==='ar'?'مغلق للصلاة – سنعود بعد ('+countdown+')':'Closed for prayer – back in ('+countdown+')'}else{const returnAt=closureEnd&&Number.isFinite(closureEnd.getTime())?closureEnd:null;if(returnAt){const dateText=returnAt.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}),timeText=returnAt.toLocaleTimeString(lang==='ar'?'ar-EG':'en-GB',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});time.textContent=lang==='ar'?'نسعد باستقبالكم بدءًا من '+dateText+' الساعة '+timeText:'We’ll be happy to welcome you from '+dateText+' at '+timeText}else time.textContent=lang==='ar'?'سيتم الإعلان عن موعد عودتنا قريبًا':'Our reopening time will be announced soon'}b.className='status closed';b.textContent=words[lang].isClosed}else if(specialClosureToday){time.textContent=localizedClosureReason(todaySpecial,lang==='ar'?'إجازة':'Holiday');b.className='status closed';b.textContent=words[lang].isClosed}else if(!result.open){b.className='status closed';b.textContent=words[lang].isClosed}else if(result.until<=60){b.className='status soon';b.textContent=(custom.soon||words[lang].closing)+' '+formatTime(minute+result.until)}else{b.className='status';b.textContent=words[lang].isOpen}});
 if(specialClosureToday&&!manualClosureInRange&&!prayerClosureInRange){const reopening=formatReopenDate(nextOpeningDateAfter(todaySpecial));mainStatus.classList.add('closed');mainStatus.textContent=lang==='ar'?'المتجر مغلق الآن، نسعد باستقبالكم بدءًا من '+reopening:'The store is currently closed. We look forward to welcoming you from '+reopening}else{mainStatus.classList.toggle('closed',!result.open);mainStatus.textContent=prayerClosureInRange?(lang==='ar'?'مغلق للصلاة، فلتكن معانا':'Closed for prayer, stay with us'):result.open?openText:closedText}}
 async function loadPrayerRuntime(){if(!window.luxwearSupabase)return;try{const [settings,runtime]=await Promise.all([window.luxwearSupabase.from('site_settings').select('setting_value').eq('setting_key','store_hours_prayer').maybeSingle(),window.luxwearSupabase.from('site_settings').select('setting_value').eq('setting_key','store_hours_prayer_runtime').maybeSingle()]);if(!settings.error&&settings.data?.setting_value){const raw=settings.data.setting_value;prayerSettings=typeof raw==='string'?JSON.parse(raw):raw}if(!runtime.error&&runtime.data?.setting_value){const raw=runtime.data.setting_value;prayerRuntime=typeof raw==='string'?JSON.parse(raw):raw}else prayerRuntime=null}catch(error){console.warn('Prayer runtime unavailable:',error)}}
-async function loadHours(){try{if(!window.luxwearSupabase)throw new Error('Supabase client unavailable');const {data,error}=await window.luxwearSupabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time');if(error)throw error;if(!data||data.length!==7)throw new Error('Expected seven business-hour records');const loaded={};for(const row of data){loaded[Number(row.day_of_week)]={open:toMinutes(row.open_time),close:toMinutes(row.close_time),openText:String(row.open_time||'').slice(0,5),closeText:String(row.close_time||'').slice(0,5),is_closed:!!row.is_closed}}for(let d=0;d<7;d++){if(!loaded[d])throw new Error('Missing day '+d)}weeklyHours=loaded;
-try{const settings=await window.luxwearSupabase.from('site_settings').select('setting_value').eq('setting_key','store_hours_advanced').maybeSingle();if(!settings.error&&settings.data?.setting_value){const parsed=JSON.parse(settings.data.setting_value);if(Array.isArray(parsed.weekly)&&parsed.weekly.length===7)advancedHours=parsed}}catch(settingsError){console.warn('Advanced business-hours settings unavailable; using weekly hours.',settingsError)}
-renderLanguage();loadPrayerRuntime().then(()=>updateStatus()).catch(error=>console.warn('Prayer runtime refresh deferred:',error))}catch(error){console.error('Unable to load business hours from Supabase:',error);mainStatus.classList.add('closed');mainStatus.textContent=lang==='ar'?'تعذر تحميل مواعيد العمل حاليًا. يرجى المحاولة لاحقًا.':'Business hours are temporarily unavailable.'}}
+function parseClockLabel(value){
+ const m=String(value||'').match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)/i);if(!m)return null;
+ let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;
+ return {minutes:h*60+Number(m[2]),text:String(h).padStart(2,'0')+':'+m[2]};
+}
+function fallbackHoursFromMarkup(){
+ const cached=localStorage.getItem('luxwear_business_hours_cache_v1');
+ if(cached){try{const saved=JSON.parse(cached);if(saved?.weekly&&Object.keys(saved.weekly).length===7){weeklyHours=saved.weekly;advancedHours=saved.advanced||null;return true}}catch(_){}}
+ const restored={};
+ cards.forEach(card=>{
+  const day=Number(card.dataset.day),label=card.querySelector('.time')?.textContent||'';
+  const parts=label.split(/[–-]/);if(parts.length!==2)return;
+  const open=parseClockLabel(parts[0]),close=parseClockLabel(parts[1]);if(!open||!close)return;
+  restored[day]={open:open.minutes,close:close.minutes,openText:open.text,closeText:close.text,is_closed:false};
+ });
+ if(Object.keys(restored).length!==7)return false;
+ weeklyHours=restored;advancedHours=null;return true;
+}
+async function loadHours(){
+ try{
+  if(!window.luxwearSupabase)throw new Error('Supabase client unavailable');
+  const {data,error}=await window.luxwearSupabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time');
+  if(error)throw error;if(!data||data.length!==7)throw new Error('Expected seven business-hour records');
+  const loaded={};for(const row of data){loaded[Number(row.day_of_week)]={open:toMinutes(row.open_time),close:toMinutes(row.close_time),openText:String(row.open_time||'').slice(0,5),closeText:String(row.close_time||'').slice(0,5),is_closed:!!row.is_closed}}
+  for(let d=0;d<7;d++){if(!loaded[d])throw new Error('Missing day '+d)}
+  weeklyHours=loaded;
+  try{const settings=await window.luxwearSupabase.from('site_settings').select('setting_value').eq('setting_key','store_hours_advanced').maybeSingle();if(!settings.error&&settings.data?.setting_value){const parsed=JSON.parse(settings.data.setting_value);if(Array.isArray(parsed.weekly)&&parsed.weekly.length===7)advancedHours=parsed}}catch(settingsError){console.warn('Advanced business-hours settings unavailable; using weekly hours.',settingsError)}
+  localStorage.setItem('luxwear_business_hours_cache_v1',JSON.stringify({weekly:weeklyHours,advanced:advancedHours,savedAt:Date.now()}));
+  renderLanguage();
+  loadPrayerRuntime().then(()=>updateStatus()).catch(error=>console.warn('Prayer runtime refresh deferred:',error));
+  return true;
+ }catch(error){
+  console.error('Unable to load business hours from Supabase:',error);
+  if(fallbackHoursFromMarkup()){
+   renderLanguage();
+   mainStatus.classList.add('closed');
+   mainStatus.textContent=lang==='ar'?'تعذر الاتصال لتأكيد حالة المتجر. المواعيد المعروضة نسخة احتياطية وقد لا تشمل التعديلات الأخيرة.':'Unable to confirm the store status. Backup hours are shown and may not include the latest changes.';
+  }else{
+   mainStatus.classList.add('closed');
+   mainStatus.textContent=lang==='ar'?'تعذر تحميل مواعيد العمل حاليًا. يرجى المحاولة لاحقًا.':'Business hours are temporarily unavailable.';
+  }
+  return false;
+ }
+}
 document.getElementById('language').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('luxwear_language',lang);renderLanguage()});
 renderLanguage();mainStatus.textContent=words[lang].loading;
-await loadHours();if(Object.keys(weeklyHours).length===7&&advancedHours?.settings?.autoRefresh!==false)setInterval(loadHours,30000);setInterval(async()=>{await loadPrayerRuntime();updateStatus()},30000);setInterval(updateStatus,1000);
+await loadHours();setInterval(()=>{if(Object.keys(weeklyHours).length===7)updateStatus()},1000);setInterval(loadHours,300000);
 })();
 </script><script src="./website-analytics.js?v=20261212-performance"></script>
 </body></html>
