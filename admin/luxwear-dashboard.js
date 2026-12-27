@@ -696,21 +696,21 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     }
     const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
-    function setFollowersToday(){
-      const today=new Date(),value=localDateValue(today);
-      if(followersFromInput)followersFromInput.value=value;
-      if(followersToInput)followersToInput.value=value;
+    function setFollowersMonthToDate(){
+      const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
+      if(followersFromInput)followersFromInput.value=localDateValue(first);
+      if(followersToInput)followersToInput.value=localDateValue(today);
     }
-    setFollowersToday();
-    document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersToday);
+    setFollowersMonthToDate();
+    document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
     let autoFollowersLoading=false;
     let autoPeriodNet=null;
     let platformStatus={};
     async function loadAutoPeriodNet(){
-      const from=$('followersFrom')?.value,to=$('followersTo')?.value;
-      const start=from?new Date(from+'T00:00:00'):null;
-      const end=to?new Date(to+'T00:00:00'):null;
-      if(end)end.setDate(end.getDate()+1);
+      const today=new Date();
+      const start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+      const end=new Date(start);
+      end.setDate(end.getDate()+1);
       const totals={facebook:0,instagram:0,tiktok:0,whatsapp:0};
       let offset=0;
       while(true){
