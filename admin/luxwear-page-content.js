@@ -193,6 +193,7 @@ if (session) {
  });
  $('pcmSave').addEventListener('click',async()=>{
   if(!loaded){notice('لم يتم تحميل البيانات بعد؛ لم يتم الحفظ.');return;}
+  if(!validateBilingualFields())return;
   for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){if(item.visible&&(!String(item.url||'').trim()||!validUrl(item.url))){notice('يوجد رابط ظاهر بدون URL. أضف الرابط أو أخفِ العنصر قبل الحفظ.');return;}}
   if(!window.confirm('هل تريد حفظ ونشر تعديلات محتويات الصفحات والروابط والسياسات على الموقع؟'))return;
   const button=$('pcmSave');button.disabled=true;button.textContent='جارٍ الحفظ...';
