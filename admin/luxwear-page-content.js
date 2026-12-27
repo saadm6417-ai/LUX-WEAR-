@@ -34,6 +34,7 @@ if (session) {
   ],
   policy:{titleAr:'سياسة الاستبدال والاسترجاع والضمان',titleEn:'Exchange, Returns & Warranty Policy',sections:[]},
   legalPages:{terms:{titleAr:'شروط الاستخدام',titleEn:'Terms of Service',introAr:'',introEn:'',sections:[],visible:true},privacy:{titleAr:'سياسة الخصوصية',titleEn:'Privacy Policy',introAr:'',introEn:'',sections:[],visible:true}},
+  footer:{thankYouAr:'شكراً لاختيارك',thankYouEn:'Thank you for choosing us',serviceAr:'نسعد بخدمتك دائماً',serviceEn:'We are always happy to serve you',tagline:'ELEGANCE IN EVERY DETAIL',copyrightAr:'جميع الحقوق محفوظة © 2026 LUX WEAR',copyrightEn:'© 2026 LUX WEAR. All Rights Reserved.'},
   visibility:{contact:true,follow:true,services:true,legal:true}
  };
  let model=JSON.parse(JSON.stringify(defaults)), loaded=false;
@@ -102,6 +103,15 @@ if (session) {
     field('Item '+(j+1)+' in English','policy.sections.'+i+'.items.'+j+'.en',item.en,'textarea')+'</div>').join('')+
     '<button type="button" class="btn" data-pcm-add-policy-item="'+i+'">＋ إضافة بند للقسم</button></section>').join('');
  }
+ function renderFooter(){
+  const f=model.footer||{};
+  $('pcmFooter').innerHTML='<article class="pcm-record"><div class="pcm-fields">'+
+   field('رسالة الشكر بالعربية','footer.thankYouAr',f.thankYouAr||'')+field('Thank-you message in English','footer.thankYouEn',f.thankYouEn||'')+
+   field('رسالة الخدمة بالعربية','footer.serviceAr',f.serviceAr||'')+field('Service message in English','footer.serviceEn',f.serviceEn||'')+
+   field('العبارة التعريفية','footer.tagline',f.tagline||'','input',true)+
+   field('حقوق النشر بالعربية','footer.copyrightAr',f.copyrightAr||'','textarea')+field('Copyright in English','footer.copyrightEn',f.copyrightEn||'','textarea')+
+   '</div></article>';
+ }
  function renderVisibility(){
   const rows=[['contact','قسم تواصل معنا','Contact section'],['follow','قسم تابعنا عبر','Follow us section'],['services','دليل الخدمات','Services guide'],['legal','روابط الشروط والخصوصية','Legal links']];
   $('pcmVisibility').innerHTML=rows.map(([key,ar,en])=>'<article class="pcm-record"><label class="pcm-toggle"><input type="checkbox" data-pcm-field="visibility.'+key+'" '+(model.visibility[key]?'checked':'')+'> '+ar+' <span style="opacity:.6">/ '+en+'</span></label></article>').join('');
@@ -112,6 +122,7 @@ if (session) {
   (model.socialLinks||[]).forEach((x,i)=>{pairs.push(['socialLinks.'+i+'.nameAr','socialLinks.'+i+'.nameEn','اسم رابط '+(x.nameAr||x.key)]);pairs.push(['socialLinks.'+i+'.descriptionAr','socialLinks.'+i+'.descriptionEn','وصف رابط '+(x.nameAr||x.key)]);});
   (model.serviceLinks||[]).forEach((x,i)=>pairs.push(['serviceLinks.'+i+'.nameAr','serviceLinks.'+i+'.nameEn','اسم خدمة '+(x.nameAr||x.key)]));
   pairs.push(['policy.titleAr','policy.titleEn','عنوان سياسة الاستبدال']);
+  pairs.push(['footer.thankYouAr','footer.thankYouEn','رسالة الشكر في التذييل']);pairs.push(['footer.serviceAr','footer.serviceEn','رسالة الخدمة في التذييل']);pairs.push(['footer.copyrightAr','footer.copyrightEn','حقوق النشر في التذييل']);
   (model.policy.sections||[]).forEach((x,i)=>{pairs.push(['policy.sections.'+i+'.titleAr','policy.sections.'+i+'.titleEn','عنوان قسم السياسة '+(i+1)]);(x.items||[]).forEach((item,j)=>pairs.push(['policy.sections.'+i+'.items.'+j+'.ar','policy.sections.'+i+'.items.'+j+'.en','بند السياسة '+(i+1)+'-'+(j+1)]));});
   for(const key of ['terms','privacy']){
    const x=model.legalPages?.[key];if(!x)continue;
@@ -131,7 +142,6 @@ if (session) {
     return false;
    }
   }
-  if(!validateBilingualFields())return;
   for(const list of [model.socialLinks,model.serviceLinks])for(const item of list){
    if(item.visible&&(!String(item.nameAr||'').trim()||!String(item.nameEn||'').trim())){
     notice('لا يمكن النشر: يجب كتابة اسم العنصر بالعربية والإنجليزية أو إخفاؤه.');
@@ -141,7 +151,7 @@ if (session) {
   return true;
  }
  function render(){
-  renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();
+  renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();renderFooter();
   $('pcmPagesCount').textContent=model.pages.length;$('pcmSocialCount').textContent=model.socialLinks.length;$('pcmServicesCount').textContent=model.serviceLinks.length;
   $('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);
  }
@@ -170,7 +180,7 @@ if (session) {
   if(error){notice('تعذر قراءة إعدادات المحتوى: '+error.message);console.error(error);render();return;}
   if(data?.setting_value){
    try{const saved=typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value;
-    model={...model,...saved,pages:saved.pages||model.pages,socialLinks:saved.socialLinks||model.socialLinks,serviceLinks:saved.serviceLinks||model.serviceLinks,policy:saved.policy||model.policy,legalPages:{...model.legalPages,...(saved.legalPages||{}),terms:{...model.legalPages.terms,...(saved.legalPages?.terms||{})},privacy:{...model.legalPages.privacy,...(saved.legalPages?.privacy||{})}},visibility:{...model.visibility,...saved.visibility}};
+    model={...model,...saved,pages:saved.pages||model.pages,socialLinks:saved.socialLinks||model.socialLinks,serviceLinks:saved.serviceLinks||model.serviceLinks,policy:saved.policy||model.policy,legalPages:{...model.legalPages,...(saved.legalPages||{}),terms:{...model.legalPages.terms,...(saved.legalPages?.terms||{})},privacy:{...model.legalPages.privacy,...(saved.legalPages?.privacy||{})}},visibility:{...model.visibility,...saved.visibility},footer:{...model.footer,...(saved.footer||{})}};
    }catch(error){notice('الإعدادات المحفوظة غير صالحة؛ لم يتم تغييرها.');console.error(error);render();return;}
   }
   loaded=true;render();notice('تم تحميل المحتوى. عدّل الحقول ثم اضغط حفظ ونشر التعديلات.');
