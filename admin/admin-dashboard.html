@@ -893,7 +893,7 @@ button:focus:not(:focus-visible),
 #content .pcm-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:8px;margin-bottom:8px}
 #content .pcm-tabs button{white-space:nowrap;background:#151313;border:1px solid var(--line);color:#c5b8b2;border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer}
 #content .pcm-tabs button.active{background:#392a27;color:#f3d3c7;border-color:var(--rose)}
-#content .pcm-panel{display:none}#content .pcm-panel.active{display:block}
+#content .pcm-panel{display:none}#content .pcm-panel.active{display:block}#content .pcm-panel[hidden]{display:none!important}
 #content .pcm-welcome{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#151211}
 #content .pcm-welcome>b{width:34px;height:34px;display:grid;place-items:center;border:1px solid #75574e;border-radius:9px;color:var(--rose)}
 #content .pcm-welcome strong{font-size:12px;color:#f0dfd8}#content .pcm-welcome p{margin:5px 0 0;color:#b5a6a0;font-size:10px;line-height:1.8}
@@ -1331,9 +1331,9 @@ button:focus:not(:focus-visible),
    <aside class="pcm-side"><div class="pcm-nav-label">إدارة الموقع الرسمي</div>
     <button class="active" type="button" data-pcm-tab="overview"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>الصفحة الرئيسية</button>
     <button type="button" data-pcm-tab-open="content"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg></span>الصفحات والنصوص</button>
-    <button type="button" data-pcm-tab-open="elements"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span>تواصل معنا</button>
-    <button type="button" data-pcm-tab-open="elements"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 8 0M12 8v8M8.5 16h7"/></svg></span>روابط التواصل</button>
-    <button type="button" data-pcm-tab-open="elements"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span>دليل الخدمات</button>
+    <button type="button" data-pcm-tab-open="contact"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span>تواصل معنا</button>
+    <button type="button" data-pcm-tab-open="follow"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 8 0M12 8v8M8.5 16h7"/></svg></span>روابط التواصل</button>
+    <button type="button" data-pcm-tab-open="services"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span>دليل الخدمات</button>
     <button type="button" data-pcm-open-view="hours"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>مواعيد العمل</button>
     <button type="button" data-pcm-tab-open="policy"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>السياسات والضمان</button>
     <button type="button" data-pcm-tab-open="footer"><span class="pcm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>الفوتر والتذييل</button>
@@ -1345,7 +1345,7 @@ button:focus:not(:focus-visible),
     <div class="pcm-stats">
      <article><b id="pcmPagesCount">—</b><span>الصفحات والنصوص</span></article><article><b id="pcmSocialCount">—</b><span>روابط التواصل</span></article><article><b id="pcmServicesCount">—</b><span>روابط الخدمات</span></article>
     </div>
-    <div class="pcm-tabs" role="tablist"><button class="active" type="button" data-pcm-tab="overview">نظرة عامة</button><button type="button" data-pcm-tab="content">المحتوى والنصوص</button><button type="button" data-pcm-tab="policy">السياسات والضمان</button><button type="button" data-pcm-tab="elements">العناصر والروابط</button><button type="button" data-pcm-tab="visibility">الظهور والترتيب</button><button type="button" data-pcm-tab="footer">الفوتر والتذييل</button><button type="button" data-pcm-tab="meta">إعدادات عامة</button></div>
+    <div class="pcm-tabs" role="tablist"><button class="active" type="button" data-pcm-tab="overview">نظرة عامة</button><button type="button" data-pcm-tab="content">الصفحات والنصوص</button><button type="button" data-pcm-tab="contact">تواصل معنا</button><button type="button" data-pcm-tab="follow">روابط التواصل</button><button type="button" data-pcm-tab="services">دليل الخدمات</button><button type="button" data-pcm-tab="policy">السياسات والضمان</button><button type="button" data-pcm-tab="visibility">الظهور والترتيب</button><button type="button" data-pcm-tab="footer">الفوتر والتذييل</button><button type="button" data-pcm-tab="meta">إعدادات عامة</button></div>
     <div class="notice" id="pcmNotice">جارٍ تحميل إعدادات المحتوى...</div>
     <div class="pcm-panel active" data-pcm-panel="overview">
      <div class="pcm-welcome"><b>✦</b><div><strong>كل محتوى الموقع في مكان واحد</strong><p>اختَر الجزء الذي تريد تعديله. كل عنصر يُدار بشكل مستقل للحفاظ على تصميمه ووظائفه.</p></div></div>
@@ -1361,7 +1361,9 @@ button:focus:not(:focus-visible),
      <div class="pcm-safe"><b>حماية مكونات الموقع</b><span>تعديل العناوين والأوصاف لا يستبدل الأيقونات أو حالة المتجر أو المواعيد الديناميكية. إعدادات المواعيد والعناية تبقى في أقسامها المستقلة.</span></div>
     </div>
     <div class="pcm-panel" data-pcm-panel="content"><div class="pcm-section-title"><strong>الصفحات والنصوص</strong><small>العربية والإنجليزية</small></div><div id="pcmPages" class="pcm-records"></div><div class="pcm-section-title"><strong>الشروط والخصوصية</strong></div><div id="pcmLegalPages" class="pcm-records"></div></div><div class="pcm-panel" data-pcm-panel="policy"><div class="pcm-section-title"><strong>سياسة الاستبدال والاسترجاع والضمان</strong><small>إدارة محتوى السياسة فقط</small></div><div id="pcmPolicy"></div></div>
-    <div class="pcm-panel" data-pcm-panel="elements"><div class="pcm-section-title"><strong>روابط التواصل الاجتماعي</strong><small>الأسماء والأوصاف والروابط</small></div><div id="pcmSocial" class="pcm-records"></div><div class="pcm-section-title"><strong>دليل الخدمات والروابط</strong><small>كل بطاقة بشكل مستقل</small></div><div id="pcmServices" class="pcm-records"></div></div>
+    <div class="pcm-panel" data-pcm-panel="contact"><div class="pcm-section-title"><strong>وسائل التواصل المباشر</strong><small>الوسائل المخصصة لاستقبال رسائل العملاء</small></div><div id="pcmContact" class="pcm-records"></div></div>
+    <div class="pcm-panel" data-pcm-panel="follow"><div class="pcm-section-title"><strong>روابط متابعة حسابات LUX WEAR</strong><small>الحسابات والقنوات الاجتماعية</small></div><div id="pcmSocial" class="pcm-records"></div></div>
+    <div class="pcm-panel" data-pcm-panel="services"><div class="pcm-section-title"><strong>دليل الخدمات والروابط</strong><small>كل خدمة ورابط بشكل مستقل</small></div><div id="pcmServices" class="pcm-records"></div></div>
     <div class="pcm-panel" data-pcm-panel="visibility"><div class="pcm-section-title"><strong>الظهور والنشر</strong><small>إخفاء أو إظهار دون حذف المحتوى</small></div><div id="pcmVisibility" class="pcm-records"></div></div>
     <div class="pcm-panel" data-pcm-panel="footer"><div class="pcm-section-title"><strong>الفوتر والتذييل</strong><small>المحتوى الظاهر أسفل الموقع</small></div><div id="pcmFooter" class="pcm-records"></div></div>
     <div class="pcm-panel" data-pcm-panel="meta"><div class="pcm-section-title"><strong>إعدادات عامة</strong><small>الإعدادات التقنية المحفوظة</small></div><div id="settingsRows"></div><div class="notice" id="settingsNotice"></div></div>
@@ -2177,7 +2179,7 @@ document.addEventListener('pointerdown',event=>{
 #content .pcm-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 1px 13px;margin-bottom:14px;scrollbar-width:thin}
 #content .pcm-tabs button{flex:0 0 auto;border:1px solid var(--pcm-line);background:#211b1d;color:#c9b8b3;border-radius:10px;padding:10px 14px;font:inherit;font-size:11px;cursor:pointer}
 #content .pcm-tabs button.active{background:linear-gradient(135deg,#d8b4a7,#9f766e);color:#211718;border-color:#d8b4a7;font-weight:700}
-#content .pcm-panel{display:none}#content .pcm-panel.active{display:block}
+#content .pcm-panel{display:none}#content .pcm-panel.active{display:block}#content .pcm-panel[hidden]{display:none!important}
 #content .pcm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
 #content .pcm-stats .card{padding:17px;border:1px solid var(--pcm-line);background:linear-gradient(145deg,#292124,#1a1719);display:flex;flex-direction:column;gap:6px}
 #content .pcm-stats small{color:#c7a9a2;font-size:11px}#content .pcm-stats strong{font:600 25px Georgia,serif;color:#f1d8cc}#content .pcm-stats span{font-size:10px;color:#a99a98}
