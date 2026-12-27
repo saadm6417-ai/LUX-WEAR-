@@ -162,24 +162,58 @@ if (session) {
   $('pcmPagesCount').textContent=model.pages.length;$('pcmSocialCount').textContent=model.socialLinks.length;$('pcmServicesCount').textContent=model.serviceLinks.length;
   $('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);
  }
+ const subnavConfig={
+  content:[['pages','الصفحات والنصوص'],['legal','الشروط والخصوصية']],
+  contact:[['text','بيانات التواصل'],['links','وسائل الاتصال'],['visibility','الظهور']],
+  follow:[['text','بيانات الحسابات'],['links','روابط الحسابات'],['visibility','الظهور']],
+  services:[['text','النصوص والبيانات'],['links','الروابط'],['visibility','الظهور']],
+  policy:[['titles','العناوين والأقسام'],['clauses','بنود السياسة']],
+  footer:[['messages','الرسائل'],['tagline','العبارة التعريفية'],['copyright','حقوق النشر']],
+  visibility:[['visibility','إعدادات الظهور']],
+  meta:[['settings','الإعدادات العامة']]
+ };
+ let activeMain='overview',activeSub='';
+ function prepareSubparts(key){
+  const panel=$('content').querySelector('[data-pcm-panel="'+key+'"]');
+  if(!panel)return;
+  panel.querySelectorAll('.pcm-field').forEach(field=>{
+   const path=field.querySelector('[data-pcm-field]')?.dataset.pcmField||'';
+   let part='text';
+   if(/\.url$/.test(path))part='links';
+   if(path.startsWith('footer.'))part=path.includes('copyright')?'copyright':path==='footer.tagline'?'tagline':'messages';
+   if(path.startsWith('policy.'))part=path.includes('.items.')?'clauses':'titles';
+   field.dataset.pcmPart=part;field.classList.add('pcm-subpart');
+  });
+  panel.querySelectorAll('.pcm-record-head .pcm-toggle').forEach(el=>{el.dataset.pcmPart='visibility';el.classList.add('pcm-subpart');});
+  if(key==='content'){
+   const pages=panel.querySelector('#pcmPages'),legal=panel.querySelector('#pcmLegalPages');
+   if(pages){pages.dataset.pcmPart='pages';pages.classList.add('pcm-subsection-item');}
+   if(legal){legal.dataset.pcmPart='legal';legal.classList.add('pcm-subsection-item');}
+  }
+  if(key==='policy'){
+   panel.querySelectorAll('.pcm-policy-item').forEach(el=>{el.dataset.pcmPart='clauses';el.classList.add('pcm-subsection-item');});
+   panel.querySelectorAll(':scope > #pcmPolicy > .pcm-record,:scope > #pcmPolicy > .pcm-policy-section').forEach(el=>{el.dataset.pcmPart='titles';el.classList.add('pcm-subsection-item');});
+  }
+ }
+ function applySub(key,sub){
+  const panel=$('content').querySelector('[data-pcm-panel="'+key+'"]');if(!panel)return;
+  panel.querySelectorAll('[data-pcm-part]').forEach(el=>{el.hidden=el.dataset.pcmPart!==sub;});
+  panel.querySelectorAll('[data-pcm-tab-sub]').forEach(btn=>btn.classList.toggle('active',btn.dataset.pcmTabSub===sub));
+  activeSub=sub;
+ }
  function activatePanel(key){
-  const root=$('content');
-  const panels=root.querySelectorAll('[data-pcm-panel]');
-  let found=false;
-  panels.forEach(panel=>{
-   const active=panel.dataset.pcmPanel===key;
-   panel.hidden=!active;
-   panel.classList.toggle('active',active);
-   if(active)found=true;
-  });
-  root.querySelectorAll('[data-pcm-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.pcmTab===key));
-  root.querySelectorAll('.pcm-side button').forEach(button=>{
-   const target=button.dataset.pcmTabOpen||button.dataset.pcmTab||'';
-   button.classList.toggle('active',target===key);
-  });
+  const root=$('content');let found=false;
+  root.querySelectorAll('[data-pcm-panel]').forEach(panel=>{const active=panel.dataset.pcmPanel===key;panel.hidden=!active;panel.classList.toggle('active',active);if(active)found=true;});
+  root.querySelectorAll('.pcm-side button').forEach(button=>button.classList.toggle('active',(button.dataset.pcmTabOpen||'')===key));
+  activeMain=key;
+  const nav=$('pcmSubnav'),items=subnavConfig[key]||[];
+  nav.innerHTML=items.map(([id,label])=>'<button type="button" data-pcm-tab-sub="'+id+'">'+label+'</button>').join('');
+  if(items.length){prepareSubparts(key);applySub(key,items[0][0]);}
+  else nav.innerHTML='';
   return found;
  }
  document.querySelectorAll('#content [data-pcm-tab]').forEach(button=>button.addEventListener('click',()=>activatePanel(button.dataset.pcmTab)));
+ $('content').addEventListener('click',event=>{const sub=event.target.closest('[data-pcm-tab-sub]');if(sub)applySub(activeMain,sub.dataset.pcmTabSub);});
  activatePanel('overview');
  $('content').addEventListener('input',event=>{const el=event.target;if(el.matches('[data-pcm-field]')&&el.type!=='checkbox')setPath(el.dataset.pcmField,el.value);});
  $('content').addEventListener('change',event=>{const el=event.target;if(el.matches('[data-pcm-field]'))setPath(el.dataset.pcmField,el.type==='checkbox'?el.checked:el.value);});
