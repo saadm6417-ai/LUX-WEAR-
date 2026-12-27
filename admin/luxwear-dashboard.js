@@ -629,27 +629,15 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       const available=platforms.map(p=>latestBy[p]).filter(Boolean);
       $('followersTotal').textContent=available.length?fmt(available.reduce((sum,r)=>sum+Number(r.follower_count||0),0)):'—';
       
-      const homeRange=currentMonthRange();
-      const homeNow=new Date();
-      const homeEnd=homeRange?new Date(Math.min(homeRange.end.getTime(),homeNow.getTime())):homeNow;
-      const homeRows=autoRows.filter(r=>{
-        const capturedAt=new Date(r.captured_at);
-        return !Number.isNaN(capturedAt.getTime())&&(!homeRange||capturedAt>=homeRange.start)&&capturedAt<=homeEnd;
-      });
-      let homeLost=0;
-      for(const r of homeRows){
-        const delta=Number(r.delta)||0;
-        if(delta<0)homeLost+=Math.abs(delta);
-      }
       for(const p of platforms){
         const homePlatform=$('homeFollower'+p.charAt(0).toUpperCase()+p.slice(1));
         if(homePlatform)homePlatform.textContent=latestBy[p]?fmt(latestBy[p].follower_count):'—';
       }
-      const homeNetEl=$('homeFollowersNet'),homeLostEl=$('homeFollowersLost');
+      const homeNetEl=$('homeFollowersNet');
       const homeAvailable=platforms.map(p=>latestBy[p]).filter(Boolean);
       const homeTotal=homeAvailable.reduce((sum,r)=>sum+Number(r.follower_count||0),0);
       if(homeNetEl)homeNetEl.textContent=homeAvailable.length?fmt(homeTotal):'—';
-      if(homeLostEl)homeLostEl.textContent=fmt(homeLost);
+
       const homeFollowerNotice=$('homeFollowersNotice');
       const missingPlatforms=platforms.filter(p=>!latestBy[p]).map(p=>labels[p]);
       if(homeFollowerNotice)homeFollowerNotice.textContent=homeAvailable.length
@@ -895,6 +883,26 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         }
       }
     }
+    async function loadHomeFollowersLost(){
+      const el=$('homeFollowersLost');
+      if(!el)return;
+      try{
+        const range=currentMonthRange();
+        const now=new Date();
+        const end=range?new Date(Math.min(range.end.getTime(),now.getTime())+1):new Date(now.getTime()+1);
+        const {data,error}=await supabase.rpc('luxwear_followers_period_summary',{
+          p_from:range?range.start.toISOString():null,
+          p_to:end.toISOString()
+        });
+        if(error)throw error;
+        const summary=Array.isArray(data)?data[0]:data;
+        if(!summary)throw new Error('لم تُرجع قاعدة البيانات ملخص إلغاء المتابعة.');
+        el.textContent=fmt(Number(summary.unfollows)||0);
+      }catch(error){
+        console.error('LUX WEAR home unfollows summary:',error);
+        el.textContent='—';
+      }
+    }
     async function loadAutoFollowers(){
       if(autoFollowersLoading)return;
       autoFollowersLoading=true;
@@ -937,6 +945,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         try{autoPeriodNet=await periodNetPromise;}catch(error){autoPeriodNet=null;console.warn('Follower period net change could not be loaded:',error);}
         if(historyError)for(const p of platforms)if(platformStatus[p]?.kind!=='error')platformStatus[p]={kind:'warn',label:'تعذر تحميل السجل'};
         renderAutoFollowers();
+        await loadHomeFollowersLost();
         if(notice)notice.hidden=true;
         if(historyError)console.warn('Follower history could not be loaded; latest platform status is shown separately.');
       }catch(error){
