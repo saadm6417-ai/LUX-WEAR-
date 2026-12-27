@@ -1058,47 +1058,20 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     target.innerHTML=rows.length?rows.map(row=>'<div class="lux-monitor-row lux-monitor-incident" role="button" tabindex="0" data-monitor-incident="'+esc(row.id)+'"><div><strong>'+esc(row.title)+'</strong><small>'+esc(row.message)+'<br>آخر رصد: '+esc(monitorDate(row.last_seen_at))+' · مرات الرصد: '+Number(row.occurrences||1)+' · اضغط للتفاصيل</small></div><span class="lux-monitor-status '+(row.severity==='critical'?'error':'warning')+'">'+(row.state==='open'?'مفتوح':'تم الحل')+'</span></div>').join(''):'<div class="lux-monitor-empty">لا توجد حوادث مسجلة.</div>';
   }
   async function monitorLoad(){
-    try{
-      const [checks,incidents]=await Promise.all([
-        supabase.from('luxwear_monitor_checks').select('scope,component_key,component_label,status,summary,details,source,checked_at').order('checked_at',{ascending:false}).limit(250),
-        supabase.from('luxwear_monitor_incidents').select('id,scope,component_key,component_label,severity,title,message,details,state,first_seen_at,last_seen_at,resolved_at,occurrences').order('last_seen_at',{ascending:false}).limit(100)
-      ]);
-      if(checks.error)throw checks.error;if(incidents.error)throw incidents.error;
-      monitorState.admin=(checks.data||[]).filter(row=>row.scope==='admin');
-      monitorState.official=(checks.data||[]).filter(row=>row.scope==='official');
-      monitorState.incidents=incidents.data||[];
-      ['admin','official'].forEach(scope=>{
-        monitorRenderChecks(scope);monitorRenderIncidents(scope);monitorRenderGroups(scope);
-        const suffix=scope==='admin'?'Admin':'Official';
-        const latest=(monitorState[scope]||[]).reduce((max,row)=>!max||new Date(row.checked_at)>new Date(max)?row.checked_at:max,null);
-        const el=$('luxMonitor'+suffix+'Updated');if(el)el.textContent='آخر تحديث للنتائج: '+monitorDate(latest);
-      });
-      monitorState.loaded=true;
-      return true;
-    }catch(error){
-      console.error('LUX WEAR monitor load failed:',error);
-      ['Admin','Official'].forEach(suffix=>{const el=$('luxMonitor'+suffix+'Updated');if(el)el.textContent='تعذر تحميل نتائج المراقبة: '+(error.message||'خطأ اتصال');});
-      return false;
-    }
+    monitorState.admin=[];monitorState.official=[];monitorState.incidents=[];
+    ['Admin','Official'].forEach(suffix=>{
+      const checks=$('luxMonitor'+suffix+'Checks'),incidents=$('luxMonitor'+suffix+'Incidents');
+      if(checks)checks.innerHTML='<div class="lux-monitor-empty">تم إيقاف نظام الفحص التلقائي مؤقتًا لتخفيف الضغط على قاعدة البيانات. تصميم القسم وبيانات المتجر محفوظة.</div>';
+      if(incidents)incidents.innerHTML='<div class="lux-monitor-empty">سجل الحوادث غير متاح أثناء إيقاف نظام المراقبة.</div>';
+      const updated=$('luxMonitor'+suffix+'Updated');if(updated)updated.textContent='المراقبة متوقفة مؤقتًا — لم يتم إجراء فحوصات أو طلبات لقاعدة البيانات.';
+      monitorRenderGroups(suffix==='Admin'?'admin':'official');
+      monitorKpis(suffix==='Admin'?'admin':'official');
+    });
+    monitorState.loaded=true;
+    return false;
   }
   async function monitorRun(){
-    const buttons=document.querySelectorAll('#engagement [data-monitor-run]');
-    buttons.forEach(button=>{button.disabled=true;button.textContent='جارٍ تسجيل الطلب...';});
-    try{
-      const {data,error}=await supabase.rpc('luxwear_monitor_request_run');
-      if(error)throw error;
-      ['Admin','Official'].forEach(suffix=>{
-        const el=$('luxMonitor'+suffix+'Updated');
-        if(el)el.textContent='تم تسجيل طلب الفحص بنجاح. ستبدأ الفحوصات التفصيلية في دورة المراقبة القادمة خلال دقيقة تقريبًا.';
-      });
-      buttons.forEach(button=>button.textContent='تم تسجيل الطلب');
-      window.setTimeout(()=>monitorLoad(),65000);
-    }catch(error){
-      console.error('LUX WEAR monitor request failed:',error);
-      alert('تعذر تسجيل طلب الفحص: '+(error.message||'خطأ غير معروف'));
-    }finally{
-      window.setTimeout(()=>buttons.forEach(button=>{button.disabled=false;button.textContent='فحص الآن';}),2500);
-    }
+    alert('نظام المراقبة متوقف مؤقتًا لتخفيف استهلاك موارد قاعدة البيانات. لم يتم إرسال أي طلب فحص.');
   }
 
   const monitorComponentDestinations={
@@ -1164,7 +1137,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     if(website)website.hidden=scope!=='website';
     if(admin)admin.hidden=scope!=='admin';
     if(official)official.hidden=scope!=='official';
-    if(scope!=='website'){monitorLoad();if(!monitorState.channel)monitorSubscribe();}
+    if(scope!=='website'){monitorLoad();}
   }
   function monitorSubscribe(){
     if(monitorState.channel)return;
@@ -1186,16 +1159,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       .on('postgres_changes',{event:'*',schema:'public',table:'luxwear_monitor_checks'},()=>monitorLoad())
       .subscribe();
   }
-  async function monitorReportClientError(scope,key,label,message,details={}){
-    try{
-      const {error}=await supabase.rpc('luxwear_monitor_report_client_error',{
-        p_scope:scope,p_component_key:key,p_component_label:label,
-        p_message:String(message||'خطأ غير معروف').slice(0,900),
-        p_details:details
-      });
-      if(error)console.warn('Could not report browser error to LUX monitor:',error.message);
-    }catch(error){console.warn('Could not report browser error to LUX monitor:',error);}
-  }
+  async function monitorReportClientError(){ return false; }
   window.addEventListener('error',event=>{
     const inAdmin=!!document.getElementById('engagement');
     if(!inAdmin)return;
