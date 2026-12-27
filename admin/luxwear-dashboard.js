@@ -669,10 +669,10 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       };
       const refreshCell=()=>'<button class="follower-refresh-icon" type="button" data-followers-refresh aria-label="تحديث السجل" title="تحديث السجل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-2.64-6.36L21 8"/></svg></button>';
       const actionsCell=()=>'<div class="fh-actions-cell">'+refreshCell()+'<span class="fh-actions-divider" aria-hidden="true"></span><span id="followersHistoryToggleHost"></span></div>';
-      const rowHtml=(r,action=false)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(r.delta)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?actionsCell():'—')+'</td></tr>';
+      const rowHtml=(r,action=false,deltaValue=r.delta)=>'<tr><td>'+esc(datefmt(r.captured_at))+'</td><td>'+platformCell(platformKey(r))+'</td><td><span class="fh-count">'+fmt(r.follower_count)+'</span></td><td>'+deltaCell(deltaValue)+'</td><td>'+statusCell(platformKey(r))+'</td><td>'+(action?actionsCell():'—')+'</td></tr>';
       if(tbody){
         const historyToggle=$('followersHistoryToggle');
-        const summary=latestRows.map((r,index)=>rowHtml(r,index===0));
+        const summary=latestRows.map((r,index)=>{const p=platformKey(r);const net=autoPeriodNet&&Object.prototype.hasOwnProperty.call(autoPeriodNet,p)?autoPeriodNet[p]:r.delta;return rowHtml(r,index===0,net);});
         if(!summary.length)summary.push('<tr><td colspan="6">لا توجد قراءات في الفترة المحددة.</td></tr>');
         tbody.innerHTML=summary.join('');
         const toggleHost=$('followersHistoryToggleHost');
@@ -704,7 +704,29 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     setFollowersMonthToDate();
     document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
     let autoFollowersLoading=false;
+    let autoPeriodNet=null;
     let platformStatus={};
+    async function loadAutoPeriodNet(){
+      const from=$('followersFrom')?.value,to=$('followersTo')?.value;
+      const start=from?new Date(from+'T00:00:00'):null;
+      const end=to?new Date(to+'T00:00:00'):null;
+      if(end)end.setDate(end.getDate()+1);
+      const totals={facebook:0,instagram:0,tiktok:0,whatsapp:0};
+      let offset=0;
+      while(true){
+        let query=supabase.from('followers_auto_snapshots').select('platform,delta,captured_at')
+          .neq('delta',0).order('captured_at',{ascending:false}).range(offset,offset+999);
+        if(start)query=query.gte('captured_at',start.toISOString());
+        if(end)query=query.lt('captured_at',end.toISOString());
+        const {data,error}=await query;
+        if(error)throw error;
+        const batch=data||[];
+        for(const row of batch){const p=platformKey(row);if(Object.prototype.hasOwnProperty.call(totals,p))totals[p]+=Number(row.delta)||0;}
+        if(batch.length<1000)break;
+        offset+=1000;
+      }
+      return totals;
+    }
     const unfollowsLabels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp'};
     const unfollowsFmt=n=>Number(n||0).toLocaleString('en-US');
     const unfollowsDate=v=>new Date(v).toLocaleDateString('ar-EG',{dateStyle:'medium'});
@@ -880,6 +902,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       if(refreshButton){refreshButton.disabled=true;refreshButton.classList.add('is-loading');}
       try{
         const columns='id,platform,follower_count,delta,captured_at';
+        const periodNetPromise=loadAutoPeriodNet();
         const historyPromise=Promise.all(Array.from({length:5},(_,page)=>
           supabase.from('followers_auto_snapshots').select(columns)
             .order('captured_at',{ascending:false}).range(page*1000,page*1000+999)
@@ -911,6 +934,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         const byId=new Map(rows.map(r=>[String(r.id),r]));
         for(const result of latestResults){if(result.latest)byId.set(String(result.latest.id),result.latest);}
         autoRows=[...byId.values()];
+        try{autoPeriodNet=await periodNetPromise;}catch(error){autoPeriodNet=null;console.warn('Follower period net change could not be loaded:',error);}
         if(historyError)for(const p of platforms)if(platformStatus[p]?.kind!=='error')platformStatus[p]={kind:'warn',label:'تعذر تحميل السجل'};
         renderAutoFollowers();
         if(notice)notice.hidden=true;
@@ -956,7 +980,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     applyButton?.addEventListener('click',()=>{
       const from=$('followersFrom')?.value,to=$('followersTo')?.value;
       if(from&&to&&new Date(to+'T00:00:00')<new Date(from+'T00:00:00'))return;
-      renderAutoFollowers();
+      loadAutoFollowers();
       loadFollowersNet();
     });
     $('followersHistory')?.addEventListener('click',event=>{
