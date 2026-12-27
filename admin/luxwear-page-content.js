@@ -182,6 +182,8 @@ if (session) {
    if(/\.url$/.test(path))part='links';
    if(path.startsWith('footer.'))part=path.includes('copyright')?'copyright':path==='footer.tagline'?'tagline':'messages';
    if(path.startsWith('policy.'))part=path.includes('.items.')?'clauses':'titles';
+   if(path.startsWith('pages.'))part='pages';
+   if(path.startsWith('legalPages.'))part='legal';
    field.dataset.pcmPart=part;field.classList.add('pcm-subpart');
   });
   panel.querySelectorAll('.pcm-record-head .pcm-toggle').forEach(el=>{el.dataset.pcmPart='visibility';el.classList.add('pcm-subpart');});
@@ -194,6 +196,8 @@ if (session) {
    panel.querySelectorAll('.pcm-policy-item').forEach(el=>{el.dataset.pcmPart='clauses';el.classList.add('pcm-subsection-item');});
    panel.querySelectorAll(':scope > #pcmPolicy > .pcm-record,:scope > #pcmPolicy > .pcm-policy-section').forEach(el=>{el.dataset.pcmPart='titles';el.classList.add('pcm-subsection-item');});
   }
+  if(key==='visibility')panel.querySelectorAll('#pcmVisibility .pcm-toggle').forEach(el=>{el.dataset.pcmPart='visibility';el.classList.add('pcm-subpart');});
+  if(key==='meta'){const settings=panel.querySelector('#settingsRows');if(settings){settings.dataset.pcmPart='settings';settings.classList.add('pcm-subsection-item');}}
  }
  function applySub(key,sub){
   const panel=$('content').querySelector('[data-pcm-panel="'+key+'"]');if(!panel)return;
