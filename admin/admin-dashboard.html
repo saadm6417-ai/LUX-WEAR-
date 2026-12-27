@@ -893,6 +893,9 @@ button:focus:not(:focus-visible),
 #content .pcm-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:8px;margin-bottom:8px}
 #content .pcm-tabs button{white-space:nowrap;background:#151313;border:1px solid var(--line);color:#c5b8b2;border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer}
 #content .pcm-tabs button.active{background:#392a27;color:#f3d3c7;border-color:var(--rose)}
+#content .pcm-subpart[hidden],#content .pcm-subsection-item[hidden]{display:none!important}
+#content .pcm-tabs:empty{display:none}
+
 #content .pcm-panel{display:none}#content .pcm-panel.active{display:block}#content .pcm-panel[hidden]{display:none!important}
 #content .pcm-welcome{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#151211}
 #content .pcm-welcome>b{width:34px;height:34px;display:grid;place-items:center;border:1px solid #75574e;border-radius:9px;color:var(--rose)}
@@ -1345,7 +1348,7 @@ button:focus:not(:focus-visible),
     <div class="pcm-stats">
      <article><b id="pcmPagesCount">—</b><span>الصفحات والنصوص</span></article><article><b id="pcmSocialCount">—</b><span>روابط التواصل</span></article><article><b id="pcmServicesCount">—</b><span>روابط الخدمات</span></article>
     </div>
-    <div class="pcm-tabs" role="tablist"><button class="active" type="button" data-pcm-tab="overview">نظرة عامة</button><button type="button" data-pcm-tab="content">الصفحات والنصوص</button><button type="button" data-pcm-tab="contact">تواصل معنا</button><button type="button" data-pcm-tab="follow">روابط التواصل</button><button type="button" data-pcm-tab="services">دليل الخدمات</button><button type="button" data-pcm-tab="policy">السياسات والضمان</button><button type="button" data-pcm-tab="visibility">الظهور والترتيب</button><button type="button" data-pcm-tab="footer">الفوتر والتذييل</button><button type="button" data-pcm-tab="meta">إعدادات عامة</button></div>
+    <div class="pcm-tabs" id="pcmSubnav" role="tablist" aria-label="أجزاء القسم المختار"></div>
     <div class="notice" id="pcmNotice">جارٍ تحميل إعدادات المحتوى...</div>
     <div class="pcm-panel active" data-pcm-panel="overview">
      <div class="pcm-welcome"><b>✦</b><div><strong>كل محتوى الموقع في مكان واحد</strong><p>اختَر الجزء الذي تريد تعديله. كل عنصر يُدار بشكل مستقل للحفاظ على تصميمه ووظائفه.</p></div></div>
