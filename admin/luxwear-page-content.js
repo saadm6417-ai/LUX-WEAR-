@@ -61,6 +61,13 @@ if (session) {
    field('الوصف بالعربية',path+'.'+i+'.descriptionAr',x.descriptionAr||'','textarea')+field('Description in English',path+'.'+i+'.descriptionEn',x.descriptionEn||'','textarea')+
    field('الرابط URL',path+'.'+i+'.url',x.url,'input',true)+'</div></article>').join('');
  }
+ function renderSocialGroup(target,group){
+  const list=model.socialLinks.map((item,index)=>({item,index})).filter(x=>x.item.group===group);
+  $(target).innerHTML=list.map(({item:x,index:i})=>'<article class="pcm-record">'+header((x.nameAr||'')+' / '+(x.nameEn||''),'socialLinks.'+i+'.visible',x.visible)+'<div class="pcm-fields">'+
+   field('الاسم بالعربية','socialLinks.'+i+'.nameAr',x.nameAr)+field('Name in English','socialLinks.'+i+'.nameEn',x.nameEn)+
+   field('الوصف بالعربية','socialLinks.'+i+'.descriptionAr',x.descriptionAr||'','textarea')+field('Description in English','socialLinks.'+i+'.descriptionEn',x.descriptionEn||'','textarea')+
+   field('الرابط URL','socialLinks.'+i+'.url',x.url,'input',true)+'</div></article>').join('');
+ }
  async function readPolicyDefaults(){
   try{
    const response=await fetch('../policy.html',{cache:'no-store'});if(!response.ok)return;
@@ -151,14 +158,29 @@ if (session) {
   return true;
  }
  function render(){
-  renderPages();renderLinks('pcmSocial',model.socialLinks,'socialLinks');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();renderFooter();
+  renderPages();renderSocialGroup('pcmContact','contact');renderSocialGroup('pcmSocial','follow');renderLinks('pcmServices',model.serviceLinks,'serviceLinks');renderPolicy();renderLegalPages();renderVisibility();renderFooter();
   $('pcmPagesCount').textContent=model.pages.length;$('pcmSocialCount').textContent=model.socialLinks.length;$('pcmServicesCount').textContent=model.serviceLinks.length;
   $('pcmPolicyCount').textContent=(model.policy.sections||[]).reduce((n,s)=>n+s.items.length,0);
  }
- document.querySelectorAll('[data-pcm-tab]').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('[data-pcm-tab]').forEach(x=>x.classList.toggle('active',x===button));
-  document.querySelectorAll('[data-pcm-panel]').forEach(x=>x.classList.toggle('active',x.dataset.pcmPanel===button.dataset.pcmTab));
- }));
+ function activatePanel(key){
+  const root=$('content');
+  const panels=root.querySelectorAll('[data-pcm-panel]');
+  let found=false;
+  panels.forEach(panel=>{
+   const active=panel.dataset.pcmPanel===key;
+   panel.hidden=!active;
+   panel.classList.toggle('active',active);
+   if(active)found=true;
+  });
+  root.querySelectorAll('[data-pcm-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.pcmTab===key));
+  root.querySelectorAll('.pcm-side button').forEach(button=>{
+   const target=button.dataset.pcmTabOpen||button.dataset.pcmTab||'';
+   button.classList.toggle('active',target===key);
+  });
+  return found;
+ }
+ document.querySelectorAll('#content [data-pcm-tab]').forEach(button=>button.addEventListener('click',()=>activatePanel(button.dataset.pcmTab)));
+ activatePanel('overview');
  $('content').addEventListener('input',event=>{const el=event.target;if(el.matches('[data-pcm-field]')&&el.type!=='checkbox')setPath(el.dataset.pcmField,el.value);});
  $('content').addEventListener('change',event=>{const el=event.target;if(el.matches('[data-pcm-field]'))setPath(el.dataset.pcmField,el.type==='checkbox'?el.checked:el.value);});
  $('content').addEventListener('click',event=>{
@@ -186,10 +208,8 @@ if (session) {
   loaded=true;render();notice('تم تحميل المحتوى. عدّل الحقول ثم اضغط حفظ ونشر التعديلات.');
  }
  $('content').addEventListener('click',event=>{
-  const sideButton=event.target.closest('.pcm-side button');
-  if(sideButton){$('content').querySelectorAll('.pcm-side button').forEach(x=>x.classList.toggle('active',x===sideButton));}
   const tabButton=event.target.closest('[data-pcm-tab-open]');
-  if(tabButton){const target=document.querySelector('[data-pcm-tab="'+tabButton.dataset.pcmTabOpen+'"]');target?.click();return;}
+  if(tabButton){activatePanel(tabButton.dataset.pcmTabOpen);return;}
   const viewButton=event.target.closest('[data-pcm-open-view]');
   if(viewButton){document.querySelector('#nav button[data-view="'+viewButton.dataset.pcmOpenView+'"]')?.click();}
  });
