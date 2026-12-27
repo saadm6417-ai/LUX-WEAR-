@@ -193,9 +193,10 @@ if (session) {
    if(legal){legal.dataset.pcmPart='legal';legal.classList.add('pcm-subsection-item');}
   }
   if(key==='policy'){
-   panel.querySelectorAll('.pcm-policy-item').forEach(el=>{el.dataset.pcmPart='clauses';el.classList.add('pcm-subsection-item');});
+   panel.querySelectorAll('.pcm-policy-item,[data-pcm-add-policy-item]').forEach(el=>{el.dataset.pcmPart='clauses';el.classList.add('pcm-subsection-item');});
    panel.querySelectorAll(':scope > #pcmPolicy > .pcm-record,:scope > #pcmPolicy > .pcm-policy-section').forEach(el=>{el.dataset.pcmPart='titles';el.classList.add('pcm-subsection-item');});
   }
+  panel.querySelectorAll('[data-pcm-add-service]').forEach(el=>{el.dataset.pcmPart='links';el.classList.add('pcm-subpart');});
   if(key==='visibility')panel.querySelectorAll('#pcmVisibility .pcm-toggle').forEach(el=>{el.dataset.pcmPart='visibility';el.classList.add('pcm-subpart');});
   if(key==='meta'){const settings=panel.querySelector('#settingsRows');if(settings){settings.dataset.pcmPart='settings';settings.classList.add('pcm-subsection-item');}}
  }
