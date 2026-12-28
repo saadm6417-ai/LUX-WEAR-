@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 const session = await requireLuxAdmin();
 if (!session) throw new Error('Admin session required');
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
