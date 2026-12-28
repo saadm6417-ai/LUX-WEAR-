@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 
 const session = await requireLuxAdmin();
 if (!session || !session.isLuxwearManager) { const section=document.getElementById('employees'); if(section)section.hidden=true; throw new Error('Manager access required for employee administration'); }
