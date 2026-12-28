@@ -329,7 +329,7 @@ async function resolveEmployeePhoto(employee) {
       .list(userId, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
     if (error) throw error;
     const files = Array.isArray(data) ? data.filter(file =>
-      file && file.name && /^avatar(?:-[^/]+)?\\.(?:jpg|jpeg|png|webp)$/i.test(file.name)
+      file && file.name && /^avatar(?:-[^/]+)?\.(?:jpg|jpeg|png|webp)$/i.test(file.name)
     ) : [];
     const chosen = files.find(file => file.name === 'avatar.jpg') || files[0];
     if (!chosen) {
