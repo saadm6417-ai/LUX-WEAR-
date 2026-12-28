@@ -29,7 +29,9 @@ form?.addEventListener('submit',async e=>{
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
   const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
-  if(adminError||!admin){await supabase.auth.signOut();throw new Error('هذا الحساب غير معتمد للدخول إلى لوحة الإدارة.');}
+  if(!adminError&&admin){location.replace('admin-dashboard.html');return;}
+  const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).eq('is_active',true).maybeSingle();
+  if(employeeError||!employee){await supabase.auth.signOut();throw new Error('هذا الحساب غير معتمد للدخول إلى لوحة الإدارة.');}
   location.replace('admin-dashboard.html');
  }catch(err){errorBox.textContent=err?.message==='Invalid login credentials'?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':(err?.message||'تعذر تسجيل الدخول.');}
  finally{submit.disabled=false;submit.textContent='تسجيل الدخول';}
