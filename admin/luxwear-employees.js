@@ -182,15 +182,15 @@ function installStyles() {
 #employees .emp-modal-head{background:#1b1a1c}
 #employees .emp-modal-body{background:#171719}
 #employees .emp-profile-editor{display:flex;align-items:center;gap:15px;padding:13px;margin-bottom:14px;border:1px solid #3b3335;border-radius:12px;background:#1d1b1d}
-#employees .emp-profile-preview{width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;border:2px solid #b88e83;background:#282225;color:#e5c6bb;font-size:25px;font-weight:700}
-#employees .emp-profile-preview img{width:100%;height:100%;object-fit:cover}
+#employees .emp-profile-preview{position:relative;width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;border:2px solid #b88e83;background:#282225;color:#e5c6bb;font-size:25px;font-weight:700}
+#employees .emp-profile-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #employees .emp-profile-upload{min-width:0}
 #employees .emp-profile-upload strong{font-size:11px;color:#e9d8d1}
 #employees .emp-profile-upload strong small{color:#a99d9b;font-size:9px;font-weight:400}
 #employees .emp-profile-upload p{margin:5px 0 9px;color:#a99d9b;font-size:9px;line-height:1.7}
 #employees .emp-profile-actions{display:flex;gap:7px;flex-wrap:wrap}
 #employees .emp-profile-actions .btn{min-height:30px;padding:5px 10px;font-size:9px;cursor:pointer}
-#employees .emp-avatar{overflow:hidden}
+#employees .emp-avatar{overflow:hidden;position:relative}#employees .emp-avatar img{position:absolute;inset:0}
 #employees .emp-avatar img{width:100%;height:100%;object-fit:cover}
 #employees .emp-field input[type=email]{direction:ltr;text-align:left}
 #employees .emp-form-grid{column-gap:14px;row-gap:13px}
@@ -324,7 +324,7 @@ function updatePhotoPreview() {
   if (!preview) return;
   const initial = $('employeeFirstName')?.value.trim().charAt(0) || 'م';
   preview.innerHTML = draftPhoto
-    ? '<img src="' + esc(draftPhoto) + '" alt="صورة الموظف">'
+    ? '<span>' + esc(initial) + '</span><img src="' + esc(draftPhoto) + '" alt="صورة الموظف" onerror="this.remove()">'
     : '<span>' + esc(initial) + '</span>';
 }
 
@@ -467,7 +467,7 @@ function render() {
     const initial = esc((employee.firstName || employee.name || 'م').trim().charAt(0) || 'م');
     const photoUrl = employeePhotoUrl(employee);
     const avatar = photoUrl
-      ? '<img src="' + esc(photoUrl) + '" alt="" loading="lazy" onerror="this.parentElement.textContent=\\'' + initial + '\\'">'
+      ? '<span>' + initial + '</span><img src="' + esc(photoUrl) + '" alt="" loading="lazy" onerror="this.remove()">'
       : '<span>' + initial + '</span>';
     return '<tr class="emp-employee-row">' +
       '<td data-label="الموظف"><div class="emp-person"><span class="emp-avatar">' + avatar + '</span><div><strong>' + name + '</strong><small>' + esc(employee.role || employee.job || 'موظف') + '</small></div></div></td>' +
