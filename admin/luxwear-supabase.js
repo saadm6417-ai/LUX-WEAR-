@@ -27,7 +27,7 @@ function inferAction(button) {
   const data = Object.keys(button.dataset).join(' ').toLowerCase();
   if (/delete|remove|حذف|مسح|إزالة/.test(text+' '+data)) return 'delete';
   if (/add|create|new|إضافة|اضافة|جديد|إضافة فترة|إضافة استثناء/.test(text+' '+data)) return 'add';
-  if (/edit|تعديل|حفظ|نشر|اعتماد|رفض|publish|save|approve|reject/.test(text+' '+data)) return 'write';
+  if (/edit|تعديل|حفظ|نشر|اعتماد|رفض|publish|save|approve|reject/.test(text+' '+data)) return 'edit';
   return null;
 }
 
@@ -54,9 +54,7 @@ function applyEmployeeUi(session) {
       const action = inferAction(control);
       if (!action) continue;
       control.dataset.luxwearGuarded = '1';
-      const allowed = action === 'write'
-        ? can(view.id, 'add') || can(view.id, 'edit')
-        : can(view.id, action);
+      const allowed = can(view.id, action);
       if (!allowed) {
         control.hidden = true;
         control.setAttribute('aria-hidden', 'true');
