@@ -93,13 +93,12 @@ function markEmployeeFieldError(id) {
 function showEmployeeResult(title,messages,success=false) {
   let modal=$('employeeResultDialog');
   if(!modal){
-    modal=document.createElement('div');modal.id='employeeResultDialog';
-    modal.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px';
-    modal.innerHTML='<section role="alertdialog" aria-modal="true" style="width:min(440px,100%);background:#171719;border:1px solid #9c766e;border-radius:14px;padding:20px;color:#f1e9e5;box-shadow:0 20px 70px #000"><div data-result-icon style="font-size:25px;margin-bottom:8px"></div><h3 data-result-title style="font-size:17px;margin:0 0 10px"></h3><ul data-result-list style="margin:0;padding:0 20px 0 0;line-height:1.9;font-size:12px;color:#d9cbc6"></ul><button type="button" data-result-close style="margin-top:16px;width:100%;padding:10px;border:1px solid #b88e83;border-radius:8px;background:#2a2224;color:#f1d8cf">حسنًا</button></section>';
+    modal=document.createElement('div');modal.id='employeeResultDialog';modal.className='emp-result-modal';
+    modal.innerHTML='<section class="emp-result-box" role="alertdialog" aria-modal="true"><div class="emp-result-icon" data-result-icon></div><h3 data-result-title></h3><ul data-result-list></ul><div class="emp-result-actions"><button type="button" class="emp-result-ok" data-result-close>حسنًا</button></div></section>';
     document.body.appendChild(modal);modal.querySelector('[data-result-close]').addEventListener('click',()=>modal.remove());
   }
-  modal.querySelector('[data-result-icon]').textContent=success?'✓':'!';
-  modal.querySelector('[data-result-icon]').style.color=success?'#78c99a':'#e47777';
+  modal.querySelector('[data-result-icon]').textContent=success?'✓':'✕';
+  modal.querySelector('[data-result-icon]').classList.toggle('is-error',!success);
   modal.querySelector('[data-result-title]').textContent=title;
   const ul=modal.querySelector('[data-result-list]');ul.replaceChildren();
   messages.forEach(message=>{const li=document.createElement('li');li.textContent=message;ul.appendChild(li);});
@@ -111,6 +110,20 @@ function installStyles() {
   const style = document.createElement('style');
   style.id = 'luxwearEmployeeStyles';
   style.textContent = String.raw`
+#employees .emp-password-wrap{position:relative;display:block;width:100%}
+#employees .emp-password-wrap input{padding-left:42px!important}
+#employees .emp-password-toggle{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:29px;height:29px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#d4a9a0;cursor:pointer}
+#employees .emp-password-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#employeeResultDialog.emp-result-modal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.76);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+#employeeResultDialog.emp-result-modal[hidden]{display:none!important}
+#employeeResultDialog .emp-result-box{width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:0;padding:21px;text-align:center;box-shadow:0 22px 65px #000b}
+#employeeResultDialog .emp-result-icon{width:43px;height:43px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(195,161,107,.13);border:1px solid rgba(195,161,107,.45);color:#d8b77f;font-size:21px}
+#employeeResultDialog .emp-result-icon.is-error{background:linear-gradient(145deg,#f0b4b4,#d96b70);border-color:#f2c0c0;color:#4a1115}
+#employeeResultDialog .emp-result-box h3{margin:0 0 8px;color:#ead7bc;font-size:16px}
+#employeeResultDialog .emp-result-box ul{margin:0;padding:0 20px 0 0;text-align:right;color:#c4b9ad;font-size:11px;line-height:1.9}
+#employeeResultDialog .emp-result-actions{display:flex;gap:9px;margin-top:19px}
+#employeeResultDialog .emp-result-ok{flex:1;border-radius:8px;padding:10px 12px;font:12px Tahoma,Arial,sans-serif;cursor:pointer;background:linear-gradient(110deg,#c6a16d,#e0c59b);border:1px solid #d8b887;color:#211a13;font-weight:700}
+
 #employees{--emp-accent:#d4a9a0;--emp-accent-soft:rgba(212,169,160,.2);--emp-line:rgba(212,169,160,.25);--emp-muted:#a99d9b;color:#f1e9e5}
 #employees .emp-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:3px 0 20px}
 #employees .emp-heading-copy h2{margin:8px 0 5px;font-size:25px;color:#f4eee9}
@@ -614,6 +627,19 @@ $('employeeRows').addEventListener('click', event => {
   }
   const remove = event.target.closest('[data-remove-employee]');
   if (remove) removeEmployee(Number(remove.dataset.removeEmployee));
+});
+document.addEventListener('click', event => {
+  const toggle=event.target.closest('[data-password-toggle]');
+  if(!toggle)return;
+  const field=$(toggle.dataset.passwordToggle);
+  if(!field)return;
+  const reveal=field.type==='password';
+  field.type=reveal?'text':'password';
+  toggle.setAttribute('aria-pressed',String(reveal));
+  toggle.setAttribute('aria-label',reveal?'إخفاء كلمة المرور':'إظهار كلمة المرور');
+  toggle.innerHTML=reveal
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('employeeModal').hidden) closeModal();
