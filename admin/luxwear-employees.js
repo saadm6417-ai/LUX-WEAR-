@@ -331,6 +331,30 @@ function installStyles() {
  #employees .emp-account-switch input:checked+.emp-switch-track:after{transform:translateX(-13px)}
  #employees .emp-account-switch .emp-switch-label{font-size:7px;min-width:0}
  #employees .emp-person{display:flex;align-items:center;gap:5px;min-width:0}\n #employees .emp-avatar{width:27px;height:27px;flex:0 0 27px;border-radius:8px;font-size:10px}\n #employees .emp-person strong{font-size:8px;line-height:1.4;white-space:normal}\n #employees .emp-person small{font-size:7px;margin-top:2px}\n #employees .emp-count-pill,#employees .emp-account-pill{display:inline-flex;white-space:normal;line-height:1.35;font-size:7px;padding:3px 4px;text-align:center;justify-content:center}\n #employees .emp-account-pill:before{width:5px;height:5px;flex:0 0 5px}\n #employees .emp-row-actions{display:flex;flex-direction:column;gap:4px;white-space:normal}\n #employees .emp-row-actions button{width:100%;min-height:25px!important;padding:3px 4px!important;font-size:8px!important}\n #employees .emp-email-cell{direction:ltr;text-align:left;max-width:none;word-break:break-all}\n #employees .emp-table tbody tr:not(.emp-employee-row) td{display:table-cell;padding:15px;text-align:center}\n}\n@media(max-width:380px){\n #employees .emp-table th,#employees .emp-table td{padding:7px 3px;font-size:8px}\n #employees .emp-person{gap:3px}\n #employees .emp-avatar{width:23px;height:23px;flex-basis:23px}\n #employees .emp-person strong{font-size:7px}\n #employees .emp-row-actions button{font-size:7px!important}\n}";
+
+  /* Mobile employee table: preserve readable column widths and natural Arabic word wrapping. */
+  style.textContent += String.raw\`
+  #employees .emp-table-shell{overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;scrollbar-width:thin!important}
+  #employees .emp-table{width:100%!important;min-width:620px!important;table-layout:fixed!important}
+  #employees .emp-table th,#employees .emp-table td{overflow-wrap:normal!important;word-break:normal!important}
+  #employees .emp-table th{white-space:normal!important;line-height:1.45!important}
+  #employees .emp-table td{white-space:normal!important;line-height:1.5!important}
+  #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:28%!important}
+  #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:18%!important}
+  #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:14%!important}
+  #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:14%!important}
+  #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:13%!important}
+  #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:13%!important}
+  #employees .emp-person{min-width:0!important;gap:6px!important}
+  #employees .emp-person>div{min-width:0!important}
+  #employees .emp-person strong{overflow-wrap:break-word!important;word-break:normal!important}
+  #employees .emp-count-pill,#employees .emp-account-pill{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+  #employees .emp-account-switch{white-space:nowrap!important}
+  @media(max-width:380px){
+    #employees .emp-table{min-width:600px!important}
+    #employees .emp-table th,#employees .emp-table td{padding:7px 4px!important}
+  }\`;
+
   document.head.appendChild(style);
 }
 
