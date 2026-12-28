@@ -963,7 +963,21 @@ button:focus:not(:focus-visible),
   #employees .emp-toolbar{align-items:stretch!important;flex-direction:column!important}
   #employees .emp-search{width:100%!important;max-width:none!important}
   #employees .emp-table-shell{width:100%!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
-  #employees .emp-table{width:760px!important;min-width:760px!important}
+  #employees .emp-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #employees .emp-table th,#employees .emp-table td{padding:8px 4px!important;overflow-wrap:anywhere!important}
+  #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:30%!important}
+  #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:19%!important}
+  #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:13%!important}
+  #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:15%!important}
+  #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:11%!important}
+  #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:12%!important}
+  #employees .emp-account-switch{min-width:0!important;gap:3px!important;flex-direction:column!important}
+  #employees .emp-account-switch .emp-switch-track{width:31px!important;height:18px!important;flex-basis:18px!important}
+  #employees .emp-account-switch .emp-switch-track:after{width:12px!important;height:12px!important}
+  #employees .emp-account-switch input:checked+.emp-switch-track:after{transform:translateX(-13px)!important}
+  #employees .emp-account-switch .emp-switch-label{font-size:7px!important;min-width:0!important}
+  #employees .emp-row-actions{gap:3px!important}
+  #employees .emp-row-actions button{min-height:23px!important;padding:2px 3px!important;font-size:7px!important}
   #employees .emp-modal{padding:8px!important}
   #employees .emp-modal-card{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important}
 }
@@ -1543,7 +1557,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=employee-avatar-sync-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-account-activation-20261229a"></script><script type="module" src="./luxwear-dashboard.js?v=home-visitors-autoload-20261228e" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=employee-avatar-sync-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-table-compact-columns-20261229b"></script><script type="module" src="./luxwear-dashboard.js?v=home-visitors-autoload-20261228e" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
