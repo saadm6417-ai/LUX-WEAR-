@@ -341,6 +341,47 @@ function installStyles() {
  #employees .emp-activation-switch.is-on span{transform:translateX(-15px)}
 }
 `;
+  style.textContent += \`
+/* Keep all employee columns visible and restore edit/delete actions on narrow screens */
+#employees .emp-table-shell{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#employees .emp-table{width:100%;min-width:900px;table-layout:fixed}
+#employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:17%}
+#employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:12%}
+#employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3){width:16%}
+#employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){width:10%}
+#employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:11%}
+#employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:12%}
+#employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:11%}
+#employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:11%}
+#employees .emp-row-actions{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#employees .emp-row-actions button{width:auto!important;min-width:48px;white-space:nowrap}
+#employees .emp-activation-cell{min-width:64px}
+#employees .emp-person{min-width:0}
+#employees .emp-person strong{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #employees .emp-table{display:table!important;width:900px!important;min-width:900px!important;table-layout:fixed!important}
+ #employees .emp-table thead{display:table-header-group!important}
+ #employees .emp-table tbody{display:table-row-group!important}
+ #employees .emp-table tr{display:table-row!important}
+ #employees .emp-table th,#employees .emp-table td{display:table-cell!important;padding:10px 8px!important;font-size:10px!important;white-space:normal;vertical-align:middle;overflow-wrap:anywhere}
+ #employees .emp-table th{font-size:9px!important;line-height:1.5}
+ #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:160px!important}
+ #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:105px!important}
+ #employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3){width:150px!important}
+ #employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){width:95px!important}
+ #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:105px!important}
+ #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:115px!important}
+ #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:95px!important}
+ #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:110px!important}
+ #employees .emp-person{gap:7px!important}
+ #employees .emp-avatar{width:30px!important;height:30px!important;flex-basis:30px!important}
+ #employees .emp-person strong{font-size:9px!important}
+ #employees .emp-person small{font-size:8px!important}
+ #employees .emp-count-pill,#employees .emp-account-pill{font-size:8px!important;padding:4px 6px!important}
+ #employees .emp-row-actions{flex-direction:row!important;gap:5px!important}
+ #employees .emp-row-actions button{width:auto!important;min-height:28px!important;padding:4px 7px!important;font-size:9px!important}
+}
+\`;
   document.head.appendChild(style);
 }
 
@@ -563,7 +604,7 @@ function render() {
       '<td data-label="الصلاحيات"><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
       '<td data-label="حالة الحساب"><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
       '<td data-label="تفعيل الحساب"><div class="emp-activation-cell"><button type="button" class="emp-activation-switch ' + (employee.isActive === false ? '' : 'is-on') + '" role="switch" aria-checked="' + (employee.isActive === false ? 'false' : 'true') + '" aria-label="' + (employee.isActive === false ? 'تفعيل حساب ' : 'تعطيل حساب ') + name + '" data-toggle-employee-active="' + esc(employee.id) + '"' + (!linked ? ' disabled title="اربط حساب الدخول أولًا"' : '') + '><span></span></button><small>' + (employee.isActive === false ? 'غير مفعل' : 'مفعل') + '</small></div></td>' +
-      '<td data-label="الإجراءات"><div class="emp-row-actions">'
+      '<td data-label="الإجراءات"><div class="emp-row-actions">' +
       '<button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
       '<button type="button" class="btn" data-remove-employee="' + index + '">حذف</button></div></td></tr>';
   }).join('');
