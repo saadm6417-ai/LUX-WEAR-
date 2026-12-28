@@ -86,7 +86,7 @@ function installStyles() {
   if ($('luxwearEmployeeStyles')) return;
   const style = document.createElement('style');
   style.id = 'luxwearEmployeeStyles';
-  style.textContent = String.raw\`
+  style.textContent = String.raw`
 #employees{--emp-accent:#d4a9a0;--emp-accent-soft:rgba(212,169,160,.2);--emp-line:rgba(212,169,160,.25);--emp-muted:#a99d9b;color:#f1e9e5}
 #employees .emp-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:3px 0 20px}
 #employees .emp-heading-copy h2{margin:8px 0 5px;font-size:25px;color:#f4eee9}
@@ -205,7 +205,7 @@ function installStyles() {
  #employees .emp-modal-foot>div{width:100%}
  #employees .emp-modal-foot .btn{flex:1}
 }
-\`;
+`;
   document.head.appendChild(style);
 }
 
