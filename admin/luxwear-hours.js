@@ -70,17 +70,45 @@ function showReview(){let list=[...pending];$('hoursReviewList').innerHTML=list.
 function readForm(){cfg.manualClosed=$('hoursManualClosed').checked;cfg.manualCloseFrom=$('hoursManualFrom').value;cfg.manualCloseTo=$('hoursManualTo').value;cfg.closeReason=$('hoursMessageCloseReasonAr').value.trim()||'غلق مؤقت';cfg.closeReasonEn=$('hoursMessageCloseReasonEn').value.trim();$('hoursCloseReason').value=cfg.closeReason;$('hoursCloseReasonInput').value=cfg.closeReason;cfg.closedMessageAr=$('hoursClosedMessageAr').value.trim();cfg.closedMessageEn=$('hoursClosedMessageEn').value.trim();for(let l of ['ar','en'])for(let k of ['open','soon','closed'])cfg.messages[l][k]=$('hoursMsg'+(l==='ar'?'Ar':'En')+k[0].toUpperCase()+k.slice(1)).value.trim();cfg.prayer.messageAr=$('hoursPrayerMsgAr').value.trim();cfg.prayer.returnAr=$('hoursPrayerReturnAr').value.trim();cfg.prayer.messageEn=$('hoursPrayerMsgEn').value.trim();cfg.prayer.returnEn=$('hoursPrayerReturnEn').value.trim();cfg.prayer.location={name:$('hoursPrayerCityName').value.trim(),latitude:Number($('hoursPrayerLatitude').value),longitude:Number($('hoursPrayerLongitude').value)};cfg.prayer.adhanDelayMinutes=Math.max(0,Math.min(120,Number($('hoursPrayerDelay').value)||0));cfg.settings.summerWork=$('hoursSummerWork').checked;cfg.settings.highlightToday=$('hoursHighlightToday').checked;cfg.settings.autoRefresh=$('hoursAutoRefresh').checked;cfg.settings.handleOvernight=$('hoursOvernight').checked}
 async function load(){note('جارٍ تحميل المواعيد الحالية من قاعدة البيانات...');try{const {data:rows,error}=await supabase.from('store_hours').select('day_of_week,is_closed,open_time,close_time').order('day_of_week');if(error)throw error;if(!rows||rows.length!==7)throw new Error('جدول store_hours لا يحتوي على الأيام السبعة.');cfg.weekly=days.map(([name,id])=>{const r=rows.find(x=>Number(x.day_of_week)===id);if(!r)throw new Error('اليوم '+name+' غير موجود.');return {closed:!!r.is_closed,periods:r.is_closed?[]:[{from:String(r.open_time||'12:00').slice(0,5),to:String(r.close_time||'23:30').slice(0,5)}]}});try{let raw=await getSetting('store_hours_advanced');if(raw){let parsed=typeof raw==='string'?JSON.parse(raw):raw;cfg=normalize(parsed)}}catch(e){console.warn('Advanced hours settings:',e)}try{let prayerRaw=await getSetting('store_hours_prayer');if(prayerRaw){let prayer=typeof prayerRaw==='string'?JSON.parse(prayerRaw):prayerRaw;cfg.prayer={...cfg.prayer,...prayer}}}catch(e){console.warn('Prayer schedule settings:',e)}originalCfg=JSON.parse(JSON.stringify(cfg));try{let draftRaw=await getSetting('store_hours_draft');if(draftRaw){let draft=typeof draftRaw==='string'?JSON.parse(draftRaw):draftRaw;if(draft&&typeof draft==='object')cfg=normalize(draft)}}catch(e){console.warn('Hours draft settings:',e)}if(cfg.manualClosed){const closureEnd=Date.parse(cfg.manualCloseTo||'');if(Number.isFinite(closureEnd)&&closureEnd<=Date.now()){cfg.manualClosed=false;if(originalCfg)Object.assign(originalCfg,closureSnapshot(cfg));putSetting('store_hours_draft',JSON.stringify(cfg)).catch(e=>console.error('تعذر حفظ انتهاء الغلق تلقائيًا:',e))}}lastValidClosure=closureSnapshot(cfg);closureReviewCfg=closureSnapshot(cfg);fill();refreshPending();checkManualClosureExpiry();note('تم تحميل مواعيد العمل والإعدادات الحالية.')}catch(e){console.error(e);fill();note('تعذر تحميل البيانات المنشورة: '+e.message+' — راجع الاتصال قبل النشر.')}}
 function validateBilingualFields(){
+ const base=originalCfg||{};
  const pairs=[
-  {label:'سبب الغلق المؤقت',ar:cfg.closeReason,en:cfg.closeReasonEn,focus:'hoursMessageCloseReasonEn'},
-  {label:'رسالة الغلق',ar:cfg.closedMessageAr,en:cfg.closedMessageEn,focus:'hoursClosedMessageEn'},
-  {label:'رسالة حالة مفتوح',ar:cfg.messages?.ar?.open,en:cfg.messages?.en?.open,focus:'hoursMsgEnOpen'},
-  {label:'رسالة قرب الإغلاق',ar:cfg.messages?.ar?.soon,en:cfg.messages?.en?.soon,focus:'hoursMsgEnSoon'},
-  {label:'رسالة حالة مغلق',ar:cfg.messages?.ar?.closed,en:cfg.messages?.en?.closed,focus:'hoursMsgEnClosed'},
-  {label:'رسالة إغلاق الصلاة',ar:cfg.prayer?.messageAr,en:cfg.prayer?.messageEn,focus:'hoursPrayerMsgEn'},
-  {label:'رسالة العودة بعد الصلاة',ar:cfg.prayer?.returnAr,en:cfg.prayer?.returnEn,focus:'hoursPrayerReturnEn'}
+  {label:'سبب الغلق المؤقت',ar:cfg.closeReason,en:cfg.closeReasonEn,oldAr:base.closeReason,oldEn:base.closeReasonEn,focus:'hoursMessageCloseReasonEn'},
+  {label:'رسالة الغلق',ar:cfg.closedMessageAr,en:cfg.closedMessageEn,oldAr:base.closedMessageAr,oldEn:base.closedMessageEn,focus:'hoursClosedMessageEn'},
+  {label:'رسالة حالة مفتوح',ar:cfg.messages?.ar?.open,en:cfg.messages?.en?.open,oldAr:base.messages?.ar?.open,oldEn:base.messages?.en?.open,focus:'hoursMsgEnOpen'},
+  {label:'رسالة قرب الإغلاق',ar:cfg.messages?.ar?.soon,en:cfg.messages?.en?.soon,oldAr:base.messages?.ar?.soon,oldEn:base.messages?.en?.soon,focus:'hoursMsgEnSoon'},
+  {label:'رسالة حالة مغلق',ar:cfg.messages?.ar?.closed,en:cfg.messages?.en?.closed,oldAr:base.messages?.ar?.closed,oldEn:base.messages?.en?.closed,focus:'hoursMsgEnClosed'},
+  {label:'رسالة إغلاق الصلاة',ar:cfg.prayer?.messageAr,en:cfg.prayer?.messageEn,oldAr:base.prayer?.messageAr,oldEn:base.prayer?.messageEn,focus:'hoursPrayerMsgEn'},
+  {label:'رسالة العودة بعد الصلاة',ar:cfg.prayer?.returnAr,en:cfg.prayer?.returnEn,oldAr:base.prayer?.returnAr,oldEn:base.prayer?.returnEn,focus:'hoursPrayerReturnEn'}
  ];
- for(const pair of pairs){const ar=String(pair.ar??'').trim(),en=String(pair.en??'').trim();if((ar&&!en)||(!ar&&en)){const missing=!ar?'العربية':'الإنجليزية',target=pair.focus&&$(pair.focus);showValidationError('لا يمكن الحفظ قبل استكمال اللغتين','حقل «'+pair.label+'» مكتوب '+(ar?'بالعربية':'بالإنجليزية')+' فقط. يرجى استكمال النص باللغة '+missing+' أولاً.',target);return false}}
- for(const item of cfg.specials||[]){const arInput=document.querySelector('[data-special-name-ar="'+String(item.id).replace(/"/g,'\\"')+'"]'),enInput=document.querySelector('[data-special-name-en="'+String(item.id).replace(/"/g,'\\"')+'"]');if(arInput)item.name=arInput.value.trim();if(enInput)item.nameEn=enInput.value.trim();if(!String(item.name||'').trim()||!String(item.nameEn||'').trim()){const missing=!String(item.name||'').trim()?'العربية':'الإنجليزية',target=document.querySelector('[data-special-name-'+(missing==='العربية'?'ar':'en')+'="'+String(item.id).replace(/"/g,'\\"')+'"]');showValidationError('بيانات الإجازة أو الاستثناء غير مكتملة','لا يمكن حفظ أو نشر «'+(item.name||item.nameEn||'الإجازة أو الاستثناء')+'» قبل كتابة الاسم باللغتين العربية والإنجليزية. الحقل الناقص: '+missing+'.',target);return false}}
+ for(const pair of pairs){
+  const ar=String(pair.ar??'').trim(),en=String(pair.en??'').trim();
+  const oldAr=String(pair.oldAr??'').trim(),oldEn=String(pair.oldEn??'').trim();
+  // Legacy/incomplete translations must not block unrelated edits.
+  // Validate both languages only when at least one text in this pair changed.
+  if(ar===oldAr&&en===oldEn)continue;
+  if((ar&&!en)||(!ar&&en)){
+   const missing=!ar?'العربية':'الإنجليزية',target=pair.focus&&$(pair.focus);
+   showValidationError('لا يمكن الحفظ قبل استكمال اللغتين','حقل «'+pair.label+'» تم تعديله بلغة واحدة فقط. يرجى استكمال النص باللغة '+missing+' أولاً.',target);
+   return false;
+  }
+ }
+ for(const item of cfg.specials||[]){
+  const id=String(item.id).replace(/"/g,'\\\\"');
+  const arInput=document.querySelector('[data-special-name-ar="'+id+'"]');
+  const enInput=document.querySelector('[data-special-name-en="'+id+'"]');
+  if(arInput)item.name=arInput.value.trim();
+  if(enInput)item.nameEn=enInput.value.trim();
+  const old=(base.specials||[]).find(x=>String(x.id)===String(item.id));
+  const nameAr=String(item.name||'').trim(),nameEn=String(item.nameEn||'').trim();
+  const namesChanged=!old||nameAr!==String(old.name||'').trim()||nameEn!==String(old.nameEn||'').trim();
+  if(!namesChanged)continue;
+  if(!nameAr||!nameEn){
+   const missing=!nameAr?'العربية':'الإنجليزية';
+   const target=document.querySelector('[data-special-name-'+(missing==='العربية'?'ar':'en')+'="'+id+'"]');
+   showValidationError('بيانات الإجازة أو الاستثناء غير مكتملة','لا يمكن حفظ أو نشر «'+(nameAr||nameEn||'الإجازة أو الاستثناء')+'» قبل كتابة الاسم باللغتين العربية والإنجليزية. الحقل الناقص: '+missing+'.',target);
+   return false;
+  }
+ }
  return true
 }
 function validateDateTimeRanges(){if(!validateBilingualFields())return false;if(cfg.manualClosed){const from=String(cfg.manualCloseFrom||'').trim(),to=String(cfg.manualCloseTo||'').trim(),fromMs=from?Date.parse(from):NaN,toMs=to?Date.parse(to):NaN;if(!from||!to||!Number.isFinite(fromMs)||!Number.isFinite(toMs)){const target=!from||!Number.isFinite(fromMs)?$('hoursManualFrom'):$('hoursManualTo');restoreLastValidClosure();showValidationError('تعذر حفظ حالة الغلق','لم يتم حفظ أي تعديل في حالة المتجر؛ لأن '+(!from||!Number.isFinite(fromMs)?'تاريخ ووقت بداية الغلق':'تاريخ ووقت العودة')+' غير محدد أو غير صحيح. تم إرجاع بيانات الغلق إلى آخر حالة سليمة.',target);return false}if(toMs<=fromMs){restoreLastValidClosure();showValidationError('موعد الفتح غير صحيح','لم يتم حفظ أي تعديل في حالة المتجر؛ لأن موعد الفتح يجب أن يكون بعد بداية الغلق. تم إرجاع بيانات الغلق إلى آخر حالة سليمة.',$('hoursManualTo'));return false}if(toMs<=Date.now()){restoreLastValidClosure();showValidationError('موعد الفتح في الماضي','لم يتم حفظ أي تعديل في حالة المتجر؛ لأن موعد العودة المحدد قد مضى. تم إرجاع بيانات الغلق إلى آخر حالة سليمة.',$('hoursManualTo'));return false}}for(const item of cfg.specials){if(!item.from||!item.to||item.to<item.from||!item.open||!item.close||item.open===item.close){showValidationError('بيانات الاستثناء غير صحيحة','لا يمكن حفظ التعديلات لأن أحد الإجازات أو الاستثناءات يحتوي على تاريخ أو وقت ناقص أو غير صحيح. يرجى مراجعة بيانات الاستثناء.');return false}}lastValidClosure=closureSnapshot(cfg);return true}
