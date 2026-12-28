@@ -1,6 +1,9 @@
 import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 const session = await requireLuxAdmin();
-if (!session) throw new Error('Admin session required');
+if (!session || (!session.isLuxwearManager && !session.luxwearPermissions?.hours?.view)) {
+  const section=document.getElementById('hours'); if(section)section.hidden=true;
+  throw new Error('Working-hours section access denied');
+}
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days=[['الأحد',0],['الاثنين',1],['الثلاثاء',2],['الأربعاء',3],['الخميس',4],['الجمعة',5],['السبت',6]];
 const prayerNames=['الفجر','الظهر','العصر','المغرب','العشاء'];
