@@ -1431,10 +1431,23 @@ button:focus:not(:focus-visible),
       </div>
       <div class="emp-modal-body">
         <div class="emp-form-title">البيانات الأساسية</div>
+        <div class="emp-profile-editor">
+          <div class="emp-profile-preview" id="employeePhotoPreview"><span>م</span></div>
+          <div class="emp-profile-upload">
+            <strong>صورة البروفايل <small>(اختياري)</small></strong>
+            <p>اختر صورة واضحة، وسيتم تصغيرها تلقائيًا.</p>
+            <div class="emp-profile-actions">
+              <label class="btn" for="employeePhotoFile">اختيار صورة</label>
+              <button type="button" class="btn" id="employeePhotoRemove">إزالة الصورة</button>
+            </div>
+            <input id="employeePhotoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+        </div>
         <div class="emp-form-grid">
-          <label class="emp-field"><span>اسم الموظف <b>*</b></span><input id="employeeName" maxlength="100" placeholder="اكتب اسم الموظف" autocomplete="off"></label>
+          <label class="emp-field"><span>الاسم الأول <b>*</b></span><input id="employeeFirstName" maxlength="50" placeholder="الاسم الأول" autocomplete="given-name"></label>
+          <label class="emp-field"><span>الاسم الثاني <b>*</b></span><input id="employeeSecondName" maxlength="50" placeholder="الاسم الثاني" autocomplete="family-name"></label>
           <label class="emp-field"><span>رقم الهاتف</span><input id="employeePhone" maxlength="30" placeholder="01xxxxxxxxx" inputmode="tel"></label>
-          <label class="emp-field"><span>البريد الإلكتروني</span><input id="employeeEmail" maxlength="160" type="email" placeholder="name@example.com" autocomplete="off"></label>
+          <label class="emp-field"><span>البريد الإلكتروني</span><input id="employeeEmail" maxlength="160" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr"></label>
           <label class="emp-field"><span>المسمى الوظيفي</span><input id="employeeJob" maxlength="80" placeholder="مثال: مسؤول تقارير"></label>
           <label class="emp-field"><span>الدور الوظيفي</span><select id="employeeRole"><option value="موظف">موظف</option><option value="مشرف">مشرف</option><option value="مسؤول تقارير">مسؤول تقارير</option><option value="مخصص">مخصص</option></select></label>
           <div class="emp-field emp-account-state"><span>حالة حساب الدخول</span><div><i></i> غير مربوط حاليًا</div></div>
@@ -1491,7 +1504,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js?v=permissions-matrix-20261228a"></script><script type="module" src="./luxwear-dashboard.js?v=home-unfollows-rpc-20261227a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=hide-standalone-editors-20261227f"></script><script type="module" src="./luxwear-hours.js?v=bilingual-holiday-validation-20261227b"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js"></script><script type="module" src="./luxwear-profile.js?v=avatar-original-sizing-20261206a"></script><script type="module" src="./luxwear-employees.js?v=permissions-matrix-20261228b"></script><script type="module" src="./luxwear-dashboard.js?v=home-unfollows-rpc-20261227a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=care-bilingual-counts-20261225"></script><script type="module" src="./luxwear-page-content.js?v=hide-standalone-editors-20261227f"></script><script type="module" src="./luxwear-hours.js?v=bilingual-holiday-validation-20261227b"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
