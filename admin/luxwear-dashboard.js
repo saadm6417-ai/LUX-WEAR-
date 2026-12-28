@@ -310,6 +310,12 @@ if (session) {
     if(visitorsPanel){
       new MutationObserver(startVisitorsAutoLoad).observe(visitorsPanel,{attributes:true,attributeFilter:['class']});
     }
+    // The dashboard's inline navigation handler activates the view before this
+    // listener runs. Trigger the same automatic load directly from the nav item
+    // as a reliable fallback if class mutations are missed by the observer.
+    document.querySelector('#nav button[data-view="visitors"]')
+      ?.addEventListener('click',startVisitorsAutoLoad);
+    // Also cover a restored visitors view when the module finishes initializing.
     startVisitorsAutoLoad();
     button?.addEventListener('click',loadSelectedVisitorRange);
   }
