@@ -1,51 +1,462 @@
 import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
-const session=await requireLuxAdmin();
-if(!session) throw new Error('Admin session required');
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let employees=[];
-let editingIndex=null;
-const note=(s,bad=false)=>{const n=$('employeeNotice');if(n){n.textContent=s;n.style.color=bad?'#e2a0a0':''}};
-const fields=['employeeName','employeePhone','employeeEmail','employeeJob'];
-function resetForm(){editingIndex=null;fields.forEach(id=>$(id).value='');$('employeeSave').textContent='＋ إضافة موظف';}
-async function load(){
- note('جارٍ تحميل سجل الموظفين...');
- const {data,error}=await supabase.from('luxwear_content').select('payload').eq('content_key','employees').maybeSingle();
- if(error){note('تعذر تحميل السجل: '+error.message,true);return}
- employees=Array.isArray(data?.payload?.employees)?data.payload.employees:[];
- render();note('تم تحميل '+employees.length+' موظف.');
+
+const session = await requireLuxAdmin();
+if (!session) throw new Error('Admin session required');
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[char]));
+
+const SECTIONS = [
+  { id:'home', name:'الرئيسية — ملخص الأداء' },
+  { id:'visitors', name:'تقرير زوار الموقع' },
+  { id:'followers', name:'تقارير المتابعين' },
+  { id:'unfollows', name:'إلغاء المتابعة' },
+  { id:'reviews', name:'تقارير التقييمات' },
+  { id:'surveys', name:'استبيانات العملاء' },
+  { id:'engagement', name:'تقارير أداء الموقع' },
+  { id:'hours', name:'مواعيد العمل' },
+  { id:'care', name:'تعليمات العناية' },
+  { id:'content', name:'محتوى الصفحات' },
+  { id:'store', name:'إدارة المتجر الإلكتروني' },
+  { id:'employees', name:'الموظفون والصلاحيات' },
+  { id:'profile', name:'الملف الشخصي' }
+];
+const ACTIONS = [
+  { id:'visible', label:'إظهار', hint:'إظهار القسم في القائمة الجانبية' },
+  { id:'view', label:'عرض', hint:'الدخول إلى القسم وقراءة محتواه' },
+  { id:'add', label:'إضافة', hint:'إضافة بيانات أو سجلات جديدة' },
+  { id:'edit', label:'تعديل', hint:'تعديل البيانات الموجودة' },
+  { id:'delete', label:'حذف', hint:'حذف البيانات أو السجلات' }
+];
+
+let employees = [];
+let editingId = null;
+let draftPermissions = createEmptyPermissions();
+let isSaving = false;
+
+function createEmptyPermissions() {
+  return Object.fromEntries(SECTIONS.map(section => [section.id, {
+    visible:false, view:false, add:false, edit:false, delete:false
+  }]));
 }
-function render(){
- $('employeeRows').innerHTML=employees.map((e,i)=>'<tr><td>'+esc(e.name)+'</td><td>'+esc(e.phone)+'</td><td>'+esc(e.email)+'</td><td>'+esc(e.job)+'</td><td>'+esc(e.createdAt?new Date(e.createdAt).toLocaleDateString('ar-EG'):'—')+'</td><td><button class="btn" data-edit-employee="'+i+'">تعديل</button> <button class="btn" data-remove="'+i+'">حذف</button></td></tr>').join('')||'<tr><td colspan="6">لا يوجد موظفون مسجلون.</td></tr>';
+
+function normalizePermissions(value) {
+  const clean = createEmptyPermissions();
+  if (!value || typeof value !== 'object') return clean;
+  SECTIONS.forEach(section => {
+    const saved = value[section.id];
+    if (!saved || typeof saved !== 'object') return;
+    clean[section.id] = {
+      visible:Boolean(saved.visible),
+      view:Boolean(saved.view),
+      add:Boolean(saved.add),
+      edit:Boolean(saved.edit),
+      delete:Boolean(saved.delete)
+    };
+    if (!clean[section.id].view) {
+      clean[section.id] = { visible:false, view:false, add:false, edit:false, delete:false };
+    } else {
+      clean[section.id].visible = true;
+    }
+  });
+  return clean;
 }
-async function save(){
- const {error}=await supabase.from('luxwear_content').upsert({content_key:'employees',title:'سجل الموظفين',payload:{employees},is_published:false},{onConflict:'content_key'});
- if(error){note('فشل حفظ سجل الموظفين: '+error.message,true);return false}
- return true;
+
+function countPermissions(permissions) {
+  return SECTIONS.reduce((total, section) => {
+    return total + ACTIONS.filter(action => permissions?.[section.id]?.[action.id]).length;
+  }, 0);
 }
-$('employeeSave').addEventListener('click',async()=>{
- const name=$('employeeName').value.trim(), phone=$('employeePhone').value.trim();
- if(!name){note('اسم الموظف مطلوب.',true);return}
- if(phone && !/^[+0-9\s()-]{7,20}$/.test(phone)){note('رقم الهاتف غير صالح.',true);return}
- if(employees.some((x,i)=>i!==editingIndex&&phone&&String(x.phone||'').trim()===phone)){note('رقم الهاتف مسجل لموظف آخر بالفعل.',true);return}
- if(employees.some((x,i)=>i!==editingIndex&&String(x.name||'').trim().toLowerCase()===name.toLowerCase()&&String(x.phone||'').trim()===phone)){note('يوجد موظف بنفس الاسم ورقم الهاتف بالفعل.',true);return}
- const email=$('employeeEmail').value.trim();
- if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('صيغة البريد الإلكتروني غير صحيحة.',true);return}
- const wasEditing=editingIndex!==null;
- const entry={name,phone,email,job:$('employeeJob').value.trim()};
- const previous=editingIndex===null?null:structuredClone(employees[editingIndex]);
- if(editingIndex===null) employees.push({...entry,createdAt:new Date().toISOString()});
- else employees[editingIndex]={...employees[editingIndex],...entry};
- if(await save()){render();resetForm();note(wasEditing?'تم تحديث بيانات الموظف.':'تمت إضافة الموظف بنجاح.');}
- else {if(editingIndex===null)employees.pop();else employees[editingIndex]=previous;render();}
+
+function note(message, bad = false) {
+  const target = $('employeeNotice');
+  if (!target) return;
+  target.textContent = message;
+  target.classList.toggle('is-error', bad);
+}
+
+function formNote(message = '') {
+  const target = $('employeeFormNotice');
+  if (target) target.textContent = message;
+}
+
+function installStyles() {
+  if ($('luxwearEmployeeStyles')) return;
+  const style = document.createElement('style');
+  style.id = 'luxwearEmployeeStyles';
+  style.textContent = String.raw\`
+#employees{--emp-accent:#d4a9a0;--emp-accent-soft:rgba(212,169,160,.2);--emp-line:rgba(212,169,160,.25);--emp-muted:#a99d9b;color:#f1e9e5}
+#employees .emp-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:3px 0 20px}
+#employees .emp-heading-copy h2{margin:8px 0 5px;font-size:25px;color:#f4eee9}
+#employees .emp-heading-copy p{margin:0;color:#a99d9b;font-size:12px;line-height:1.8}
+#employees .emp-eyebrow{font-size:9px;letter-spacing:1.8px;color:#d4a99d;font-weight:700}
+#employees .emp-page-head>.btn{min-height:42px;padding:0 18px;white-space:nowrap}
+#employees .emp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
+#employees .emp-stat{min-width:0;padding:15px 17px;border:1px solid var(--emp-line);border-radius:13px;background:linear-gradient(145deg,#201b1d,#151315);display:flex;flex-direction:column;gap:5px}
+#employees .emp-stat span{font-size:11px;color:#cfb9b2}
+#employees .emp-stat strong{font:600 27px Georgia,serif;color:#ead0c5}
+#employees .emp-stat small{font-size:9px;color:#958a88}
+#employees .emp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 10px}
+#employees .emp-search{display:flex;align-items:center;gap:9px;flex:1;max-width:470px;height:40px;padding:0 12px;border:1px solid #493b3e;border-radius:9px;background:#151315}
+#employees .emp-search span{font-size:21px;color:#d4a9a0}
+#employees .emp-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#f1e9e5!important;font:inherit;font-size:11px!important;box-shadow:none!important}
+#employees .emp-record-count{font-size:10px;color:#baa9a4;white-space:nowrap}
+#employees .emp-table-shell{position:relative;border:1px solid var(--emp-line);border-radius:13px;background:#171516;overflow:hidden}
+#employees .emp-table{width:100%;min-width:760px;margin:0}
+#employees .emp-table th{color:#d7b6ac;font-size:10px;white-space:nowrap}
+#employees .emp-table td{font-size:11px;color:#e1d7d3;vertical-align:middle}
+#employees .emp-person{display:flex;align-items:center;gap:9px;min-width:150px}
+#employees .emp-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid #775b59;background:#241e20;color:#e4bfb2;display:grid;place-items:center;font-weight:700}
+#employees .emp-person strong{display:block;color:#f1e6e1;font-size:11px}
+#employees .emp-person small{display:block;color:#988b88;font-size:9px;margin-top:3px}
+#employees .emp-count-pill,#employees .emp-account-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--emp-line);border-radius:30px;padding:5px 8px;color:#e3c4ba;font-size:9px;white-space:nowrap}
+#employees .emp-account-pill:before{content:'';width:6px;height:6px;border-radius:50%;background:#c99d91}
+#employees .emp-row-actions{display:flex;gap:5px;white-space:nowrap}
+#employees .emp-row-actions button{padding:6px 9px!important;min-height:29px!important;font-size:9px!important}
+#employees .emp-empty{padding:42px 18px;text-align:center}
+#employees .emp-empty[hidden]{display:none!important}
+#employees .emp-empty-icon{width:55px;height:55px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--emp-line);color:#d8b4a8;font-size:25px;background:#211b1d}
+#employees .emp-empty h3{margin:0 0 7px;color:#f0e4de;font-size:16px}
+#employees .emp-empty p{max-width:440px;margin:0 auto 16px;color:#a99d9b;font-size:11px;line-height:1.9}
+#employees #employeeNotice{margin-top:12px;font-size:10px;line-height:1.8}
+#employees #employeeNotice.is-error{color:#e4a0a0!important}
+#employees .emp-security-note{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding:12px 14px;border:1px solid rgba(212,169,160,.17);border-radius:11px;background:#191718}
+#employees .emp-note-icon{width:20px;height:20px;flex:0 0 20px;border:1px solid #a9827b;border-radius:50%;display:grid;place-items:center;color:#e0c0b6;font-size:11px}
+#employees .emp-security-note strong{display:block;font-size:10px;color:#dfc2b8;margin-bottom:3px}
+#employees .emp-security-note p{margin:0;color:#a99d9b;font-size:9px;line-height:1.8}
+#employees .emp-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:14px}
+#employees .emp-modal[hidden]{display:none!important}
+#employees .emp-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+#employees .emp-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:94vh;display:flex;flex-direction:column;border:1px solid rgba(212,169,160,.48);border-radius:16px;background:#171516;box-shadow:0 22px 80px rgba(0,0,0,.65);overflow:hidden}
+#employees .emp-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:17px 19px;border-bottom:1px solid var(--emp-line)}
+#employees .emp-modal-head h3{margin:6px 0 4px;color:#f2e7e1;font-size:19px}
+#employees .emp-modal-head p{margin:0;color:#a99d9b;font-size:10px;line-height:1.7}
+#employees .emp-modal-x{width:32px;height:32px;flex:0 0 32px;border:1px solid #5a4445;border-radius:9px;background:#211b1d;color:#e7c8bd;font-size:22px;line-height:1;cursor:pointer}
+#employees .emp-modal-body{padding:17px 19px;overflow:auto;overscroll-behavior:contain}
+#employees .emp-form-title{font-size:12px;font-weight:700;color:#e7c9bf;margin-bottom:10px}
+#employees .emp-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#employees .emp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+#employees .emp-field>span{font-size:10px;color:#cbbab5}
+#employees .emp-field>span b{color:#d99797}
+#employees .emp-field input,#employees .emp-field select{width:100%;min-width:0;min-height:39px;border:1px solid #4c3b3e;border-radius:8px;padding:8px 10px;background:#100e10;color:#f1e8e3;font:inherit;font-size:11px;outline:0}
+#employees .emp-field input:focus,#employees .emp-field select:focus{border-color:#d4a9a0;box-shadow:0 0 0 2px rgba(212,169,160,.1)}
+#employees .emp-account-state>div{min-height:39px;display:flex;align-items:center;gap:8px;border:1px dashed #584447;border-radius:8px;padding:8px 10px;color:#c1aaa4;font-size:10px;background:#1c181a}
+#employees .emp-account-state i{width:7px;height:7px;border-radius:50%;background:#b38e85}
+#employees .emp-permissions-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 0 10px}
+#employees .emp-permissions-head .emp-form-title{margin:0 0 4px}
+#employees .emp-permissions-head p{margin:0;color:#9f9290;font-size:9px}
+#employees .emp-permission-total{border:1px solid var(--emp-line);border-radius:30px;padding:6px 9px;color:#e5c7bc;font-size:9px;white-space:nowrap}
+#employees .emp-permission-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+#employees .emp-permission-tools .btn{min-height:29px!important;padding:5px 9px!important;font-size:9px!important;border-radius:7px!important}
+#employees .emp-permission-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 6px;padding:0 10px}
+#employees .emp-permission-legend span{text-align:center;color:#bba8a2;font-size:9px}
+#employees .emp-permission-matrix{display:grid;gap:6px}
+#employees .emp-permission-card{border:1px solid #403437;border-radius:10px;background:#1c191a;overflow:hidden}
+#employees .emp-permission-card[open]{border-color:rgba(212,169,160,.46)}
+#employees .emp-permission-card summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+#employees .emp-permission-card summary::-webkit-details-marker{display:none}
+#employees .emp-permission-card summary:after{content:'＋';color:#d6b2a6;font-size:14px}
+#employees .emp-permission-card[open] summary:after{content:'−'}
+#employees .emp-permission-name{color:#eee2dc;font-size:10px;font-weight:700}
+#employees .emp-permission-meta{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+#employees .emp-permission-count{color:#b7a29c;font-size:9px}
+#employees .emp-permission-state{border:1px solid #514044;border-radius:30px;padding:3px 7px;color:#a99d9b;font-size:8px}
+#employees .emp-permission-state.is-on{border-color:#88645f;color:#e1b8ac;background:rgba(125,82,76,.13)}
+#employees .emp-permission-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px;border-top:1px solid #382e31;background:#151314}
+#employees .emp-permission-option{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;color:#d8cbc6;font-size:9px}
+#employees .emp-permission-option input{width:15px;height:15px;margin:0;accent-color:#c99c91;cursor:pointer}
+#employees .emp-permission-option input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#employees .emp-modal-notice{min-height:17px;margin-top:9px;color:#e3a0a0;font-size:10px;line-height:1.7}
+#employees .emp-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 19px;border-top:1px solid var(--emp-line);background:#151314}
+#employees .emp-modal-foot>span{color:#968986;font-size:9px;line-height:1.6}
+#employees .emp-modal-foot>div{display:flex;gap:7px;flex:0 0 auto}
+#employees .emp-modal-foot .btn{min-height:35px;padding:0 13px;font-size:10px}
+#employees .emp-modal button,#employees .emp-modal input,#employees .emp-modal select{ -webkit-tap-highlight-color:transparent }
+@media(max-width:760px){
+ #employees .emp-page-head{align-items:flex-start;flex-direction:column}
+ #employees .emp-page-head>.btn{width:100%}
+ #employees .emp-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #employees .emp-stat{padding:11px 8px}
+ #employees .emp-stat span{font-size:9px;line-height:1.5}
+ #employees .emp-stat strong{font-size:22px}
+ #employees .emp-stat small{font-size:8px;line-height:1.4}
+ #employees .emp-modal{padding:7px}
+ #employees .emp-modal-card{max-height:96vh;border-radius:12px}
+ #employees .emp-modal-head,#employees .emp-modal-body{padding:13px}
+ #employees .emp-modal-foot{padding:10px 13px}
+ #employees .emp-modal-foot>span{max-width:48%}
+}
+@media(max-width:480px){
+ #employees .emp-form-grid{grid-template-columns:1fr}
+ #employees .emp-permission-legend{padding:0 4px}
+ #employees .emp-permission-options{padding:9px 4px;gap:1px}
+ #employees .emp-permission-option{gap:3px;font-size:8px;flex-direction:column}
+ #employees .emp-permission-option input{width:16px;height:16px}
+ #employees .emp-permission-card summary{padding:9px}
+ #employees .emp-permission-name{font-size:9px}
+ #employees .emp-permission-meta{gap:4px}
+ #employees .emp-permission-count{font-size:8px}
+ #employees .emp-permission-state{font-size:7px;padding:2px 5px}
+ #employees .emp-security-note p{font-size:8px}
+ #employees .emp-modal-foot{align-items:stretch;flex-direction:column}
+ #employees .emp-modal-foot>span{max-width:none}
+ #employees .emp-modal-foot>div{width:100%}
+ #employees .emp-modal-foot .btn{flex:1}
+}
+\`;
+  document.head.appendChild(style);
+}
+
+function renderPermissionMatrix() {
+  const root = $('employeePermissionMatrix');
+  if (!root) return;
+  const expanded = new Set([...root.querySelectorAll('details[open]')].map(item => item.dataset.permissionSection));
+  root.innerHTML = SECTIONS.map(section => {
+    const current = draftPermissions[section.id];
+    const enabled = ACTIONS.filter(action => current[action.id]).length;
+    const open = expanded.has(section.id) || (expanded.size === 0 && section.id === 'home');
+    return '<details class="emp-permission-card" data-permission-section="' + section.id + '"' + (open ? ' open' : '') + '>' +
+      '<summary><span class="emp-permission-name">' + esc(section.name) + '</span>' +
+      '<span class="emp-permission-meta"><span class="emp-permission-count">' + enabled + ' / 5</span>' +
+      '<span class="emp-permission-state ' + (enabled ? 'is-on' : '') + '">' + (enabled ? 'مسموح' : 'غير مسموح') + '</span></span></summary>' +
+      '<div class="emp-permission-options">' + ACTIONS.map(action =>
+        '<label class="emp-permission-option"><input type="checkbox" data-permission-section="' + section.id + '" data-permission-action="' + action.id + '"' +
+        (current[action.id] ? ' checked' : '') + '><span>' + action.label + '</span></label>'
+      ).join('') + '</div></details>';
+  }).join('');
+  $('employeePermissionTotal').textContent = countPermissions(draftPermissions) + ' صلاحية مفعلة';
+}
+
+function updatePermission(sectionId, actionId, enabled) {
+  const item = draftPermissions[sectionId];
+  if (!item) return;
+  if (actionId === 'visible') {
+    item.visible = enabled;
+    if (enabled) item.view = true;
+    else Object.keys(item).forEach(key => item[key] = false);
+  } else if (actionId === 'view') {
+    item.view = enabled;
+    item.visible = enabled;
+    if (!enabled) {
+      item.add = false;
+      item.edit = false;
+      item.delete = false;
+    }
+  } else {
+    item[actionId] = enabled;
+    if (enabled) {
+      item.visible = true;
+      item.view = true;
+    }
+  }
+  renderPermissionMatrix();
+}
+
+function openModal(employee = null) {
+  editingId = employee?.id || null;
+  draftPermissions = normalizePermissions(employee?.permissions);
+  $('employeeModalTitle').textContent = employee ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد';
+  $('employeeName').value = employee?.name || '';
+  $('employeePhone').value = employee?.phone || '';
+  $('employeeEmail').value = employee?.email || '';
+  $('employeeJob').value = employee?.job || '';
+  $('employeeRole').value = employee?.role || 'موظف';
+  $('employeeSave').textContent = employee ? 'حفظ التعديلات' : 'حفظ البيانات';
+  formNote('');
+  renderPermissionMatrix();
+  $('employeeModal').hidden = false;
+  $('employeeModal').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('employeeName').focus(), 40);
+}
+
+function closeModal() {
+  $('employeeModal').hidden = true;
+  $('employeeModal').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  editingId = null;
+}
+
+function render() {
+  const query = ($('employeeSearch').value || '').trim().toLowerCase();
+  const filtered = employees.map((employee, index) => ({ employee, index })).filter(({ employee }) => {
+    const haystack = [employee.name, employee.phone, employee.email, employee.job].join(' ').toLowerCase();
+    return !query || haystack.includes(query);
+  });
+  $('employeeRows').innerHTML = filtered.map(({ employee, index }) => {
+    const name = esc(employee.name || '—');
+    const permissionCount = countPermissions(normalizePermissions(employee.permissions));
+    const linked = Boolean(employee.authUserId);
+    const initial = esc((employee.name || 'م').trim().charAt(0) || 'م');
+    return '<tr>' +
+      '<td><div class="emp-person"><span class="emp-avatar">' + initial + '</span><div><strong>' + name + '</strong><small>' + esc(employee.role || employee.job || 'موظف') + '</small></div></div></td>' +
+      '<td>' + esc(employee.phone || '—') + '</td><td>' + esc(employee.email || '—') + '</td>' +
+      '<td>' + esc(employee.job || '—') + '</td>' +
+      '<td><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
+      '<td><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
+      '<td><div class="emp-row-actions"><button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
+      '<button type="button" class="btn" data-remove-employee="' + index + '">حذف</button></div></td></tr>';
+  }).join('');
+  $('employeeEmpty').hidden = employees.length > 0;
+  $('employeeCount').textContent = String(employees.length);
+  $('employeePermissionCount').textContent = String(employees.filter(employee => countPermissions(normalizePermissions(employee.permissions)) > 0).length);
+  $('employeeLinkedCount').textContent = String(employees.filter(employee => Boolean(employee.authUserId)).length);
+  $('employeeResultCount').textContent = filtered.length + ' موظف';
+  if (!employees.length) {
+    $('employeeRows').innerHTML = '';
+  } else if (!filtered.length) {
+    $('employeeRows').innerHTML = '<tr><td colspan="7">لا توجد نتائج مطابقة لبحثك.</td></tr>';
+  }
+}
+
+async function load() {
+  note('جارٍ تحميل سجل الموظفين...');
+  const { data, error } = await supabase
+    .from('luxwear_content')
+    .select('payload')
+    .eq('content_key', 'employees')
+    .maybeSingle();
+  if (error) {
+    note('تعذر تحميل سجل الموظفين: ' + error.message, true);
+    return;
+  }
+  employees = Array.isArray(data?.payload?.employees) ? data.payload.employees.map(employee => ({
+    ...employee,
+    permissions:normalizePermissions(employee.permissions)
+  })) : [];
+  render();
+  note('تم تحميل سجل الموظفين بنجاح.');
+}
+
+async function persist() {
+  const { error } = await supabase.from('luxwear_content').upsert({
+    content_key:'employees',
+    title:'سجل الموظفين والصلاحيات',
+    payload:{ schemaVersion:2, employees },
+    is_published:false,
+    updated_by:session.user.id
+  }, { onConflict:'content_key' });
+  if (error) {
+    note('فشل حفظ البيانات: ' + error.message, true);
+    return false;
+  }
+  return true;
+}
+
+async function saveEmployee() {
+  if (isSaving) return;
+  const name = $('employeeName').value.trim();
+  const phone = $('employeePhone').value.trim();
+  const email = $('employeeEmail').value.trim().toLowerCase();
+  const job = $('employeeJob').value.trim();
+  const role = $('employeeRole').value;
+  if (!name) return formNote('اكتب اسم الموظف أولًا.');
+  if (phone && !/^[+0-9\\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
+  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
+  const duplicate = employees.find(employee => employee.id !== editingId && (
+    (phone && String(employee.phone || '').trim() === phone) ||
+    (email && String(employee.email || '').trim().toLowerCase() === email)
+  ));
+  if (duplicate) return formNote('رقم الهاتف أو البريد الإلكتروني مسجل لموظف آخر بالفعل.');
+
+  const previous = structuredClone(employees);
+  const existing = editingId ? employees.find(employee => employee.id === editingId) : null;
+  const entry = {
+    ...(existing || {}),
+    id:existing?.id || (crypto.randomUUID ? crypto.randomUUID() : 'emp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
+    name, phone, email, job, role,
+    permissions:normalizePermissions(draftPermissions),
+    createdAt:existing?.createdAt || new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if (existing) employees = employees.map(employee => employee.id === editingId ? entry : employee);
+  else employees = [...employees, entry];
+
+  isSaving = true;
+  $('employeeSave').disabled = true;
+  $('employeeSave').textContent = 'جارٍ الحفظ...';
+  const saved = await persist();
+  isSaving = false;
+  $('employeeSave').disabled = false;
+  if (!saved) {
+    employees = previous;
+    $('employeeSave').textContent = editingId ? 'حفظ التعديلات' : 'حفظ البيانات';
+    return formNote('لم يتم حفظ التغييرات. راجع رسالة الخطأ وحاول مرة أخرى.');
+  }
+  render();
+  closeModal();
+  note(existing ? 'تم تحديث بيانات الموظف وصلاحياته.' : 'تمت إضافة الموظف وحفظ صلاحياته.');
+}
+
+async function removeEmployee(index) {
+  const employee = employees[index];
+  if (!employee) return;
+  if (!confirm('هل تريد حذف سجل الموظف ' + employee.name + '؟')) return;
+  const previous = structuredClone(employees);
+  employees = employees.filter((_, currentIndex) => currentIndex !== index);
+  if (await persist()) {
+    render();
+    note('تم حذف سجل الموظف.');
+  } else {
+    employees = previous;
+    render();
+  }
+}
+
+function setPreset(type) {
+  draftPermissions = createEmptyPermissions();
+  if (type === 'all' || type === 'view') {
+    SECTIONS.forEach(section => {
+      draftPermissions[section.id] = type === 'all'
+        ? { visible:true, view:true, add:true, edit:true, delete:true }
+        : { visible:true, view:true, add:false, edit:false, delete:false };
+    });
+  }
+  renderPermissionMatrix();
+}
+
+installStyles();
+$('employeeAdd').addEventListener('click', () => openModal());
+$('employeeEmptyAdd').addEventListener('click', () => openModal());
+$('employeeModalClose').addEventListener('click', closeModal);
+$('employeeCancel').addEventListener('click', closeModal);
+$('employeeModal').addEventListener('click', event => {
+  if (event.target.matches('[data-employee-close]')) closeModal();
 });
-$('employeeRows').addEventListener('click',async event=>{
- const edit=event.target.closest('[data-edit-employee]');
- if(edit){editingIndex=Number(edit.dataset.editEmployee);const e=employees[editingIndex];if(!e)return;
- $('employeeName').value=e.name||'';$('employeePhone').value=e.phone||'';$('employeeEmail').value=e.email||'';$('employeeJob').value=e.job||'';
- $('employeeSave').textContent='حفظ التعديلات';$('employeeName').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const b=event.target.closest('[data-remove]');if(!b)return;
- const index=Number(b.dataset.remove);if(!confirm('حذف بيانات هذا الموظف؟'))return;
- const removed=employees.splice(index,1)[0];if(await save()){if(editingIndex===index)resetForm();else if(editingIndex!==null&&editingIndex>index)editingIndex--;render();note('تم حذف الموظف.')}else {employees.splice(index,0,removed);render();}
+$('employeeSave').addEventListener('click', saveEmployee);
+$('employeeSearch').addEventListener('input', render);
+$('employeePermissionMatrix').addEventListener('change', event => {
+  const input = event.target.closest('input[data-permission-section][data-permission-action]');
+  if (!input) return;
+  updatePermission(input.dataset.permissionSection, input.dataset.permissionAction, input.checked);
 });
+$('employeePermissionMatrix').addEventListener('click', event => {
+  const input = event.target.closest('input[type="checkbox"]');
+  if (!input) return;
+});
+document.querySelectorAll('[data-employee-preset]').forEach(button => {
+  button.addEventListener('click', () => setPreset(button.dataset.employeePreset));
+});
+$('employeeExpandAll').addEventListener('click', () => {
+  const cards = [...$('employeePermissionMatrix').querySelectorAll('details')];
+  const shouldOpen = cards.some(card => !card.open);
+  cards.forEach(card => { card.open = shouldOpen; });
+  $('employeeExpandAll').textContent = shouldOpen ? 'طي الأقسام' : 'فتح كل الأقسام';
+});
+$('employeeRows').addEventListener('click', event => {
+  const edit = event.target.closest('[data-edit-employee]');
+  if (edit) {
+    const employee = employees[Number(edit.dataset.editEmployee)];
+    if (employee) openModal(employee);
+    return;
+  }
+  const remove = event.target.closest('[data-remove-employee]');
+  if (remove) removeEmployee(Number(remove.dataset.removeEmployee));
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('employeeModal').hidden) closeModal();
+});
+
 load();
