@@ -16,6 +16,8 @@ document.addEventListener('click', async event => {
 const session = await requireLuxAdmin();
 if (session) {
   const $ = id => document.getElementById(id);
+  // Do not query report tables for sections this employee cannot open.
+  const canViewSection = section => Boolean(session.isLuxwearManager || session.luxwearPermissions?.[section]?.view);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
 
@@ -233,6 +235,7 @@ if (session) {
     }
   }
   async function loadVisitorAnalytics(start,end) {
+    if(!canViewSection('visitors'))return;
     const notice=$('visitorsNotice');
     if(notice)notice.textContent='جارٍ تحميل بيانات الزيارات الفعلية...';
     setVisitorNumbers('—','—','—');
@@ -354,6 +357,7 @@ if (session) {
   }
   function setTextIfExists(id,value){const el=$(id);if(el)el.textContent=value;}
   async function loadReviews(silent = false) {
+    if(!canViewSection('reviews')&&!canViewSection('surveys'))return;
     if (!silent && notice) notice.textContent='جارٍ تحميل التقييمات من قاعدة البيانات...';
     const {data,error}=await supabase.from('customer_reviews')
       .select('id, customer_name, phone, language, answers, status, created_at, reviewed_at, reviewed_by')
@@ -410,14 +414,17 @@ if (session) {
     if(!button||!selected)return;
     updateSurveyStatus(selected,button.dataset.surveyAction,button);
   });
-  loadReviews();
-  // Refresh the survey table immediately when a new review reaches Supabase.
-  const reviewsLiveChannel = supabase.channel('luxwear-customer-reviews-live')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_reviews' }, () => loadReviews(true))
-    .subscribe();
-  // Fallback refresh in case a realtime connection is temporarily unavailable.
-  setInterval(() => { if (!document.hidden) loadReviews(true); }, 15000);
-  initVisitorAnalytics();
+  if(canViewSection('reviews')||canViewSection('surveys')) {
+    loadReviews();
+    // Realtime handles normal updates; keep a low-frequency visible-page fallback only.
+    supabase.channel('luxwear-customer-reviews-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_reviews' }, () => loadReviews(true))
+      .subscribe();
+    setInterval(() => {
+      if (!document.hidden && (document.querySelector('#nav button[data-view="reviews"].active') || document.querySelector('#nav button[data-view="surveys"].active'))) loadReviews(true);
+    }, 60000);
+  }
+  if(canViewSection('visitors'))initVisitorAnalytics();
   // Website performance report: Arabic page, service, platform and traffic-source groups.
   function initEngagementReport() {
     const from=$('engagementFrom'),to=$('engagementTo');
@@ -592,9 +599,7 @@ if (session) {
     document.querySelector('#nav button[data-view="engagement"]')?.addEventListener('click',load);
     load();
   }
-  initEngagementReport();
-  const initialVisitorRange=currentMonthRange();
-  if(initialVisitorRange)loadVisitorAnalytics(initialVisitorRange.start,initialVisitorRange.end);
+  if(canViewSection('engagement'))initEngagementReport();
 supabase.auth.onAuthStateChange((event,nextSession)=>{
     if(event==='SIGNED_OUT'||!nextSession) location.replace('admin-login.html');
   });
@@ -680,7 +685,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
         }
         if(count)count.textContent=older.length?'آخر تحديث لكل منصة في الفترة المحددة · '+older.length.toLocaleString('ar-EG')+' تحديث أقدم':'آخر تحديث لكل منصة في الفترة المحددة'; 
       }
-      loadUnfollowsReport();
+      if(canViewSection('unfollows'))loadUnfollowsReport();
     }
     const followersFromInput=$('followersFrom'),followersToInput=$('followersTo');
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
@@ -737,6 +742,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     }
     let unfollowsLoadToken=0;
     async function loadUnfollowsReport(){
+      if(!canViewSection('unfollows'))return;
       const loadToken=++unfollowsLoadToken;
       const from=$('unfollowsFrom')?.value,to=$('unfollowsTo')?.value,selected=$('unfollowsPlatform')?.value||'all';
       setUnfollowsDataStatus('loading');
@@ -841,6 +847,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     });
     let followersNetLoadToken=0;
     async function loadFollowersNet(){
+      if(!canViewSection('followers'))return;
       const token=++followersNetLoadToken;
       const from=$('followersFrom')?.value,to=$('followersTo')?.value;
       const netEl=$('followersNet'),addedEl=$('followersAdded'),lostEl=$('followersLost');
@@ -884,6 +891,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
     }
     async function loadHomeFollowersLost(){
+      if(!canViewSection('unfollows'))return;
       const el=$('homeFollowersLost');
       if(!el)return;
       try{
@@ -904,7 +912,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
       }
     }
     async function loadAutoFollowers(){
-      if(autoFollowersLoading)return;
+      if(!canViewSection('followers')||autoFollowersLoading)return;
       autoFollowersLoading=true;
       const refreshButton=document.querySelector('[data-followers-refresh]');
       if(refreshButton){refreshButton.disabled=true;refreshButton.classList.add('is-loading');}
@@ -995,7 +1003,10 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     $('followersHistory')?.addEventListener('click',event=>{
       if(event.target.closest('[data-followers-refresh]')){loadAutoFollowers();loadFollowersNet();}
     });
-    loadAutoFollowers();loadFollowersNet();setInterval(()=>{if(!document.hidden){loadAutoFollowers();loadFollowersNet();}},300000);
+    if(canViewSection('followers')){
+      loadAutoFollowers();loadFollowersNet();
+      setInterval(()=>{if(!document.hidden && document.querySelector('#nav button[data-view="followers"].active')){loadAutoFollowers();loadFollowersNet();}},300000);
+    }
   }
 
 }
