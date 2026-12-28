@@ -30,13 +30,14 @@ form?.addEventListener('submit',async e=>{
   if(error)throw error;
   const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
   if(!adminError&&admin){location.replace('admin-dashboard.html');return;}
-  const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).eq('is_active',true).maybeSingle();
+  const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).maybeSingle();
   if(employeeError||!employee){await supabase.auth.signOut();throw new Error('هذا الحساب غير معتمد للدخول إلى لوحة الإدارة.');}
+  if(employee.is_active!==true){await supabase.auth.signOut();throw new Error('حسابك غير مفعّل حاليًا. يرجى التواصل مع إدارة LUX WEAR.');}
   location.replace('admin-dashboard.html');
  }catch(err){errorBox.textContent=err?.message==='Invalid login credentials'?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':(err?.message||'تعذر تسجيل الدخول.');}
  finally{submit.disabled=false;submit.textContent='تسجيل الدخول';}
 });
 
 const passkeyButtons=[...document.querySelectorAll('[data-passkey-mode]')];
-async function passkeyLogin(){passkeyButtons.forEach(b=>b.disabled=true);try{const {data,error}=await supabase.auth.signInWithPasskey();if(error)throw error;const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();if(!adminError&&admin){location.replace('admin-dashboard.html');return;}const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).eq('is_active',true).maybeSingle();if(employeeError||!employee){await supabase.auth.signOut();throw new Error('Unauthorized account');}location.replace('admin-dashboard.html');}catch(e){console.warn('Passkey sign-in failed:',e);}finally{passkeyButtons.forEach(b=>b.disabled=false);}}
+async function passkeyLogin(){passkeyButtons.forEach(b=>b.disabled=true);try{const {data,error}=await supabase.auth.signInWithPasskey();if(error)throw error;const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();if(!adminError&&admin){location.replace('admin-dashboard.html');return;}const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).maybeSingle();if(employeeError||!employee){await supabase.auth.signOut();throw new Error('Unauthorized account');}if(employee.is_active!==true){await supabase.auth.signOut();throw new Error('حسابك غير مفعّل حاليًا. يرجى التواصل مع إدارة LUX WEAR.');}location.replace('admin-dashboard.html');}catch(e){console.warn('Passkey sign-in failed:',e);}finally{passkeyButtons.forEach(b=>b.disabled=false);}}
 passkeyButtons.forEach(btn=>btn.addEventListener('click',passkeyLogin));
