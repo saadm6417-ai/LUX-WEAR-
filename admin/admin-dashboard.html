@@ -1375,7 +1375,7 @@ button:focus:not(:focus-visible),
   </div>
  </div>
  <div hidden><div id="contentNotice"></div><select id="contentSelect"></select><div id="contentEditor"><input id="contentTitle"><textarea id="contentPayload"></textarea><input type="checkbox" id="contentPublished"><button id="contentSave"></button></div><div id="policyNotice"></div><div id="policyEditor"><input id="policyTitle"><textarea id="policyPayload"></textarea><input type="checkbox" id="policyPublished"><button id="policySave"></button></div></div>
-</section>>>
+</section>
 <section class="view" id="store"><h2>إدارة المتجر الإلكتروني</h2><div class="sub">إدارة المنتجات والمخزون والطلبات وإعدادات المتجر، مع حفظ البيانات مركزيًا في قاعدة بيانات LUX WEAR.</div>
 <div class="stats"><div class="card stat"><span class="label">المنتجات المسجلة</span><div class="num" id="storeProductCount">0</div></div><div class="card stat"><span class="label">المنتجات المنشورة</span><div class="num" id="storePublishedCount">0</div></div><div class="card stat"><span class="label">قيمة المخزون (تقريبية)</span><div class="num" id="storeStockValue">0</div></div><div class="card stat"><span class="label">طلبات المتجر</span><div class="num" id="storeOrderCount">0</div></div></div>
 <div class="filters"><button class="btn primary" id="storeAddToggle">＋ إضافة منتج</button><button class="btn" data-store-tab="products">المنتجات</button><button class="btn" data-store-tab="categories">التصنيفات</button><button class="btn" data-store-tab="orders">الطلبات</button><button class="btn" data-store-tab="discounts">الخصومات</button><button class="btn" data-store-tab="shipping">الشحن</button><button class="btn" data-store-tab="payments">الدفع</button><button class="btn" data-store-tab="storefront">واجهة المتجر</button></div>
@@ -2408,30 +2408,5 @@ document.addEventListener('pointerdown',event=>{
  box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;
 }
 </style>
-<style id="luxwear-remove-global-double-left-mark">.__lw-hidden-double-left-mark{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important}</style>
-<script id="luxwear-remove-global-double-left-mark-script">
-(function(){
- const hidden='__lw-hidden-double-left-mark';
- const variants=new Set(['<<','‹‹','««','❮❮','⟪⟪']);
- function clean(v){return String(v||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();}
- function isMark(v){let x=clean(v);if((x[0]==='"'&&x[x.length-1]==='"')||(x[0]==="'"&&x[x.length-1]==="'"))x=x.slice(1,-1).trim();return variants.has(x);}
- function hide(el){if(!el||el===document.body||el===document.documentElement)return;const control=el.closest('button,a,[role="button"]')||el;control.classList.add(hidden);control.setAttribute('aria-hidden','true');}
- function scan(root){
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let node;
-  while((node=walker.nextNode()))if(isMark(node.nodeValue))hide(node.parentElement);
-  const all=root.querySelectorAll?root.querySelectorAll('*'):[];
-  for(const el of all){
-   if(isMark(el.textContent))hide(el);
-   for(const pseudo of ['::before','::after']){
-    try{if(isMark(getComputedStyle(el,pseudo).content))hide(el);}catch(_){}
-   }
-   if(el.shadowRoot)scan(el.shadowRoot);
-  }
- }
- function run(){scan(document);}
- run();
- new MutationObserver(run).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true});
-})();
-</script>
+
 </body></html>
