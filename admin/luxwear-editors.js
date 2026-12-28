@@ -181,5 +181,8 @@ if(session){
  async function loadSettings(){const {data,error}=await supabase.from('site_settings').select('*').order('setting_key');if(error){msg('settingsNotice','تعذر تحميل إعدادات الموقع: '+error.message);return}settings=(data||[]).filter(x=>x.setting_key!=='homepage_content_manager');$('settingsRows').innerHTML=settings.map((x,i)=>'<div class="filters"><label>'+esc(x.setting_key)+'</label><input data-setting="'+i+'" value="'+esc(x.setting_value)+'"><button class="btn" data-setting-save="'+i+'">حفظ</button></div>').join('')||'لا توجد إعدادات محفوظة.';$('settingsRows').querySelectorAll('[data-setting-save]').forEach(b=>b.onclick=async()=>{const i=Number(b.dataset.settingSave),x=settings[i],value=$('[data-setting="'+i+'"]').value;if(!window.confirm('هل تريد حفظ إعداد الموقع '+x.setting_key+'؟'))return;const {error}=await supabase.from('site_settings').update({setting_value:value}).eq('setting_key',x.setting_key);msg('settingsNotice',error?'فشل الحفظ: '+error.message:'تم حفظ '+x.setting_key);if(!error)x.setting_value=value})}
 
  // Working-hours management is handled by luxwear-hours.js.
- await Promise.all([loadCare(),loadSettings()]);
+ await Promise.all([
+  (session.isLuxwearManager || session.luxwearPermissions?.care?.view) ? loadCare() : Promise.resolve(),
+  (session.isLuxwearManager || session.luxwearPermissions?.hours?.view) ? loadSettings() : Promise.resolve()
+ ]);
 }
