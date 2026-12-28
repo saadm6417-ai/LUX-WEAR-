@@ -94,8 +94,10 @@ function showEmployeeResult(title,messages,success=false) {
   let modal=$('employeeResultDialog');
   if(!modal){
     modal=document.createElement('div');modal.id='employeeResultDialog';modal.className='emp-result-modal';
-    modal.innerHTML='<section class="emp-result-box" role="alertdialog" aria-modal="true"><div class="emp-result-icon" data-result-icon></div><h3 data-result-title></h3><ul data-result-list></ul><div class="emp-result-actions"><button type="button" class="emp-result-ok" data-result-close>حسنًا</button></div></section>';
-    document.body.appendChild(modal);modal.querySelector('[data-result-close]').addEventListener('click',()=>modal.remove());
+    modal.innerHTML='<section class="emp-result-box" role="alertdialog" aria-modal="true"><button type="button" class="emp-result-close" data-result-close aria-label="إغلاق">×</button><div class="emp-result-icon" data-result-icon></div><h3 data-result-title></h3><ul data-result-list></ul><div class="emp-result-actions"><button type="button" class="emp-result-ok" data-result-confirm>حسنًا</button></div></section>';
+    document.body.appendChild(modal);
+    modal.querySelectorAll('[data-result-close],[data-result-confirm]').forEach(button=>button.addEventListener('click',()=>{modal.hidden=true;modal.remove();}));
+    modal.addEventListener('click',event=>{if(event.target===modal){modal.hidden=true;modal.remove();}});
   }
   modal.querySelector('[data-result-icon]').textContent=success?'✓':'✕';
   modal.querySelector('[data-result-icon]').classList.toggle('is-error',!success);
@@ -116,8 +118,10 @@ function installStyles() {
 #employees .emp-password-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #employeeResultDialog.emp-result-modal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.76);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
 #employeeResultDialog.emp-result-modal[hidden]{display:none!important}
-#employeeResultDialog .emp-result-box{width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:0;padding:21px;text-align:center;box-shadow:0 22px 65px #000b}
-#employeeResultDialog .emp-result-icon{width:43px;height:43px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(195,161,107,.13);border:1px solid rgba(195,161,107,.45);color:#d8b77f;font-size:21px}
+#employeeResultDialog .emp-result-box{position:relative;width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:14px;padding:25px 21px 21px;text-align:center;box-shadow:0 22px 65px #000b}
+#employeeResultDialog .emp-result-close{position:absolute;top:0;left:0;width:34px;height:32px;padding:0;border:0;border-right:1px solid rgba(212,154,165,.42);border-bottom:1px solid rgba(212,154,165,.42);border-radius:0;background:rgba(212,154,165,.10);color:#e8c1cb;font:22px/1 Tahoma,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
+#employeeResultDialog .emp-result-close:hover{background:rgba(212,154,165,.2)}
+#employeeResultDialog .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#A88962;border:1px solid #A88962;color:#211619;font-size:21px}
 #employeeResultDialog .emp-result-icon.is-error{background:linear-gradient(145deg,#f0b4b4,#d96b70);border-color:#f2c0c0;color:#4a1115}
 #employeeResultDialog .emp-result-box h3{margin:0 0 8px;color:#ead7bc;font-size:16px}
 #employeeResultDialog .emp-result-box ul{margin:0;padding:0 20px 0 0;text-align:right;color:#c4b9ad;font-size:11px;line-height:1.9}
