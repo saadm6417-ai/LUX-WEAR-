@@ -36,6 +36,7 @@ let editingId = null;
 let draftPermissions = createEmptyPermissions();
 let isSaving = false;
 let draftPhoto = '';
+const employeePhotoCache = new Map();
 
 function createEmptyPermissions() {
   return Object.fromEntries(SECTIONS.map(section => [section.id, {
@@ -311,12 +312,37 @@ function installStyles() {
 }
 
 function employeePhotoUrl(employee) {
-  if (employee?.authUserId) {
-    const path = employee.authUserId + '/avatar.jpg';
-    const url = supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
-    return url + '?v=' + Date.now();
+  if (employee?.authUserId && employeePhotoCache.has(employee.authUserId)) {
+    return employeePhotoCache.get(employee.authUserId);
   }
   return employee?.photo || '';
+}
+
+// Resolve the actual object already stored for each employee. Older profile uploads
+// used timestamped filenames, so do not assume every avatar is named avatar.jpg.
+async function resolveEmployeePhoto(employee) {
+  const userId = employee?.authUserId;
+  if (!userId) return;
+  try {
+    const { data, error } = await supabase.storage
+      .from('profile-avatars')
+      .list(userId, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+    if (error) throw error;
+    const files = Array.isArray(data) ? data.filter(file =>
+      file && file.name && /^avatar(?:-[^/]+)?\\.(?:jpg|jpeg|png|webp)$/i.test(file.name)
+    ) : [];
+    const chosen = files.find(file => file.name === 'avatar.jpg') || files[0];
+    if (!chosen) {
+      employeePhotoCache.delete(userId);
+      return;
+    }
+    const path = userId + '/' + chosen.name;
+    const url = supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
+    employeePhotoCache.set(userId, url + '?v=' + encodeURIComponent(chosen.updated_at || chosen.created_at || Date.now()));
+  } catch (error) {
+    console.warn('Employee avatar lookup failed:', userId, error);
+    // Keep the employee record's own photo as a fallback when Storage listing is unavailable.
+  }
 }
 
 function updatePhotoPreview() {
@@ -507,6 +533,8 @@ async function load() {
     ...employee,
     permissions:normalizePermissions(employee.permissions)
   })) : [];
+  employeePhotoCache.clear();
+  await Promise.all(employees.filter(employee => employee.authUserId).map(resolveEmployeePhoto));
   render();
   note('تم تحميل سجل الموظفين بنجاح.');
 }
