@@ -157,6 +157,18 @@ function installStyles() {
 #employees .emp-account-pill:before{content:'';width:6px;height:6px;border-radius:50%;background:#c99d91}
 #employees .emp-row-actions{display:flex;gap:5px;white-space:nowrap}
 #employees .emp-row-actions button{padding:6px 9px!important;min-height:29px!important;font-size:9px!important}
+#employees .emp-account-switch{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer;min-width:84px}
+#employees .emp-account-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#employees .emp-account-switch .emp-switch-track{position:relative;width:36px;height:20px;border:1px solid #6d6262;border-radius:20px;background:#51494b;transition:background .18s,border-color .18s;flex:0 0 36px}
+#employees .emp-account-switch .emp-switch-track:after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#e5d9d5;transition:transform .18s}
+#employees .emp-account-switch input:checked+.emp-switch-track{background:#087b42;border-color:#25b96b}
+#employees .emp-account-switch input:checked+.emp-switch-track:after{transform:translateX(-16px);background:#fff}
+#employees .emp-account-switch input:focus-visible+.emp-switch-track{outline:2px solid #d4a9a0;outline-offset:3px}
+#employees .emp-account-switch input:disabled+.emp-switch-track{opacity:.35;cursor:not-allowed}
+#employees .emp-account-switch .emp-switch-label{font-size:9px;color:#cdbdb8;min-width:28px;text-align:right}
+#employees .emp-table td[data-label="تفعيل الحساب"]{text-align:center;white-space:nowrap}
+#employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){text-align:center}
+
 #employees .emp-empty{padding:42px 18px;text-align:center}
 #employees .emp-empty[hidden]{display:none!important}
 #employees .emp-empty-icon{width:55px;height:55px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--emp-line);color:#d8b4a8;font-size:25px;background:#211b1d}
@@ -490,6 +502,7 @@ function render() {
     const name = esc(employee.name || '—');
     const permissionCount = countPermissions(normalizePermissions(employee.permissions));
     const linked = Boolean(employee.authUserId);
+    const isActive = linked && employee.isActive !== false;
     const initial = esc((employee.firstName || employee.name || 'م').trim().charAt(0) || 'م');
     const photoUrl = employeePhotoUrl(employee);
     const avatar = photoUrl
@@ -501,7 +514,10 @@ function render() {
       '<td data-label="البريد الإلكتروني" class="emp-email-cell">' + esc(employee.email || '—') + '</td>' +
       '<td data-label="الوظيفة">' + esc(employee.job || '—') + '</td>' +
       '<td data-label="الصلاحيات"><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
-      '<td data-label="حالة الحساب"><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
+      '<td data-label="حالة الربط"><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
+      '<td data-label="تفعيل الحساب"><label class="emp-account-switch" title="' + (linked ? (isActive ? 'إيقاف حساب الموظف' : 'تفعيل حساب الموظف') : 'لا يمكن التفعيل قبل ربط حساب الدخول') + '">' +
+      '<input type="checkbox" data-toggle-employee-active="' + index + '"' + (isActive ? ' checked' : '') + (linked ? '' : ' disabled') + ' aria-label="' + (isActive ? 'الحساب مفعل' : 'الحساب غير مفعل') + '">' +
+      '<span class="emp-switch-track" aria-hidden="true"></span><span class="emp-switch-label">' + (linked ? (isActive ? 'مفعل' : 'متوقف') : '—') + '</span></label></td>' +
       '<td data-label="الإجراءات"><div class="emp-row-actions">' +
       '<button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
       '<button type="button" class="btn" data-remove-employee="' + index + '">حذف</button></div></td></tr>';
@@ -514,7 +530,7 @@ function render() {
   if (!employees.length) {
     $('employeeRows').innerHTML = '';
   } else if (!filtered.length) {
-    $('employeeRows').innerHTML = '<tr><td colspan="7">لا توجد نتائج مطابقة لبحثك.</td></tr>';
+    $('employeeRows').innerHTML = '<tr><td colspan="8">لا توجد نتائج مطابقة لبحثك.</td></tr>';
   }
 }
 
@@ -589,6 +605,32 @@ async function saveEmployee() {
  if(!finalSaved){showEmployeeResult('تم إنشاء الحساب لكن تعذر تحديث حالة الربط',['الحساب أُنشئ، لكن تعذر حفظ معرّف الربط في سجل الموظفين. لا تحاول إنشاء حساب جديد قبل مراجعة الحالة.'],false);return;}
  render();closeModal();showEmployeeResult(existing?'تم تحديث الموظف بنجاح':'تمت إضافة الموظف بنجاح',[existing?'تم تحديث البيانات والصلاحيات وحساب الدخول.':'تم حفظ البيانات الشخصية وإنشاء حساب الدخول وربط الصلاحيات بنجاح.'],true);
  note(existing?'تم تحديث بيانات الموظف وصلاحياته وحساب الدخول.':'تم إنشاء الموظف وحساب الدخول وربط الصلاحيات بنجاح.');
+}
+
+async function setEmployeeAccountActive(index, enabled, input) {
+  const employee = employees[index];
+  if (!employee?.authUserId || input?.disabled) return;
+  input.disabled = true;
+  try {
+    const { data, error } = await supabase.functions.invoke('luxwear-employee-account', {
+      body: { action:'set-active', employeeId:employee.id, isActive:Boolean(enabled) }
+    });
+    if (error || data?.error || !data?.success) {
+      throw new Error(data?.error || error?.message || 'تعذر تحديث حالة حساب الموظف.');
+    }
+    employee.isActive = Boolean(enabled);
+    render();
+    note(enabled ? 'تم تفعيل حساب الموظف.' : 'تم إيقاف حساب الموظف.');
+    showEmployeeResult(
+      enabled ? 'تم تفعيل الحساب بنجاح' : 'تم إيقاف الحساب بنجاح',
+      [enabled ? 'يمكن للموظف تسجيل الدخول بحسابه مرة أخرى.' : 'لن يتمكن الموظف من تسجيل الدخول إلى لوحة الإدارة ما دام الحساب متوقفًا.'],
+      true
+    );
+  } catch (error) {
+    render();
+    showEmployeeResult('تعذر تغيير حالة الحساب', [error?.message || 'لم يتم حفظ التغيير. حاول مرة أخرى.'], false);
+    note('تعذر تحديث حالة حساب الموظف.', true);
+  }
 }
 
 function confirmEmployeeDeletion(employee) {
@@ -677,6 +719,11 @@ $('employeeExpandAll').addEventListener('click', () => {
   const shouldOpen = cards.some(card => !card.open);
   cards.forEach(card => { card.open = shouldOpen; });
   $('employeeExpandAll').textContent = shouldOpen ? 'طي الأقسام' : 'فتح كل الأقسام';
+});
+$('employeeRows').addEventListener('change', event => {
+  const toggle = event.target.closest('[data-toggle-employee-active]');
+  if (!toggle) return;
+  setEmployeeAccountActive(Number(toggle.dataset.toggleEmployeeActive), toggle.checked, toggle);
 });
 $('employeeRows').addEventListener('click', event => {
   const edit = event.target.closest('[data-edit-employee]');
