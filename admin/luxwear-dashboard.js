@@ -288,16 +288,19 @@ if (session) {
     const range=currentMonthRange()||{start:new Date(now.getFullYear(),now.getMonth(),1),end:new Date(now.getFullYear(),now.getMonth()+1,1)};
     if(from)from.value=localDateInput(range.start);
     if(to)to.value=localDateInput(new Date(range.end.getTime()-86400000));
-    // Load the selected month once when the report module starts; do not wait
-    // for a manual click to populate the report cards and chart.
-    if(range)loadVisitorAnalytics(range.start,range.end);
-    button?.addEventListener('click',()=>{
+    const loadSelectedVisitorRange=()=>{
       if(!from?.value||!to?.value){if(visitorNotice)visitorNotice.textContent='حدد تاريخ البداية والنهاية أولاً.';return;}
       const start=new Date(from.value+'T00:00:00');
       const end=new Date(to.value+'T00:00:00');end.setDate(end.getDate()+1);
       if(end<=start){if(visitorNotice)visitorNotice.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';return;}
       loadVisitorAnalytics(start,end);
-    });
+    };
+    // Load automatically whenever the user opens the visitors report.
+    // This also supports direct links that open the visitors view initially.
+    const visitorsNavButton=document.querySelector('#nav button[data-view="visitors"]');
+    visitorsNavButton?.addEventListener('click',()=>setTimeout(loadSelectedVisitorRange,0));
+    if(visitorsNavButton?.classList.contains('active'))loadSelectedVisitorRange();
+    button?.addEventListener('click',loadSelectedVisitorRange);
   }
 
   
