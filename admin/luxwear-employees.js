@@ -308,6 +308,39 @@ function installStyles() {
 }\n`;
   style.textContent += "#employees .emp-modal{padding:10px;box-sizing:border-box}\n#employees .emp-modal-card{width:min(820px,100%);height:min(760px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);min-height:0}\n#employees .emp-modal-head{padding:11px 15px;gap:10px;align-items:center}\n#employees .emp-modal-head h3{font-size:16px;margin:3px 0}\n#employees .emp-modal-head p{font-size:9px;line-height:1.45}\n#employees .emp-modal-x{width:36px;height:36px;min-width:36px;font-size:24px}\n#employees .emp-modal-tabs{padding:8px 12px;gap:7px}\n#employees .emp-modal-tab{min-height:39px;font-size:11px}\n#employees .emp-modal-body{padding:11px 14px;min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}\n#employees .emp-form-title{font-size:11px;margin-bottom:7px}\n#employees .emp-profile-editor{padding:8px 10px;gap:10px;margin-bottom:9px}\n#employees .emp-profile-preview{width:52px;height:52px;flex-basis:52px;font-size:19px}\n#employees .emp-profile-upload strong{font-size:10px}\n#employees .emp-profile-upload p{font-size:8px;margin:3px 0 6px}\n#employees .emp-profile-actions .btn{min-height:27px;padding:4px 8px;font-size:8px}\n#employees .emp-form-grid{row-gap:9px;column-gap:10px}\n#employees .emp-field{gap:4px}\n#employees .emp-field>span{font-size:9px}\n#employees .emp-field input,#employees .emp-field select{min-height:35px;padding:7px 9px;font-size:10px}\n#employees .emp-account-state>div{min-height:35px;padding:7px 9px;font-size:9px}\n#employees .emp-modal-foot{flex:0 0 auto;min-height:0;padding:9px 14px;gap:10px}\n#employees .emp-modal-foot>span{font-size:8px;line-height:1.45;max-width:48%}\n#employees .emp-modal-foot>div{display:flex;gap:7px;flex:0 0 auto}\n#employees .emp-modal-foot .btn{min-height:35px;padding:0 12px;font-size:10px}\n@media(max-width:760px){\n #employees .emp-modal{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));align-items:center}\n #employees .emp-modal-card{width:100%;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:13px}\n #employees .emp-modal-head{padding:9px 11px}\n #employees .emp-modal-head h3{font-size:15px}\n #employees .emp-modal-head p{font-size:8px}\n #employees .emp-modal-x{width:34px;height:34px;min-width:34px;font-size:23px}\n #employees .emp-modal-tabs{padding:7px 9px;gap:6px}\n #employees .emp-modal-tab{min-height:37px;font-size:10px}\n #employees .emp-modal-body{padding:10px 11px}\n #employees .emp-profile-editor{padding:7px 8px;margin-bottom:8px}\n #employees .emp-profile-preview{width:46px;height:46px;flex-basis:46px}\n #employees .emp-form-grid{grid-template-columns:1fr;row-gap:8px}\n #employees .emp-field input,#employees .emp-field select{min-height:34px}\n #employees .emp-modal-foot{padding:8px 10px;flex-direction:row;align-items:center}\n #employees .emp-modal-foot>span{max-width:42%;font-size:8px}\n #employees .emp-modal-foot>div{width:auto;flex:1}\n #employees .emp-modal-foot .btn{flex:1;min-width:0;min-height:35px;padding:0 6px;font-size:9px}\n}\n@media(max-width:380px){\n #employees .emp-modal-head p{max-width:none}\n #employees .emp-modal-foot{flex-direction:row;align-items:center}\n #employees .emp-modal-foot>span{max-width:40%}\n #employees .emp-modal-foot>div{width:auto}\n}";
   style.textContent += "#employees .emp-table-shell{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}\n#employees .emp-table{min-width:760px}\n#employees .emp-table th,#employees .emp-table td{padding:11px 10px}\n#employees .emp-table td{overflow-wrap:anywhere}\n#employees .emp-email-cell{direction:ltr;text-align:left;max-width:190px}\n#employees .emp-person{min-width:0}\n#employees .emp-person>div{min-width:0}\n#employees .emp-person strong{overflow-wrap:anywhere}\n@media(max-width:760px){\n #employees .emp-toolbar{gap:8px}\n #employees .emp-search{max-width:none;min-width:0}\n #employees .emp-table-shell{overflow-x:auto;overflow-y:hidden;border:1px solid rgba(212,169,160,.28);border-radius:12px;background:#171516;scrollbar-width:thin}\n #employees .emp-table{display:table;width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}\n #employees .emp-table thead{display:table-header-group}\n #employees .emp-table tbody{display:table-row-group}\n #employees .emp-table tr{display:table-row}\n #employees .emp-table th,#employees .emp-table td{display:table-cell;padding:9px 5px;font-size:9px;white-space:normal;vertical-align:middle;overflow-wrap:anywhere}\n #employees .emp-table th{font-size:8px;line-height:1.4}\n #employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3),#employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){display:none}\n #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:34%}\n #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:22%}\n #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:14%}\n #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:16%}\n #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:14%}\n #employees .emp-person{display:flex;align-items:center;gap:5px;min-width:0}\n #employees .emp-avatar{width:27px;height:27px;flex:0 0 27px;border-radius:8px;font-size:10px}\n #employees .emp-person strong{font-size:8px;line-height:1.4;white-space:normal}\n #employees .emp-person small{font-size:7px;margin-top:2px}\n #employees .emp-count-pill,#employees .emp-account-pill{display:inline-flex;white-space:normal;line-height:1.35;font-size:7px;padding:3px 4px;text-align:center;justify-content:center}\n #employees .emp-account-pill:before{width:5px;height:5px;flex:0 0 5px}\n #employees .emp-row-actions{display:flex;flex-direction:column;gap:4px;white-space:normal}\n #employees .emp-row-actions button{width:100%;min-height:25px!important;padding:3px 4px!important;font-size:8px!important}\n #employees .emp-email-cell{direction:ltr;text-align:left;max-width:none;word-break:break-all}\n #employees .emp-table tbody tr:not(.emp-employee-row) td{display:table-cell;padding:15px;text-align:center}\n}\n@media(max-width:380px){\n #employees .emp-table th,#employees .emp-table td{padding:7px 3px;font-size:8px}\n #employees .emp-person{gap:3px}\n #employees .emp-avatar{width:23px;height:23px;flex-basis:23px}\n #employees .emp-person strong{font-size:7px}\n #employees .emp-row-actions button{font-size:7px!important}\n}";
+  style.textContent += \`
+#employees .emp-table{table-layout:fixed}
+#employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:20%}
+#employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:14%}
+#employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3){width:17%}
+#employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){width:11%}
+#employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:12%}
+#employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:11%}
+#employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:7%}
+#employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:8%}
+#employees .emp-activation-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0}
+#employees .emp-activation-cell small{font-size:8px;color:#c9b4ae;white-space:nowrap}
+#employees .emp-activation-switch{position:relative;width:38px;height:21px;flex:0 0 21px;padding:0;border:1px solid #746568;border-radius:30px;background:#494044;cursor:pointer;transition:background .18s,border-color .18s}
+#employees .emp-activation-switch span{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#eee4e1;transition:transform .18s}
+#employees .emp-activation-switch.is-on{background:#168447;border-color:#2ab66a}
+#employees .emp-activation-switch.is-on span{transform:translateX(-17px);background:#fff}
+#employees .emp-activation-switch:disabled{opacity:.35;cursor:not-allowed}
+#employees .emp-activation-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:760px){
+ #employees .emp-table{min-width:0!important;width:100%!important}
+ #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:26%!important}
+ #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:18%!important}
+ #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:14%!important}
+ #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:15%!important}
+ #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:13%!important}
+ #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:14%!important}
+ #employees .emp-person{min-width:0!important;gap:4px!important}
+ #employees .emp-person strong{font-size:8px!important;overflow-wrap:anywhere}
+ #employees .emp-activation-switch{width:34px;height:19px;flex-basis:19px}
+ #employees .emp-activation-switch span{width:13px;height:13px}
+ #employees .emp-activation-switch.is-on span{transform:translateX(-15px)}
+}
+\`;
   document.head.appendChild(style);
 }
 
@@ -480,6 +513,33 @@ function closeModal() {
   editingId = null;
 }
 
+async function toggleEmployeeAccount(employeeId, button) {
+  const employee = employees.find(item => item.id === employeeId);
+  if (!employee || !employee.authUserId || button.disabled) return;
+  const nextState = employee.isActive === false;
+  const previousState = employee.isActive !== false;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    const { data, error } = await supabase.functions.invoke('luxwear-employee-account', {
+      body: { action:'set-active', employeeId, isActive:nextState }
+    });
+    if (error || data?.error || !data?.success) {
+      throw new Error(data?.error || error?.message || 'تعذر تحديث حالة حساب الموظف.');
+    }
+    employee.isActive = nextState;
+    render();
+    note(nextState ? 'تم تفعيل حساب الموظف، ويمكنه تسجيل الدخول.' : 'تم إيقاف حساب الموظف ومنع تسجيل الدخول.');
+    showEmployeeResult(nextState ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب', [
+      nextState ? 'يمكن للموظف الآن تسجيل الدخول ببياناته.' : 'لن يتمكن الموظف من تسجيل الدخول بهذا الحساب حتى تعيد تفعيله.'
+    ], true);
+  } catch (error) {
+    employee.isActive = previousState;
+    render();
+    showEmployeeResult('تعذر تغيير حالة الحساب', [error.message || 'حدث خطأ أثناء تحديث حالة الحساب.'], false);
+  }
+}
+
 function render() {
   const query = ($('employeeSearch').value || '').trim().toLowerCase();
   const filtered = employees.map((employee, index) => ({ employee, index })).filter(({ employee }) => {
@@ -502,7 +562,8 @@ function render() {
       '<td data-label="الوظيفة">' + esc(employee.job || '—') + '</td>' +
       '<td data-label="الصلاحيات"><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
       '<td data-label="حالة الحساب"><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
-      '<td data-label="الإجراءات"><div class="emp-row-actions">' +
+      '<td data-label="تفعيل الحساب"><div class="emp-activation-cell"><button type="button" class="emp-activation-switch ' + (employee.isActive === false ? '' : 'is-on') + '" role="switch" aria-checked="' + (employee.isActive === false ? 'false' : 'true') + '" aria-label="' + (employee.isActive === false ? 'تفعيل حساب ' : 'تعطيل حساب ') + name + '" data-toggle-employee-active="' + esc(employee.id) + '"' + (!linked ? ' disabled title="اربط حساب الدخول أولًا"' : '') + '><span></span></button><small>' + (employee.isActive === false ? 'غير مفعل' : 'مفعل') + '</small></div></td>' +
+      '<td data-label="الإجراءات"><div class="emp-row-actions">'
       '<button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
       '<button type="button" class="btn" data-remove-employee="' + index + '">حذف</button></div></td></tr>';
   }).join('');
@@ -514,7 +575,7 @@ function render() {
   if (!employees.length) {
     $('employeeRows').innerHTML = '';
   } else if (!filtered.length) {
-    $('employeeRows').innerHTML = '<tr><td colspan="7">لا توجد نتائج مطابقة لبحثك.</td></tr>';
+    $('employeeRows').innerHTML = '<tr><td colspan="8">لا توجد نتائج مطابقة لبحثك.</td></tr>';
   }
 }
 
@@ -679,6 +740,8 @@ $('employeeExpandAll').addEventListener('click', () => {
   $('employeeExpandAll').textContent = shouldOpen ? 'طي الأقسام' : 'فتح كل الأقسام';
 });
 $('employeeRows').addEventListener('click', event => {
+  const activation = event.target.closest('[data-toggle-employee-active]');
+  if (activation) { toggleEmployeeAccount(activation.dataset.toggleEmployeeActive, activation); return; }
   const edit = event.target.closest('[data-edit-employee]');
   if (edit) {
     const employee = employees[Number(edit.dataset.editEmployee)];
