@@ -421,7 +421,9 @@ function render() {
       '<td data-label="الوظيفة">' + esc(employee.job || '—') + '</td>' +
       '<td data-label="الصلاحيات"><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
       '<td data-label="حالة الحساب"><span class="emp-account-pill">' + (linked ? 'حساب مرتبط' : 'بانتظار ربط الحساب') + '</span></td>' +
-      '<td data-label="الإجراءات"><div class="emp-row-actions"><button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
+      '<td data-label="الإجراءات"><div class="emp-row-actions">' +
+      (!linked ? '<button type="button" class="btn primary" data-link-employee="' + index + '">إنشاء حساب</button>' : '') +
+      '<button type="button" class="btn" data-edit-employee="' + index + '">تعديل</button>' +
       '<button type="button" class="btn" data-remove-employee="' + index + '">حذف</button></div></td></tr>';
   }).join('');
   $('employeeEmpty').hidden = employees.length > 0;
@@ -605,6 +607,17 @@ $('employeeExpandAll').addEventListener('click', () => {
   $('employeeExpandAll').textContent = shouldOpen ? 'طي الأقسام' : 'فتح كل الأقسام';
 });
 $('employeeRows').addEventListener('click', event => {
+  const link = event.target.closest('[data-link-employee]');
+  if (link) {
+    const employee = employees[Number(link.dataset.linkEmployee)];
+    if (employee) {
+      openModal(employee);
+      setModalTab('info');
+      formNote('أدخل كلمة مرور مؤقتة لا تقل عن 12 حرفًا، ثم اضغط حفظ لإنشاء حساب الدخول وربط الصلاحيات.');
+      setTimeout(() => $('employeePassword').focus(), 80);
+    }
+    return;
+  }
   const edit = event.target.closest('[data-edit-employee]');
   if (edit) {
     const employee = employees[Number(edit.dataset.editEmployee)];
