@@ -1,4 +1,6 @@
-import { supabase } from './luxwear-supabase.js';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
+const access=await requireLuxAdmin();
+if(!access) throw new Error('Authenticated dashboard session required');
 const root=document.getElementById('profile');
 if(root){
  const $=id=>document.getElementById(id);
@@ -23,8 +25,9 @@ if(root){
   user=data?.user;
   if(!user){say(note,'انتهت جلسة الحساب. يرجى تسجيل الدخول.');location.replace('./admin-login.html');}
   else{
-   const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
-   if(adminError||!admin){say(note,'بيانات الحساب غير معتمدة في قاعدة البيانات.');location.replace('./admin-login.html?access=denied');}else{
+   // Managers and employees use the same profile screen, backed by their own Auth user.
+   // Employee permissions are never read from editable user metadata.
+   {
    // Restore the account profile fields from the same Auth user (stable user_id after email change).
    const m=user.user_metadata||{};
    const legacyName=(m.full_name||m.name||m.display_name||'').trim();
