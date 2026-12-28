@@ -1534,7 +1534,11 @@ document.addEventListener('pointerdown',event=>{
    });
  });
  window.addEventListener('pagehide',()=>{
-   try{sessionStorage.setItem(scrollKey,String(window.scrollY||0));}catch(_){}
+   try{
+     const activeView=document.querySelector('.view.active[id]');
+     if(activeView&&document.querySelector('#nav button[data-view="'+activeView.id+'"]:not([hidden])')) sessionStorage.setItem(key,activeView.id);
+     sessionStorage.setItem(scrollKey,String(window.scrollY||0));
+   }catch(_){}
  });
  const savedView=(()=>{try{return sessionStorage.getItem(key);}catch(_){return null;}})();
  const valid=savedView&&document.querySelector('#nav button[data-view="'+savedView+'"]');
@@ -1543,7 +1547,7 @@ document.addEventListener('pointerdown',event=>{
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=profile-photo-save-fix-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-actions-and-columns-20261229f"></script><script type="module" src="./luxwear-dashboard.js?v=home-visitors-autoload-20261228e" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=profile-photo-save-fix-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-actions-and-columns-20261229f"></script><script type="module" src="./luxwear-dashboard.js?v=preserve-active-section-20261229a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
