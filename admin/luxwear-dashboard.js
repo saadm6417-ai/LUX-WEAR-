@@ -295,11 +295,22 @@ if (session) {
       if(end<=start){if(visitorNotice)visitorNotice.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';return;}
       loadVisitorAnalytics(start,end);
     };
-    // Load automatically whenever the user opens the visitors report.
-    // This also supports direct links that open the visitors view initially.
-    const visitorsNavButton=document.querySelector('#nav button[data-view="visitors"]');
-    visitorsNavButton?.addEventListener('click',()=>setTimeout(loadSelectedVisitorRange,0));
-    if(visitorsNavButton?.classList.contains('active'))loadSelectedVisitorRange();
+    // Observe the actual visible view instead of relying on navigation clicks.
+    // This covers sidebar navigation, restored views, and programmatic view changes.
+    const visitorsPanel=$('visitors');
+    let visitorsAutoLoadPending=false;
+    const startVisitorsAutoLoad=()=>{
+      if(!visitorsPanel?.classList.contains('active')||visitorsAutoLoadPending)return;
+      visitorsAutoLoadPending=true;
+      requestAnimationFrame(()=>{
+        visitorsAutoLoadPending=false;
+        if(visitorsPanel.classList.contains('active'))loadSelectedVisitorRange();
+      });
+    };
+    if(visitorsPanel){
+      new MutationObserver(startVisitorsAutoLoad).observe(visitorsPanel,{attributes:true,attributeFilter:['class']});
+    }
+    startVisitorsAutoLoad();
     button?.addEventListener('click',loadSelectedVisitorRange);
   }
 
