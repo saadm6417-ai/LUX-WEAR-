@@ -35,6 +35,7 @@ let employees = [];
 let editingId = null;
 let draftPermissions = createEmptyPermissions();
 let isSaving = false;
+let draftPhoto = '';
 
 function createEmptyPermissions() {
   return Object.fromEntries(SECTIONS.map(section => [section.id, {
@@ -137,6 +138,24 @@ function installStyles() {
 #employees .emp-modal-body{padding:17px 19px;overflow:auto;overscroll-behavior:contain}
 #employees .emp-form-title{font-size:12px;font-weight:700;color:#e7c9bf;margin-bottom:10px}
 #employees .emp-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#employees .emp-modal-card{background:#171719;border-color:rgba(212,169,160,.38)}
+#employees .emp-modal-head{background:#1b1a1c}
+#employees .emp-modal-body{background:#171719}
+#employees .emp-profile-editor{display:flex;align-items:center;gap:15px;padding:13px;margin-bottom:14px;border:1px solid #3b3335;border-radius:12px;background:#1d1b1d}
+#employees .emp-profile-preview{width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;border:2px solid #b88e83;background:#282225;color:#e5c6bb;font-size:25px;font-weight:700}
+#employees .emp-profile-preview img{width:100%;height:100%;object-fit:cover}
+#employees .emp-profile-upload{min-width:0}
+#employees .emp-profile-upload strong{font-size:11px;color:#e9d8d1}
+#employees .emp-profile-upload strong small{color:#a99d9b;font-size:9px;font-weight:400}
+#employees .emp-profile-upload p{margin:5px 0 9px;color:#a99d9b;font-size:9px;line-height:1.7}
+#employees .emp-profile-actions{display:flex;gap:7px;flex-wrap:wrap}
+#employees .emp-profile-actions .btn{min-height:30px;padding:5px 10px;font-size:9px;cursor:pointer}
+#employees .emp-avatar{overflow:hidden}
+#employees .emp-avatar img{width:100%;height:100%;object-fit:cover}
+#employees .emp-field input[type=email]{direction:ltr;text-align:left}
+#employees .emp-form-grid{column-gap:14px;row-gap:13px}
+#employees .emp-field input,#employees .emp-field select{box-sizing:border-box}
+
 #employees .emp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 #employees .emp-field>span{font-size:10px;color:#cbbab5}
 #employees .emp-field>span b{color:#d99797}
@@ -190,6 +209,8 @@ function installStyles() {
 }
 @media(max-width:480px){
  #employees .emp-form-grid{grid-template-columns:1fr}
+ #employees .emp-profile-editor{align-items:flex-start;padding:10px}
+ #employees .emp-profile-preview{width:62px;height:62px;flex-basis:62px}
  #employees .emp-permission-legend{padding:0 4px}
  #employees .emp-permission-options{padding:9px 4px;gap:1px}
  #employees .emp-permission-option{gap:3px;font-size:8px;flex-direction:column}
@@ -207,6 +228,44 @@ function installStyles() {
 }
 `;
   document.head.appendChild(style);
+}
+
+function updatePhotoPreview() {
+  const preview = $('employeePhotoPreview');
+  if (!preview) return;
+  const initial = $('employeeFirstName')?.value.trim().charAt(0) || 'م';
+  preview.innerHTML = draftPhoto
+    ? '<img src="' + esc(draftPhoto) + '" alt="صورة الموظف">'
+    : '<span>' + esc(initial) + '</span>';
+}
+
+async function processEmployeePhoto(file) {
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) return formNote('اختَر صورة بصيغة JPG أو PNG أو WEBP.');
+  if (file.size > 8 * 1024 * 1024) return formNote('حجم الصورة كبير. الحد الأقصى 8 ميجابايت.');
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('تعذر تحميل الصورة.'));
+      reader.readAsDataURL(file);
+    });
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 320 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    draftPhoto = canvas.toDataURL('image/jpeg', 0.78);
+    updatePhotoPreview();
+    formNote('');
+  } catch (error) {
+    formNote(error.message || 'تعذر تجهيز الصورة.');
+  }
 }
 
 function renderPermissionMatrix() {
@@ -258,7 +317,11 @@ function openModal(employee = null) {
   editingId = employee?.id || null;
   draftPermissions = normalizePermissions(employee?.permissions);
   $('employeeModalTitle').textContent = employee ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد';
-  $('employeeName').value = employee?.name || '';
+  const legacyParts = String(employee?.name || '').trim().split(/\s+/);
+  $('employeeFirstName').value = employee?.firstName || legacyParts.shift() || '';
+  $('employeeSecondName').value = employee?.secondName || legacyParts.join(' ');
+  draftPhoto = employee?.photo || '';
+  updatePhotoPreview();
   $('employeePhone').value = employee?.phone || '';
   $('employeeEmail').value = employee?.email || '';
   $('employeeJob').value = employee?.job || '';
@@ -269,7 +332,7 @@ function openModal(employee = null) {
   $('employeeModal').hidden = false;
   $('employeeModal').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  setTimeout(() => $('employeeName').focus(), 40);
+  setTimeout(() => $('employeeFirstName').focus(), 40);
 }
 
 function closeModal() {
@@ -282,16 +345,19 @@ function closeModal() {
 function render() {
   const query = ($('employeeSearch').value || '').trim().toLowerCase();
   const filtered = employees.map((employee, index) => ({ employee, index })).filter(({ employee }) => {
-    const haystack = [employee.name, employee.phone, employee.email, employee.job].join(' ').toLowerCase();
+    const haystack = [employee.name, employee.firstName, employee.secondName, employee.phone, employee.email, employee.job].join(' ').toLowerCase();
     return !query || haystack.includes(query);
   });
   $('employeeRows').innerHTML = filtered.map(({ employee, index }) => {
     const name = esc(employee.name || '—');
     const permissionCount = countPermissions(normalizePermissions(employee.permissions));
     const linked = Boolean(employee.authUserId);
-    const initial = esc((employee.name || 'م').trim().charAt(0) || 'م');
+    const initial = esc((employee.firstName || employee.name || 'م').trim().charAt(0) || 'م');
+    const avatar = employee.photo && /^data:image\/(?:jpeg|png|webp);base64,/.test(employee.photo)
+      ? '<img src="' + esc(employee.photo) + '" alt="" loading="lazy">'
+      : '<span>' + initial + '</span>';
     return '<tr>' +
-      '<td><div class="emp-person"><span class="emp-avatar">' + initial + '</span><div><strong>' + name + '</strong><small>' + esc(employee.role || employee.job || 'موظف') + '</small></div></div></td>' +
+      '<td><div class="emp-person"><span class="emp-avatar">' + avatar + '</span><div><strong>' + name + '</strong><small>' + esc(employee.role || employee.job || 'موظف') + '</small></div></div></td>' +
       '<td>' + esc(employee.phone || '—') + '</td><td>' + esc(employee.email || '—') + '</td>' +
       '<td>' + esc(employee.job || '—') + '</td>' +
       '<td><span class="emp-count-pill">' + permissionCount + ' صلاحية</span></td>' +
@@ -347,14 +413,16 @@ async function persist() {
 
 async function saveEmployee() {
   if (isSaving) return;
-  const name = $('employeeName').value.trim();
+  const firstName = $('employeeFirstName').value.trim();
+  const secondName = $('employeeSecondName').value.trim();
+  const name = [firstName, secondName].filter(Boolean).join(' ');
   const phone = $('employeePhone').value.trim();
   const email = $('employeeEmail').value.trim().toLowerCase();
   const job = $('employeeJob').value.trim();
   const role = $('employeeRole').value;
-  if (!name) return formNote('اكتب اسم الموظف أولًا.');
+  if (!firstName || !secondName) return formNote('اكتب الاسم الأول والاسم الثاني للموظف.');
   if (phone && !/^[+0-9\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
-  if (email && !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
   const duplicate = employees.find(employee => employee.id !== editingId && (
     (phone && String(employee.phone || '').trim() === phone) ||
     (email && String(employee.email || '').trim().toLowerCase() === email)
@@ -366,7 +434,7 @@ async function saveEmployee() {
   const entry = {
     ...(existing || {}),
     id:existing?.id || (crypto.randomUUID ? crypto.randomUUID() : 'emp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
-    name, phone, email, job, role,
+    name, firstName, secondName, phone, email, job, role, photo:draftPhoto,
     permissions:normalizePermissions(draftPermissions),
     createdAt:existing?.createdAt || new Date().toISOString(),
     updatedAt:new Date().toISOString()
@@ -426,6 +494,17 @@ $('employeeModal').addEventListener('click', event => {
   if (event.target.matches('[data-employee-close]')) closeModal();
 });
 $('employeeSave').addEventListener('click', saveEmployee);
+$('employeePhotoFile').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (file) processEmployeePhoto(file);
+  event.target.value = '';
+});
+$('employeePhotoRemove').addEventListener('click', () => {
+  draftPhoto = '';
+  updatePhotoPreview();
+  formNote('');
+});
+$('employeeFirstName').addEventListener('input', updatePhotoPreview);
 $('employeeSearch').addEventListener('input', render);
 $('employeePermissionMatrix').addEventListener('change', event => {
   const input = event.target.closest('input[data-permission-section][data-permission-action]');
