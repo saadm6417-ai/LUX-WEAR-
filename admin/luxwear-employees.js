@@ -377,6 +377,10 @@ function openModal(employee = null) {
   updatePhotoPreview();
   $('employeePhone').value = employee?.phone || '';
   $('employeeEmail').value = employee?.email || '';
+  $('employeePassword').value = '';
+  $('employeePassword').required = !employee?.authUserId;
+  $('employeePassword').disabled = Boolean(employee?.authUserId);
+  $('employeePassword').placeholder = employee?.authUserId ? 'الحساب مربوط بالفعل' : 'كلمة مرور مؤقتة (12 حرفًا على الأقل)';
   $('employeeJob').value = employee?.job || '';
   $('employeeRole').value = employee?.role || 'موظف';
   $('employeeSave').textContent = employee ? 'حفظ التعديلات' : 'حفظ البيانات';
@@ -475,6 +479,11 @@ async function saveEmployee() {
   const email = $('employeeEmail').value.trim().toLowerCase();
   const job = $('employeeJob').value.trim();
   const role = $('employeeRole').value;
+  const temporaryPassword = $('employeePassword').value;
+  const existingForAccount = editingId ? employees.find(employee => employee.id === editingId) : null;
+  if (!email) return formNote('البريد الإلكتروني مطلوب لإنشاء حساب الدخول.');
+  if (!existingForAccount?.authUserId && temporaryPassword.length < 12) return formNote('اكتب كلمة مرور مؤقتة لا تقل عن 12 حرفًا.');
+  if (existingForAccount?.authUserId && existingForAccount.email && existingForAccount.email.toLowerCase() !== email) return formNote('لا يمكن تغيير بريد حساب مربوط من هنا. حدّث البريد من إدارة الحساب أولًا.');
   if (!firstName || !secondName) {
     setModalTab('info');
     return formNote('اكتب الاسم الأول والاسم الثاني للموظف.');
@@ -508,16 +517,23 @@ async function saveEmployee() {
   $('employeeSave').disabled = true;
   $('employeeSave').textContent = 'جارٍ الحفظ...';
   const saved = await persist();
-  isSaving = false;
-  $('employeeSave').disabled = false;
   if (!saved) {
-    employees = previous;
+    isSaving = false;$('employeeSave').disabled = false;employees = previous;
     $('employeeSave').textContent = editingId ? 'حفظ التعديلات' : 'حفظ البيانات';
     return formNote('لم يتم حفظ التغييرات. راجع رسالة الخطأ وحاول مرة أخرى.');
   }
-  render();
-  closeModal();
-  note(existing ? 'تم تحديث بيانات الموظف وصلاحياته.' : 'تمت إضافة الموظف وحفظ صلاحياته.');
+  const accountResult = await supabase.functions.invoke('luxwear-employee-account', {
+    body:{employeeId:entry.id,email,password:existing?.authUserId?'':temporaryPassword,permissions:entry.permissions}
+  });
+  if(accountResult.error||accountResult.data?.error||!accountResult.data?.success){
+    employees=previous;await persist();isSaving=false;$('employeeSave').disabled=false;
+    $('employeeSave').textContent=editingId?'حفظ التعديلات':'حفظ البيانات';
+    return formNote(accountResult.data?.error||accountResult.error?.message||'تعذر إنشاء حساب الدخول. لم يتم اعتماد التغييرات.');
+  }
+  entry.authUserId=accountResult.data.userId;entry.accountStatus='linked';
+  employees=employees.map(employee=>employee.id===entry.id?entry:employee);
+  isSaving=false;$('employeeSave').disabled=false;render();closeModal();
+  note(existing?'تم تحديث بيانات الموظف وصلاحياته وحساب الدخول.':'تم إنشاء الموظف وحساب الدخول وربط الصلاحيات بنجاح.');
 }
 
 async function removeEmployee(index) {
