@@ -34,6 +34,16 @@ function inferAction(button) {
 function applyEmployeeUi(session) {
   if (!session || session.isLuxwearManager) return;
   const can = (section, action) => employeeCan(session, section, action);
+
+  // The dashboard stylesheet sets display on active nav/views; enforce hidden
+  // permissions above those rules so a previously saved view cannot remain visible.
+  if (!document.getElementById('luxwearEmployeeHiddenGuard')) {
+    const style = document.createElement('style');
+    style.id = 'luxwearEmployeeHiddenGuard';
+    style.textContent = '#nav button[hidden],.view[hidden]{display:none!important}';
+    document.head.appendChild(style);
+  }
+
   document.querySelectorAll('#nav button[data-view]').forEach(button => {
     const section = button.dataset.view;
     button.hidden = section === 'employees' || !can(section, 'view') || (section !== 'profile' && !can(section, 'visible'));
@@ -41,6 +51,7 @@ function applyEmployeeUi(session) {
   });
   document.querySelectorAll('.view[id]').forEach(view => {
     view.hidden = view.id === 'employees' || !can(view.id, 'view');
+    if (view.hidden) view.classList.remove('active');
   });
 
   const applyActions = root => {
