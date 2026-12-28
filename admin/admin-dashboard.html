@@ -1530,24 +1530,41 @@ document.addEventListener('pointerdown',event=>{
  const scrollKey='luxwear-admin-scroll-y';
  document.querySelectorAll('#nav button[data-view]').forEach(button=>{
    button.addEventListener('click',()=>{
-     try{sessionStorage.setItem(key,button.dataset.view);sessionStorage.setItem(scrollKey,'0');}catch(_){}
+     try{
+     sessionStorage.setItem(key,button.dataset.view);
+     localStorage.setItem(key,button.dataset.view);
+     sessionStorage.setItem(scrollKey,'0');
+     localStorage.setItem(scrollKey,'0');
+   }catch(_){}
    });
  });
  window.addEventListener('pagehide',()=>{
    try{
      const activeView=document.querySelector('.view.active[id]');
-     if(activeView&&document.querySelector('#nav button[data-view="'+activeView.id+'"]:not([hidden])')) sessionStorage.setItem(key,activeView.id);
+     if(activeView&&document.querySelector('#nav button[data-view="'+activeView.id+'"]:not([hidden])')){
+       sessionStorage.setItem(key,activeView.id);
+       localStorage.setItem(key,activeView.id);
+     }
      sessionStorage.setItem(scrollKey,String(window.scrollY||0));
+     localStorage.setItem(scrollKey,String(window.scrollY||0));
    }catch(_){}
  });
- const savedView=(()=>{try{return sessionStorage.getItem(key);}catch(_){return null;}})();
+ const savedView=(()=>{
+   try{return localStorage.getItem(key)||sessionStorage.getItem(key)||null;}catch(_){
+     try{return sessionStorage.getItem(key)||null;}catch(__){return null;}
+   }
+ })();
  const valid=savedView&&document.querySelector('#nav button[data-view="'+savedView+'"]');
  if(valid) valid.click();
- const savedScroll=(()=>{try{return Number(sessionStorage.getItem(scrollKey)||0);}catch(_){return 0;}})();
+ const savedScroll=(()=>{
+   try{return Number(localStorage.getItem(scrollKey)||sessionStorage.getItem(scrollKey)||0);}catch(_){
+     try{return Number(sessionStorage.getItem(scrollKey)||0);}catch(__){return 0;}
+   }
+ })();
  if(savedScroll>0) requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
 })();
 
-</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=profile-photo-save-fix-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-actions-and-columns-20261229f"></script><script type="module" src="./luxwear-dashboard.js?v=preserve-active-section-20261229a" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
+</script><script type="module" src="./luxwear-store.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-profile.js?v=profile-photo-save-fix-20261229a"></script><script type="module" src="./luxwear-employees.js?v=employee-actions-and-columns-20261229f"></script><script type="module" src="./luxwear-dashboard.js?v=persist-view-localstorage-20261229b" onerror="var n=document.getElementById('visitorsNotice');if(n)n.textContent='فشل تحميل ملف لوحة الإدارة (module onerror).';"></script><script type="module" src="./luxwear-editors.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-page-content.js?v=employee-access-20261228c"></script><script type="module" src="./luxwear-hours.js?v=bilingual-validation-20261228a"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker:',err)));}</script>
 <script>
 
 
