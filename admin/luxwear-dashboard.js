@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=preserve-active-section-20261229a';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-restore-localstorage-20261229c';
 window.__luxVisitorsModuleStarted=true;
 const visitorBootstrapNotice=document.getElementById('visitorsNotice');
 if(visitorBootstrapNotice)visitorBootstrapNotice.textContent='تم تشغيل لوحة الإدارة؛ جاري التحقق من الصلاحيات وتحميل التقرير...';
