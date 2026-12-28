@@ -112,250 +112,45 @@ function installStyles() {
   if ($('luxwearEmployeeStyles')) return;
   const style = document.createElement('style');
   style.id = 'luxwearEmployeeStyles';
-  style.textContent = String.raw`
-#employees .emp-password-wrap{position:relative;display:block;width:100%}
-#employees .emp-password-wrap input{padding-left:42px!important}
-#employees .emp-password-toggle{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:29px;height:29px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#d4a9a0;cursor:pointer}
-#employees .emp-password-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#employeeResultDialog.emp-result-modal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.76);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
-#employeeResultDialog.emp-result-modal[hidden]{display:none!important}
-#employeeResultDialog .emp-result-box{position:relative;width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:14px;padding:25px 21px 21px;text-align:center;box-shadow:0 22px 65px #000b}
-#employeeResultDialog .emp-result-close{position:absolute;top:0;left:0;width:34px;height:32px;padding:0;border:0;border-right:1px solid rgba(212,154,165,.42);border-bottom:1px solid rgba(212,154,165,.42);border-radius:0;background:rgba(212,154,165,.10);color:#e8c1cb;font:22px/1 Tahoma,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
-#employeeResultDialog .emp-result-close:hover{background:rgba(212,154,165,.2)}
-#employeeResultDialog .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#08752f;border:1px solid #20b957;color:#ffffff;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(8,117,47,.24),0 5px 18px rgba(8,117,47,.42)}
-#employeeResultDialog .emp-result-icon.is-error{background:#b50918;border:1px solid #f02b3d;color:#ffffff;box-shadow:0 0 0 3px rgba(181,9,24,.26),0 5px 18px rgba(181,9,24,.46)}
-#employeeResultDialog .emp-result-box h3{margin:0 0 8px;color:#ead7bc;font-size:16px}
-#employeeResultDialog .emp-result-box ul{margin:0;padding:0 20px 0 0;text-align:right;color:#c4b9ad;font-size:11px;line-height:1.9}
-#employeeResultDialog .emp-result-actions{display:flex;gap:9px;margin-top:19px}
-#employeeResultDialog .emp-result-ok{flex:1;border-radius:8px;padding:10px 12px;font:12px Tahoma,Arial,sans-serif;cursor:pointer;background:linear-gradient(110deg,#c6a16d,#e0c59b);border:1px solid #d8b887;color:#211a13;font-weight:700}
-
-#employees{--emp-accent:#d4a9a0;--emp-accent-soft:rgba(212,169,160,.2);--emp-line:rgba(212,169,160,.25);--emp-muted:#a99d9b;color:#f1e9e5}
-#employees .emp-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:3px 0 20px}
-#employees .emp-heading-copy h2{margin:8px 0 5px;font-size:25px;color:#f4eee9}
-#employees .emp-heading-copy p{margin:0;color:#a99d9b;font-size:12px;line-height:1.8}
-#employees .emp-eyebrow{font-size:9px;letter-spacing:1.8px;color:#d4a99d;font-weight:700}
-#employees .emp-page-head>.btn{min-height:42px;padding:0 18px;white-space:nowrap}
-#employees .emp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
-#employees .emp-stat{min-width:0;padding:15px 17px;border:1px solid var(--emp-line);border-radius:13px;background:linear-gradient(145deg,#201b1d,#151315);display:flex;flex-direction:column;gap:5px}
-#employees .emp-stat span{font-size:11px;color:#cfb9b2}
-#employees .emp-stat strong{font:600 27px Georgia,serif;color:#ead0c5}
-#employees .emp-stat small{font-size:9px;color:#958a88}
-#employees .emp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 10px}
-#employees .emp-search{display:flex;align-items:center;gap:9px;flex:1;max-width:470px;height:40px;padding:0 12px;border:1px solid #493b3e;border-radius:9px;background:#151315}
-#employees .emp-search span{font-size:21px;color:#d4a9a0}
-#employees .emp-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#f1e9e5!important;font:inherit;font-size:11px!important;box-shadow:none!important}
-#employees .emp-record-count{font-size:10px;color:#baa9a4;white-space:nowrap}
-#employees .emp-table-shell{position:relative;border:1px solid var(--emp-line);border-radius:13px;background:#171516;overflow:hidden}
-#employees .emp-table{width:100%;min-width:760px;margin:0}
-#employees .emp-table th{color:#d7b6ac;font-size:10px;white-space:nowrap}
-#employees .emp-table td{font-size:11px;color:#e1d7d3;vertical-align:middle}
-#employees .emp-person{display:flex;align-items:center;gap:9px;min-width:150px}
-#employees .emp-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid #775b59;background:#241e20;color:#e4bfb2;display:grid;place-items:center;font-weight:700}
-#employees .emp-person strong{display:block;color:#f1e6e1;font-size:11px}
-#employees .emp-person small{display:block;color:#988b88;font-size:9px;margin-top:3px}
-#employees .emp-count-pill,#employees .emp-account-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--emp-line);border-radius:30px;padding:5px 8px;color:#e3c4ba;font-size:9px;white-space:nowrap}
-#employees .emp-account-pill:before{content:'';width:6px;height:6px;border-radius:50%;background:#c99d91}
-#employees .emp-row-actions{display:flex;gap:5px;white-space:nowrap}
-#employees .emp-row-actions button{padding:6px 9px!important;min-height:29px!important;font-size:9px!important}
-#employees .emp-account-switch{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer;min-width:84px}
-#employees .emp-account-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-#employees .emp-account-switch .emp-switch-track{position:relative;width:36px;height:20px;border:1px solid #6d6262;border-radius:20px;background:#51494b;transition:background .18s,border-color .18s;flex:0 0 36px}
-#employees .emp-account-switch .emp-switch-track:after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#e5d9d5;transition:transform .18s}
-#employees .emp-account-switch input:checked+.emp-switch-track{background:#087b42;border-color:#25b96b}
-#employees .emp-account-switch input:checked+.emp-switch-track:after{transform:translateX(-16px);background:#fff}
-#employees .emp-account-switch input:focus-visible+.emp-switch-track{outline:2px solid #d4a9a0;outline-offset:3px}
-#employees .emp-account-switch input:disabled+.emp-switch-track{opacity:.35;cursor:not-allowed}
-#employees .emp-account-switch .emp-switch-label{font-size:9px;color:#cdbdb8;min-width:28px;text-align:right}
-#employees .emp-table td[data-label="تفعيل الحساب"]{text-align:center;white-space:nowrap}
-#employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){text-align:center}
-
-#employees .emp-empty{padding:42px 18px;text-align:center}
-#employees .emp-empty[hidden]{display:none!important}
-#employees .emp-empty-icon{width:55px;height:55px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--emp-line);color:#d8b4a8;font-size:25px;background:#211b1d}
-#employees .emp-empty h3{margin:0 0 7px;color:#f0e4de;font-size:16px}
-#employees .emp-empty p{max-width:440px;margin:0 auto 16px;color:#a99d9b;font-size:11px;line-height:1.9}
-#employees #employeeNotice{margin-top:12px;font-size:10px;line-height:1.8}
-#employees #employeeNotice.is-error{color:#e4a0a0!important}
-#employees .emp-security-note{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding:12px 14px;border:1px solid rgba(212,169,160,.17);border-radius:11px;background:#191718}
-#employees .emp-note-icon{width:20px;height:20px;flex:0 0 20px;border:1px solid #a9827b;border-radius:50%;display:grid;place-items:center;color:#e0c0b6;font-size:11px}
-#employees .emp-security-note strong{display:block;font-size:10px;color:#dfc2b8;margin-bottom:3px}
-#employees .emp-security-note p{margin:0;color:#a99d9b;font-size:9px;line-height:1.8}
-#employees .emp-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:14px}
-#employees .emp-modal[hidden]{display:none!important}
-#employees .emp-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
-#employees .emp-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:94vh;display:flex;flex-direction:column;border:1px solid rgba(212,169,160,.48);border-radius:16px;background:#171516;box-shadow:0 22px 80px rgba(0,0,0,.65);overflow:hidden}
-#employees .emp-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:17px 19px;border-bottom:1px solid var(--emp-line)}
-#employees .emp-modal-head h3{margin:6px 0 4px;color:#f2e7e1;font-size:19px}
-#employees .emp-modal-head p{margin:0;color:#a99d9b;font-size:10px;line-height:1.7}
-#employees .emp-modal-x{width:32px;height:32px;flex:0 0 32px;border:1px solid #5a4445;border-radius:9px;background:#211b1d;color:#e7c8bd;font-size:22px;line-height:1;cursor:pointer}
-#employees .emp-modal-body{padding:17px 19px;overflow:auto;overscroll-behavior:contain}
-#employees .emp-form-title{font-size:12px;font-weight:700;color:#e7c9bf;margin-bottom:10px}
-#employees .emp-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-#employees .emp-modal-card{background:#171719;border-color:rgba(212,169,160,.38)}
-#employees .emp-modal-head{background:#1b1a1c}
-#employees .emp-modal-body{background:#171719}
-#employees .emp-profile-editor{display:flex;align-items:center;gap:15px;padding:13px;margin-bottom:14px;border:1px solid #3b3335;border-radius:12px;background:#1d1b1d}
-#employees .emp-profile-preview{position:relative;width:76px;height:76px;flex:0 0 76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;border:2px solid #b88e83;background:#282225;color:#e5c6bb;font-size:25px;font-weight:700}
-#employees .emp-profile-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#employees .emp-profile-upload{min-width:0}
-#employees .emp-profile-upload strong{font-size:11px;color:#e9d8d1}
-#employees .emp-profile-upload strong small{color:#a99d9b;font-size:9px;font-weight:400}
-#employees .emp-profile-upload p{margin:5px 0 9px;color:#a99d9b;font-size:9px;line-height:1.7}
-#employees .emp-profile-actions{display:flex;gap:7px;flex-wrap:wrap}
-#employees .emp-profile-actions .btn{min-height:30px;padding:5px 10px;font-size:9px;cursor:pointer}
-#employees .emp-avatar{overflow:hidden;position:relative}#employees .emp-avatar img{position:absolute;inset:0}
-#employees .emp-avatar img{width:100%;height:100%;object-fit:cover}
-#employees .emp-field input[type=email]{direction:ltr;text-align:left}
-#employees .emp-form-grid{column-gap:14px;row-gap:13px}
-#employees .emp-field input,#employees .emp-field select{box-sizing:border-box}
-
-#employees .emp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-#employees .emp-field>span{font-size:10px;color:#cbbab5}
-#employees .emp-field>span b{color:#d99797}
-#employees .emp-field input,#employees .emp-field select{width:100%;min-width:0;min-height:39px;border:1px solid #4c3b3e;border-radius:8px;padding:8px 10px;background:#100e10;color:#f1e8e3;font:inherit;font-size:11px;outline:0}
-#employees .emp-field input:focus,#employees .emp-field select:focus{border-color:#d4a9a0;box-shadow:0 0 0 2px rgba(212,169,160,.1)}
-#employees .emp-account-state>div{min-height:39px;display:flex;align-items:center;gap:8px;border:1px dashed #584447;border-radius:8px;padding:8px 10px;color:#c1aaa4;font-size:10px;background:#1c181a}
-#employees .emp-account-state i{width:7px;height:7px;border-radius:50%;background:#b38e85}
-#employees .emp-permissions-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 0 10px}
-#employees .emp-permissions-head .emp-form-title{margin:0 0 4px}
-#employees .emp-permissions-head p{margin:0;color:#9f9290;font-size:9px}
-#employees .emp-permission-total{border:1px solid var(--emp-line);border-radius:30px;padding:6px 9px;color:#e5c7bc;font-size:9px;white-space:nowrap}
-#employees .emp-permission-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
-#employees .emp-permission-tools .btn{min-height:29px!important;padding:5px 9px!important;font-size:9px!important;border-radius:7px!important}
-#employees .emp-permission-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 6px;padding:0 10px}
-#employees .emp-permission-legend span{text-align:center;color:#bba8a2;font-size:9px}
-#employees .emp-permission-matrix{display:grid;gap:6px}
-#employees .emp-permission-card{border:1px solid #403437;border-radius:10px;background:#1c191a;overflow:hidden}
-#employees .emp-permission-card[open]{border-color:rgba(212,169,160,.46)}
-#employees .emp-permission-card summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
-#employees .emp-permission-card summary::-webkit-details-marker{display:none}
-#employees .emp-permission-card summary:after{content:'＋';color:#d6b2a6;font-size:14px}
-#employees .emp-permission-card[open] summary:after{content:'−'}
-#employees .emp-permission-name{color:#eee2dc;font-size:10px;font-weight:700}
-#employees .emp-permission-meta{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
-#employees .emp-permission-count{color:#b7a29c;font-size:9px}
-#employees .emp-permission-state{border:1px solid #514044;border-radius:30px;padding:3px 7px;color:#a99d9b;font-size:8px}
-#employees .emp-permission-state.is-on{border-color:#88645f;color:#e1b8ac;background:rgba(125,82,76,.13)}
-#employees .emp-permission-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px;border-top:1px solid #382e31;background:#151314}
-#employees .emp-permission-option{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;color:#d8cbc6;font-size:9px}
-#employees .emp-permission-option input{width:15px;height:15px;margin:0;accent-color:#c99c91;cursor:pointer}
-#employees .emp-permission-option input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#employees .emp-modal-notice{min-height:17px;margin-top:9px;color:#e3a0a0;font-size:10px;line-height:1.7}
-#employees .emp-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 19px;border-top:1px solid var(--emp-line);background:#151314}
-#employees .emp-modal-foot>span{color:#968986;font-size:9px;line-height:1.6}
-#employees .emp-modal-foot>div{display:flex;gap:7px;flex:0 0 auto}
-#employees .emp-modal-foot .btn{min-height:35px;padding:0 13px;font-size:10px}
-#employees .emp-modal button,#employees .emp-modal input,#employees .emp-modal select{ -webkit-tap-highlight-color:transparent }
-@media(max-width:760px){
- #employees .emp-page-head{align-items:flex-start;flex-direction:column}
- #employees .emp-page-head>.btn{width:100%}
- #employees .emp-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- #employees .emp-stat{padding:11px 8px}
- #employees .emp-stat span{font-size:9px;line-height:1.5}
- #employees .emp-stat strong{font-size:22px}
- #employees .emp-stat small{font-size:8px;line-height:1.4}
- #employees .emp-modal{padding:7px}
- #employees .emp-modal-card{max-height:96vh;border-radius:12px}
- #employees .emp-modal-head,#employees .emp-modal-body{padding:13px}
- #employees .emp-modal-foot{padding:10px 13px}
- #employees .emp-modal-foot>span{max-width:48%}
-}
-@media(max-width:480px){
- #employees .emp-form-grid{grid-template-columns:1fr}
- #employees .emp-profile-editor{align-items:flex-start;padding:10px}
- #employees .emp-profile-preview{width:62px;height:62px;flex-basis:62px}
- #employees .emp-permission-legend{padding:0 4px}
- #employees .emp-permission-options{padding:9px 4px;gap:1px}
- #employees .emp-permission-option{gap:3px;font-size:8px;flex-direction:column}
- #employees .emp-permission-option input{width:16px;height:16px}
- #employees .emp-permission-card summary{padding:9px}
- #employees .emp-permission-name{font-size:9px}
- #employees .emp-permission-meta{gap:4px}
- #employees .emp-permission-count{font-size:8px}
- #employees .emp-permission-state{font-size:7px;padding:2px 5px}
- #employees .emp-security-note p{font-size:8px}
- #employees .emp-modal-foot{align-items:stretch;flex-direction:column}
- #employees .emp-modal-foot>span{max-width:none}
- #employees .emp-modal-foot>div{width:100%}
- #employees .emp-modal-foot .btn{flex:1}
-}
-`;
-  style.textContent += String.raw`
-#employees .emp-modal-card{max-height:min(92dvh,860px);max-height:min(92vh,860px)}
-#employees .emp-modal-head{align-items:center;flex:0 0 auto}
-#employees .emp-modal-x{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:11px;font-size:27px;font-weight:400;line-height:1;flex-shrink:0}
-#employees .emp-modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 18px;background:#151416;border-bottom:1px solid var(--emp-line);flex:0 0 auto}
-#employees .emp-modal-tab{min-height:44px;border:1px solid #594448;border-radius:10px;background:#211c1e;color:#d7c4be;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
-#employees .emp-modal-tab.is-active{background:linear-gradient(135deg,#c99b91,#a97973);border-color:#dfb5aa;color:#171314;box-shadow:0 3px 12px rgba(201,155,145,.15)}
-#employees .emp-modal-tab:focus-visible,#employees .emp-modal-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#employees .emp-modal-body{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
-#employees .emp-modal-panel[hidden]{display:none!important}
-#employees .emp-modal-panel{display:block}
-#employees .emp-modal-panel.is-active{display:block}
-#employees .emp-modal-panel .emp-permissions-head{margin-top:2px}
-#employees .emp-modal-notice{margin-bottom:2px}
-#employees .emp-modal-foot{flex:0 0 auto;position:relative;z-index:2;min-height:64px}
-#employees .emp-modal-foot>div{display:flex;gap:8px}
-#employees .emp-modal-foot .btn{min-height:40px;border-radius:9px;font-size:11px}
-@media(max-width:760px){
- #employees .emp-modal{padding:8px;align-items:center}
- #employees .emp-modal-card{width:100%;max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);border-radius:15px}
- #employees .emp-modal-head{padding:13px 14px}
- #employees .emp-modal-head h3{font-size:17px}
- #employees .emp-modal-head p{font-size:10px}
- #employees .emp-modal-x{width:40px;height:40px;min-width:40px}
- #employees .emp-modal-tabs{padding:9px 12px;gap:7px}
- #employees .emp-modal-tab{min-height:43px;font-size:11px}
- #employees .emp-modal-body{padding:14px 13px}
- #employees .emp-modal-foot{padding:10px 12px;gap:8px}
- #employees .emp-modal-foot>span{max-width:44%;font-size:9px}
- #employees .emp-modal-foot>div{flex:1}
- #employees .emp-modal-foot .btn{flex:1;min-width:0;padding:0 8px}
-}
-@media(max-width:380px){
- #employees .emp-modal-head p{max-width:245px}
- #employees .emp-modal-foot{align-items:stretch;flex-direction:column}
- #employees .emp-modal-foot>span{max-width:none}
- #employees .emp-modal-foot>div{width:100%}
-}
-`;
-  style.textContent += "#employees .emp-modal{padding:10px;box-sizing:border-box}\n#employees .emp-modal-card{width:min(820px,100%);height:min(760px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);min-height:0}\n#employees .emp-modal-head{padding:11px 15px;gap:10px;align-items:center}\n#employees .emp-modal-head h3{font-size:16px;margin:3px 0}\n#employees .emp-modal-head p{font-size:9px;line-height:1.45}\n#employees .emp-modal-x{width:36px;height:36px;min-width:36px;font-size:24px}\n#employees .emp-modal-tabs{padding:8px 12px;gap:7px}\n#employees .emp-modal-tab{min-height:39px;font-size:11px}\n#employees .emp-modal-body{padding:11px 14px;min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}\n#employees .emp-form-title{font-size:11px;margin-bottom:7px}\n#employees .emp-profile-editor{padding:8px 10px;gap:10px;margin-bottom:9px}\n#employees .emp-profile-preview{width:52px;height:52px;flex-basis:52px;font-size:19px}\n#employees .emp-profile-upload strong{font-size:10px}\n#employees .emp-profile-upload p{font-size:8px;margin:3px 0 6px}\n#employees .emp-profile-actions .btn{min-height:27px;padding:4px 8px;font-size:8px}\n#employees .emp-form-grid{row-gap:9px;column-gap:10px}\n#employees .emp-field{gap:4px}\n#employees .emp-field>span{font-size:9px}\n#employees .emp-field input,#employees .emp-field select{min-height:35px;padding:7px 9px;font-size:10px}\n#employees .emp-account-state>div{min-height:35px;padding:7px 9px;font-size:9px}\n#employees .emp-modal-foot{flex:0 0 auto;min-height:0;padding:9px 14px;gap:10px}\n#employees .emp-modal-foot>span{font-size:8px;line-height:1.45;max-width:48%}\n#employees .emp-modal-foot>div{display:flex;gap:7px;flex:0 0 auto}\n#employees .emp-modal-foot .btn{min-height:35px;padding:0 12px;font-size:10px}\n@media(max-width:760px){\n #employees .emp-modal{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));align-items:center}\n #employees .emp-modal-card{width:100%;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);border-radius:13px}\n #employees .emp-modal-head{padding:9px 11px}\n #employees .emp-modal-head h3{font-size:15px}\n #employees .emp-modal-head p{font-size:8px}\n #employees .emp-modal-x{width:34px;height:34px;min-width:34px;font-size:23px}\n #employees .emp-modal-tabs{padding:7px 9px;gap:6px}\n #employees .emp-modal-tab{min-height:37px;font-size:10px}\n #employees .emp-modal-body{padding:10px 11px}\n #employees .emp-profile-editor{padding:7px 8px;margin-bottom:8px}\n #employees .emp-profile-preview{width:46px;height:46px;flex-basis:46px}\n #employees .emp-form-grid{grid-template-columns:1fr;row-gap:8px}\n #employees .emp-field input,#employees .emp-field select{min-height:34px}\n #employees .emp-modal-foot{padding:8px 10px;flex-direction:row;align-items:center}\n #employees .emp-modal-foot>span{max-width:42%;font-size:8px}\n #employees .emp-modal-foot>div{width:auto;flex:1}\n #employees .emp-modal-foot .btn{flex:1;min-width:0;min-height:35px;padding:0 6px;font-size:9px}\n}\n@media(max-width:380px){\n #employees .emp-modal-head p{max-width:none}\n #employees .emp-modal-foot{flex-direction:row;align-items:center}\n #employees .emp-modal-foot>span{max-width:40%}\n #employees .emp-modal-foot>div{width:auto}\n}";
-  style.textContent += "#employees .emp-table-shell{overflow-x:hidden;overflow-y:hidden;-webkit-overflow-scrolling:touch}\n#employees .emp-table{width:100%;min-width:0;table-layout:fixed}\n#employees .emp-table th,#employees .emp-table td{padding:11px 10px}\n#employees .emp-table td{overflow-wrap:anywhere}\n#employees .emp-email-cell{direction:ltr;text-align:left;max-width:190px}\n#employees .emp-person{min-width:0}\n#employees .emp-person>div{min-width:0}\n#employees .emp-person strong{overflow-wrap:anywhere}\n@media(max-width:760px){\n #employees .emp-toolbar{gap:8px}\n #employees .emp-search{max-width:none;min-width:0}\n #employees .emp-table-shell{overflow-x:auto;overflow-y:hidden;border:1px solid rgba(212,169,160,.28);border-radius:12px;background:#171516;scrollbar-width:thin}\n #employees .emp-table{display:table;width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}\n #employees .emp-table thead{display:table-header-group}\n #employees .emp-table tbody{display:table-row-group}\n #employees .emp-table tr{display:table-row}\n #employees .emp-table th,#employees .emp-table td{display:table-cell;padding:9px 5px;font-size:9px;white-space:normal;vertical-align:middle;overflow-wrap:anywhere}\n #employees .emp-table th{font-size:8px;line-height:1.4}\n #employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3),#employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){display:none}\n #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:30%}
- #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:19%}
- #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:13%}
- #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:15%}
- #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:11%}
- #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:12%}
- #employees .emp-account-switch{min-width:0;gap:3px;flex-direction:column}
- #employees .emp-account-switch .emp-switch-track{width:31px;height:18px;flex-basis:18px}
- #employees .emp-account-switch .emp-switch-track:after{width:12px;height:12px}
- #employees .emp-account-switch input:checked+.emp-switch-track:after{transform:translateX(-13px)}
- #employees .emp-account-switch .emp-switch-label{font-size:7px;min-width:0}
- #employees .emp-person{display:flex;align-items:center;gap:5px;min-width:0}\n #employees .emp-avatar{width:27px;height:27px;flex:0 0 27px;border-radius:8px;font-size:10px}\n #employees .emp-person strong{font-size:8px;line-height:1.4;white-space:normal}\n #employees .emp-person small{font-size:7px;margin-top:2px}\n #employees .emp-count-pill,#employees .emp-account-pill{display:inline-flex;white-space:normal;line-height:1.35;font-size:7px;padding:3px 4px;text-align:center;justify-content:center}\n #employees .emp-account-pill:before{width:5px;height:5px;flex:0 0 5px}\n #employees .emp-row-actions{display:flex;flex-direction:column;gap:4px;white-space:normal}\n #employees .emp-row-actions button{width:100%;min-height:25px!important;padding:3px 4px!important;font-size:8px!important}\n #employees .emp-email-cell{direction:ltr;text-align:left;max-width:none;word-break:break-all}\n #employees .emp-table tbody tr:not(.emp-employee-row) td{display:table-cell;padding:15px;text-align:center}\n}\n@media(max-width:380px){\n #employees .emp-table th,#employees .emp-table td{padding:7px 3px;font-size:8px}\n #employees .emp-person{gap:3px}\n #employees .emp-avatar{width:23px;height:23px;flex-basis:23px}\n #employees .emp-person strong{font-size:7px}\n #employees .emp-row-actions button{font-size:7px!important}\n}";
-
-  /* Mobile employee table: preserve readable column widths and natural Arabic word wrapping. */
-  style.textContent += String.raw`
-  #employees .emp-table-shell{overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;scrollbar-width:thin!important}
-  #employees .emp-table{width:100%!important;min-width:620px!important;table-layout:fixed!important}
-  #employees .emp-table th,#employees .emp-table td{overflow-wrap:normal!important;word-break:normal!important}
-  #employees .emp-table th{white-space:normal!important;line-height:1.45!important}
-  #employees .emp-table td{white-space:normal!important;line-height:1.5!important}
-  #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:28%!important}
-  #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:18%!important}
-  #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:14%!important}
-  #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:14%!important}
-  #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:13%!important}
-  #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:13%!important}
-  #employees .emp-person{min-width:0!important;gap:6px!important}
-  #employees .emp-person>div{min-width:0!important}
-  #employees .emp-person strong{overflow-wrap:break-word!important;word-break:normal!important}
-  #employees .emp-count-pill,#employees .emp-account-pill{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
-  #employees .emp-account-switch{white-space:nowrap!important}
-  @media(max-width:380px){
-    #employees .emp-table{min-width:600px!important}
-    #employees .emp-table th,#employees .emp-table td{padding:7px 4px!important}
-  }`;
-
+  style.textContent = \`
+    #employees .emp-table-shell{width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:thin;border:1px solid rgba(212,169,160,.28);border-radius:12px;background:#171516}
+    #employees .emp-table{width:100%;min-width:680px;table-layout:fixed;border-collapse:collapse}
+    #employees .emp-table th,#employees .emp-table td{padding:10px 8px;vertical-align:middle;line-height:1.5;word-break:normal;overflow-wrap:normal}
+    #employees .emp-table th{white-space:normal;color:#d7b6ac;font-size:11px}
+    #employees .emp-table td{font-size:11px;color:#e1d7d3}
+    #employees .emp-table th:nth-child(1),#employees .emp-table td:nth-child(1){width:22%}
+    #employees .emp-table th:nth-child(2),#employees .emp-table td:nth-child(2){width:15%}
+    #employees .emp-table th:nth-child(3),#employees .emp-table td:nth-child(3){width:19%}
+    #employees .emp-table th:nth-child(4),#employees .emp-table td:nth-child(4){width:11%}
+    #employees .emp-table th:nth-child(5),#employees .emp-table td:nth-child(5){width:12%}
+    #employees .emp-table th:nth-child(6),#employees .emp-table td:nth-child(6){width:8%}
+    #employees .emp-table th:nth-child(7),#employees .emp-table td:nth-child(7){width:7%}
+    #employees .emp-table th:nth-child(8),#employees .emp-table td:nth-child(8){width:10%}
+    #employees .emp-person{display:flex;align-items:center;gap:7px;min-width:0}
+    #employees .emp-person>div{min-width:0}
+    #employees .emp-person strong{white-space:normal;word-break:normal;overflow-wrap:break-word}
+    #employees .emp-email-cell{direction:ltr;text-align:left;overflow-wrap:anywhere}
+    #employees .emp-row-actions{display:flex;flex-direction:column;gap:5px}
+    #employees .emp-row-actions button{min-height:28px;padding:4px 7px;font-size:10px}
+    #employees .emp-account-switch{white-space:nowrap}
+    #employeeResultDialog.emp-result-modal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.76);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+    #employeeResultDialog.emp-result-modal[hidden]{display:none!important}
+    #employeeResultDialog .emp-result-box{position:relative;width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:14px;padding:25px 21px 21px;text-align:center;box-shadow:0 22px 65px #000b}
+    #employeeResultDialog .emp-result-close{position:absolute;top:0;left:0;width:34px;height:32px;border:0;background:transparent;color:#e8c1cb;font-size:22px}
+    #employeeResultDialog .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#08752f;color:#fff;font-size:21px;font-weight:900}
+    #employeeResultDialog .emp-result-icon.is-error{background:#b50918}
+    #employeeResultDialog .emp-result-actions{display:flex;justify-content:center;gap:8px;margin-top:18px}
+    #employees .emp-modal{box-sizing:border-box}
+    @media(max-width:760px){
+      #employees .emp-toolbar{gap:8px}
+      #employees .emp-search{width:100%;max-width:none;min-width:0}
+      #employees .emp-table{min-width:680px}
+      #employees .emp-table th,#employees .emp-table td{padding:9px 6px;font-size:10px}
+      #employees .emp-table th{font-size:9px}
+      #employees .emp-row-actions button{font-size:9px}
+    }
+    @media(max-width:380px){#employees .emp-table{min-width:640px}#employees .emp-table th,#employees .emp-table td{padding:8px 5px}}
+  \`;
   document.head.appendChild(style);
 }
 
