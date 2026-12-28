@@ -1,7 +1,7 @@
 import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
 
 const session = await requireLuxAdmin();
-if (!session) throw new Error('Admin session required');
+if (!session || !session.isLuxwearManager) { const section=document.getElementById('employees'); if(section)section.hidden=true; throw new Error('Manager access required for employee administration'); }
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
