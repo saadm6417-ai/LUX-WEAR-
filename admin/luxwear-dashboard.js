@@ -283,15 +283,18 @@ if (session) {
     }
   }
   function initVisitorAnalytics() {
-    const from=$('visitorFrom'),to=$('visitorTo'),button=$('visitorFilter');
+    const from=$('visitorFrom'),to=$('visitorTo'),button=$('visitorFilter'),visitorNotice=$('visitorsNotice');
     const range=currentMonthRange();
     if(from&&range)from.value=localDateInput(range.start);
     if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
+    // Load the selected month once when the report module starts; do not wait
+    // for a manual click to populate the report cards and chart.
+    if(range)loadVisitorAnalytics(range.start,range.end);
     button?.addEventListener('click',()=>{
-      if(!from?.value||!to?.value){if(notice)notice.textContent='حدد تاريخ البداية والنهاية أولاً.';return;}
+      if(!from?.value||!to?.value){if(visitorNotice)visitorNotice.textContent='حدد تاريخ البداية والنهاية أولاً.';return;}
       const start=new Date(from.value+'T00:00:00');
       const end=new Date(to.value+'T00:00:00');end.setDate(end.getDate()+1);
-      if(end<=start){if(notice)notice.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';return;}
+      if(end<=start){if(visitorNotice)visitorNotice.textContent='تاريخ النهاية يجب أن يكون مساويًا لتاريخ البداية أو بعده.';return;}
       loadVisitorAnalytics(start,end);
     });
   }
