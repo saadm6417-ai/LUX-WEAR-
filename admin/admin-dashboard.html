@@ -1403,6 +1403,10 @@ window.addEventListener('popstate',()=>{luxOverlayHistoryOpen=false;setMenuOpen(
 document.addEventListener('pointerdown',event=>{
  const target=event.target;
  if(sidebar.classList.contains('open')&&!sidebar.contains(target)&&!document.getElementById('toggle').contains(target))setMenuOpen(false);
+document.addEventListener('click',event=>{
+ const target=event.target;
+ if(sidebar.classList.contains('open')&&!sidebar.contains(target)&&!document.getElementById('toggle').contains(target))setMenuOpen(false);
+});
  const notifyWrap=document.querySelector('.notify-wrap');
  if(document.getElementById('notifications').classList.contains('open')&&!notifyWrap.contains(target))setNotificationsOpen(false);
 });document.querySelectorAll('.btn.primary').forEach(b=>b.addEventListener('click',e=>{if(!b.closest('#profile')&&!b.closest('#employees'))e.preventDefault();}));
