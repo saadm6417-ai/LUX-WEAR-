@@ -1,7 +1,10 @@
 import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 
 const session = await requireLuxAdmin();
-if (!session) throw new Error('Admin session required');
+if (!session || (!session.isLuxwearManager && !session.luxwearPermissions?.store?.view)) {
+  const section=document.getElementById('store'); if(section)section.hidden=true;
+  throw new Error('Store section access denied');
+}
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
