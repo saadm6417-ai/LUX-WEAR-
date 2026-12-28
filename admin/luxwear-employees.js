@@ -121,8 +121,8 @@ function installStyles() {
 #employeeResultDialog .emp-result-box{position:relative;width:min(360px,100%);background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:14px;padding:25px 21px 21px;text-align:center;box-shadow:0 22px 65px #000b}
 #employeeResultDialog .emp-result-close{position:absolute;top:0;left:0;width:34px;height:32px;padding:0;border:0;border-right:1px solid rgba(212,154,165,.42);border-bottom:1px solid rgba(212,154,165,.42);border-radius:0;background:rgba(212,154,165,.10);color:#e8c1cb;font:22px/1 Tahoma,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
 #employeeResultDialog .emp-result-close:hover{background:rgba(212,154,165,.2)}
-#employeeResultDialog .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#70c991,#25834c);border:1px solid #8be0a9;color:#092b18;font-size:21px;font-weight:800;box-shadow:0 0 0 3px rgba(65,175,105,.13),0 5px 16px rgba(37,131,76,.2)}
-#employeeResultDialog .emp-result-icon.is-error{background:linear-gradient(145deg,#f0a4a8,#c83e4b);border:1px solid #f2b8bd;color:#4a1115;box-shadow:0 0 0 3px rgba(217,65,78,.14),0 5px 16px rgba(200,62,75,.2)}
+#employeeResultDialog .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#08752f;border:1px solid #20b957;color:#ffffff;font-size:21px;font-weight:900;box-shadow:0 0 0 3px rgba(8,117,47,.24),0 5px 18px rgba(8,117,47,.42)}
+#employeeResultDialog .emp-result-icon.is-error{background:#b50918;border:1px solid #f02b3d;color:#ffffff;box-shadow:0 0 0 3px rgba(181,9,24,.26),0 5px 18px rgba(181,9,24,.46)}
 #employeeResultDialog .emp-result-box h3{margin:0 0 8px;color:#ead7bc;font-size:16px}
 #employeeResultDialog .emp-result-box ul{margin:0;padding:0 20px 0 0;text-align:right;color:#c4b9ad;font-size:11px;line-height:1.9}
 #employeeResultDialog .emp-result-actions{display:flex;gap:9px;margin-top:19px}
