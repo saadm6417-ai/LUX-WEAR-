@@ -41,6 +41,25 @@ if(root){
    if(email)email.value=user.email||'';
    profileBaseline=profileValues();updateSaveState();
    avatarUrl=m.avatar_url||m.picture||'';avatarPath=m.avatar_path||'';
+   // Normalize older timestamped uploads to one predictable path for the manager view.
+   const canonicalAvatarPath=user.id+'/avatar.jpg';
+   if(avatarPath && avatarPath!==canonicalAvatarPath){
+    try{
+     const {data:oldPhoto,error:downloadError}=await supabase.storage.from('profile-avatars').download(avatarPath);
+     if(!downloadError&&oldPhoto){
+      await supabase.storage.from('profile-avatars').remove([canonicalAvatarPath]);
+      const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(canonicalAvatarPath,oldPhoto,{upsert:false,contentType:oldPhoto.type||'image/jpeg',cacheControl:'0'});
+      if(!uploadError){
+       const canonicalUrl=supabase.storage.from('profile-avatars').getPublicUrl(canonicalAvatarPath).data.publicUrl;
+       const {data:updatedUser,error:updateError}=await supabase.auth.updateUser({data:{...m,avatar_url:canonicalUrl,avatar_path:canonicalAvatarPath}});
+       if(!updateError){
+        user=updatedUser.user||user;avatarUrl=canonicalUrl;avatarPath=canonicalAvatarPath;
+        await supabase.storage.from('profile-avatars').remove([m.avatar_path]);
+       }else await supabase.storage.from('profile-avatars').remove([canonicalAvatarPath]);
+      }
+     }
+    }catch(migrationError){console.warn('Profile photo migration skipped:',migrationError);}
+   }
    say(note,'تم تحميل بيانات الملف الشخصي للحساب.');
    }
   }
@@ -76,9 +95,9 @@ if(root){
   save.disabled=true;
   try{
    if(pendingPhotoFile){
-    const ext=(pendingPhotoFile.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
-    uploadedPath=user.id+'/avatar-'+Date.now()+'.'+ext;
-    const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(uploadedPath,pendingPhotoFile,{upsert:false,contentType:pendingPhotoFile.type});
+    uploadedPath=user.id+'/avatar.jpg';
+    if(avatarPath!==uploadedPath)await supabase.storage.from('profile-avatars').remove([uploadedPath]);
+    const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(uploadedPath,pendingPhotoFile,{upsert:false,contentType:pendingPhotoFile.type,cacheControl:'0'});
     if(uploadError)throw uploadError;
     nextAvatarPath=uploadedPath;
     nextAvatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(uploadedPath).data.publicUrl;
