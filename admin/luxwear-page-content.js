@@ -1,6 +1,6 @@
 import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 const session = await requireLuxAdmin();
-if (session) {
+if (session && (session.isLuxwearManager || session.luxwearPermissions?.content?.view)) {
  const $ = id => document.getElementById(id);
  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const settingKey = 'homepage_content_manager';
