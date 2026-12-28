@@ -82,6 +82,29 @@ function formNote(message = '') {
   const target = $('employeeFormNotice');
   if (target) target.textContent = message;
 }
+function clearEmployeeFieldErrors() {
+  ['employeeFirstName','employeeSecondName','employeePhone','employeeEmail','employeePassword','employeeConfirmPassword'].forEach(id => {
+    const field=$(id); if(field){field.style.borderColor='';field.style.boxShadow='';field.removeAttribute('aria-invalid');}
+  });
+}
+function markEmployeeFieldError(id) {
+  const field=$(id); if(field){field.style.borderColor='#e05252';field.style.boxShadow='0 0 0 2px rgba(224,82,82,.14)';field.setAttribute('aria-invalid','true');}
+}
+function showEmployeeResult(title,messages,success=false) {
+  let modal=$('employeeResultDialog');
+  if(!modal){
+    modal=document.createElement('div');modal.id='employeeResultDialog';
+    modal.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px';
+    modal.innerHTML='<section role="alertdialog" aria-modal="true" style="width:min(440px,100%);background:#171719;border:1px solid #9c766e;border-radius:14px;padding:20px;color:#f1e9e5;box-shadow:0 20px 70px #000"><div data-result-icon style="font-size:25px;margin-bottom:8px"></div><h3 data-result-title style="font-size:17px;margin:0 0 10px"></h3><ul data-result-list style="margin:0;padding:0 20px 0 0;line-height:1.9;font-size:12px;color:#d9cbc6"></ul><button type="button" data-result-close style="margin-top:16px;width:100%;padding:10px;border:1px solid #b88e83;border-radius:8px;background:#2a2224;color:#f1d8cf">حسنًا</button></section>';
+    document.body.appendChild(modal);modal.querySelector('[data-result-close]').addEventListener('click',()=>modal.remove());
+  }
+  modal.querySelector('[data-result-icon]').textContent=success?'✓':'!';
+  modal.querySelector('[data-result-icon]').style.color=success?'#78c99a':'#e47777';
+  modal.querySelector('[data-result-title]').textContent=title;
+  const ul=modal.querySelector('[data-result-list]');ul.replaceChildren();
+  messages.forEach(message=>{const li=document.createElement('li');li.textContent=message;ul.appendChild(li);});
+  modal.hidden=false;
+}
 
 function installStyles() {
   if ($('luxwearEmployeeStyles')) return;
@@ -378,9 +401,14 @@ function openModal(employee = null) {
   $('employeePhone').value = employee?.phone || '';
   $('employeeEmail').value = employee?.email || '';
   $('employeePassword').value = '';
+  $('employeeConfirmPassword').value = '';
   $('employeePassword').required = !employee?.authUserId;
   $('employeePassword').disabled = Boolean(employee?.authUserId);
+  $('employeeConfirmPassword').required = !employee?.authUserId;
+  $('employeeConfirmPassword').disabled = Boolean(employee?.authUserId);
+  $('employeeConfirmPasswordWrap').hidden = Boolean(employee?.authUserId);
   $('employeePassword').placeholder = employee?.authUserId ? 'الحساب مربوط بالفعل' : 'كلمة مرور مؤقتة (12 حرفًا على الأقل)';
+  clearEmployeeFieldErrors();
   $('employeeJob').value = employee?.job || '';
   $('employeeRole').value = employee?.role || 'موظف';
   $('employeeSave').textContent = employee ? 'حفظ التعديلات' : 'حفظ البيانات';
@@ -473,69 +501,40 @@ async function persist() {
 }
 
 async function saveEmployee() {
-  if (isSaving) return;
-  const firstName = $('employeeFirstName').value.trim();
-  const secondName = $('employeeSecondName').value.trim();
-  const name = [firstName, secondName].filter(Boolean).join(' ');
-  const phone = $('employeePhone').value.trim();
-  const email = $('employeeEmail').value.trim().toLowerCase();
-  const job = $('employeeJob').value.trim();
-  const role = $('employeeRole').value;
-  const temporaryPassword = $('employeePassword').value;
-  const existingForAccount = editingId ? employees.find(employee => employee.id === editingId) : null;
-  if (!email) return formNote('البريد الإلكتروني مطلوب لإنشاء حساب الدخول.');
-  if (!existingForAccount?.authUserId && temporaryPassword.length < 12) return formNote('اكتب كلمة مرور مؤقتة لا تقل عن 12 حرفًا.');
-  if (existingForAccount?.authUserId && existingForAccount.email && existingForAccount.email.toLowerCase() !== email) return formNote('لا يمكن تغيير بريد حساب مربوط من هنا. حدّث البريد من إدارة الحساب أولًا.');
-  if (!firstName || !secondName) {
-    setModalTab('info');
-    return formNote('اكتب الاسم الأول والاسم الثاني للموظف.');
-  }
-  if (countPermissions(normalizePermissions(draftPermissions)) < 1) {
-    setModalTab('permissions');
-    return formNote('لا يمكن حفظ الموظف قبل تحديد صلاحية واحدة على الأقل. اختر قسمًا وحدد الصلاحيات المطلوبة.');
-  }
-  if (phone && !/^[+0-9\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
-  const duplicate = employees.find(employee => employee.id !== editingId && (
-    (phone && String(employee.phone || '').trim() === phone) ||
-    (email && String(employee.email || '').trim().toLowerCase() === email)
-  ));
-  if (duplicate) return formNote('رقم الهاتف أو البريد الإلكتروني مسجل لموظف آخر بالفعل.');
-
-  const previous = structuredClone(employees);
-  const existing = editingId ? employees.find(employee => employee.id === editingId) : null;
-  const entry = {
-    ...(existing || {}),
-    id:existing?.id || (crypto.randomUUID ? crypto.randomUUID() : 'emp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
-    name, firstName, secondName, phone, email, job, role, photo:draftPhoto,
-    permissions:normalizePermissions(draftPermissions),
-    createdAt:existing?.createdAt || new Date().toISOString(),
-    updatedAt:new Date().toISOString()
-  };
-  if (existing) employees = employees.map(employee => employee.id === editingId ? entry : employee);
-  else employees = [...employees, entry];
-
-  isSaving = true;
-  $('employeeSave').disabled = true;
-  $('employeeSave').textContent = 'جارٍ الحفظ...';
-  const saved = await persist();
-  if (!saved) {
-    isSaving = false;$('employeeSave').disabled = false;employees = previous;
-    $('employeeSave').textContent = editingId ? 'حفظ التعديلات' : 'حفظ البيانات';
-    return formNote('لم يتم حفظ التغييرات. راجع رسالة الخطأ وحاول مرة أخرى.');
-  }
-  const accountResult = await supabase.functions.invoke('luxwear-employee-account', {
-    body:{employeeId:entry.id,email,password:existing?.authUserId?'':temporaryPassword,permissions:entry.permissions}
-  });
-  if(accountResult.error||accountResult.data?.error||!accountResult.data?.success){
-    employees=previous;await persist();isSaving=false;$('employeeSave').disabled=false;
-    $('employeeSave').textContent=editingId?'حفظ التعديلات':'حفظ البيانات';
-    return formNote(accountResult.data?.error||accountResult.error?.message||'تعذر إنشاء حساب الدخول. لم يتم اعتماد التغييرات.');
-  }
-  entry.authUserId=accountResult.data.userId;entry.accountStatus='linked';
-  employees=employees.map(employee=>employee.id===entry.id?entry:employee);
-  isSaving=false;$('employeeSave').disabled=false;render();closeModal();
-  note(existing?'تم تحديث بيانات الموظف وصلاحياته وحساب الدخول.':'تم إنشاء الموظف وحساب الدخول وربط الصلاحيات بنجاح.');
+ if(isSaving)return; clearEmployeeFieldErrors();
+ const firstName=$('employeeFirstName').value.trim(), secondName=$('employeeSecondName').value.trim();
+ const name=[firstName,secondName].filter(Boolean).join(' '), phone=$('employeePhone').value.trim();
+ const email=$('employeeEmail').value.trim().toLowerCase(), job=$('employeeJob').value.trim(), role=$('employeeRole').value;
+ const temporaryPassword=$('employeePassword').value, confirmPassword=$('employeeConfirmPassword').value;
+ const existingForAccount=editingId?employees.find(e=>e.id===editingId):null, errors=[];
+ if(!firstName){errors.push('الاسم الأول مطلوب.');markEmployeeFieldError('employeeFirstName');}
+ if(!secondName){errors.push('الاسم الثاني مطلوب.');markEmployeeFieldError('employeeSecondName');}
+ if(!email){errors.push('البريد الإلكتروني مطلوب لإنشاء حساب الدخول.');markEmployeeFieldError('employeeEmail');}
+ else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errors.push('صيغة البريد الإلكتروني غير صحيحة.');markEmployeeFieldError('employeeEmail');}
+ if(phone&&!/^[+0-9\s()-]{7,30}$/.test(phone)){errors.push('رقم الهاتف غير صالح.');markEmployeeFieldError('employeePhone');}
+ if(!existingForAccount?.authUserId){
+  if(temporaryPassword.length<12){errors.push('كلمة المرور المؤقتة يجب ألا تقل عن 12 حرفًا.');markEmployeeFieldError('employeePassword');}
+  if(!confirmPassword){errors.push('تأكيد كلمة المرور مطلوب.');markEmployeeFieldError('employeeConfirmPassword');}
+  else if(temporaryPassword!==confirmPassword){errors.push('كلمتا المرور غير متطابقتين.');markEmployeeFieldError('employeePassword');markEmployeeFieldError('employeeConfirmPassword');}
+ }
+ if(existingForAccount?.authUserId&&existingForAccount.email&&existingForAccount.email.toLowerCase()!==email){errors.push('لا يمكن تغيير بريد حساب مربوط من هنا. حدّث البريد من إدارة الحساب أولًا.');markEmployeeFieldError('employeeEmail');}
+ if(countPermissions(normalizePermissions(draftPermissions))<1)errors.push('يجب تحديد صلاحية واحدة على الأقل من تبويب الصلاحيات.');
+ const duplicate=employees.find(e=>e.id!==editingId&&((phone&&String(e.phone||'').trim()===phone)||(email&&String(e.email||'').trim().toLowerCase()===email)));
+ if(duplicate){errors.push('رقم الهاتف أو البريد الإلكتروني مسجل لموظف آخر بالفعل.');if(email===String(duplicate.email||'').trim().toLowerCase())markEmployeeFieldError('employeeEmail');if(phone&&phone===String(duplicate.phone||'').trim())markEmployeeFieldError('employeePhone');}
+ if(errors.length){setModalTab(errors.some(x=>x.includes('صلاحية'))?'permissions':'info');formNote('راجع الأخطاء الموضحة قبل الحفظ.');showEmployeeResult('لا يمكن حفظ بيانات الموظف',errors,false);return;}
+ const previous=structuredClone(employees), existing=editingId?employees.find(e=>e.id===editingId):null;
+ const entry={...(existing||{}),id:existing?.id||(crypto.randomUUID?crypto.randomUUID():'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),name,firstName,secondName,phone,email,job,role,photo:draftPhoto,permissions:normalizePermissions(draftPermissions),createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+ if(existing)employees=employees.map(e=>e.id===editingId?entry:e);else employees=[...employees,entry];
+ isSaving=true;$('employeeSave').disabled=true;$('employeeSave').textContent='جارٍ الحفظ...';
+ const saved=await persist();
+ if(!saved){isSaving=false;$('employeeSave').disabled=false;employees=previous;$('employeeSave').textContent=editingId?'حفظ التعديلات':'حفظ البيانات';showEmployeeResult('تعذر حفظ الموظف',['لم يتم حفظ البيانات في قاعدة البيانات. راجع رسالة الخطأ وحاول مرة أخرى.'],false);return;}
+ const accountResult=await supabase.functions.invoke('luxwear-employee-account',{body:{employeeId:entry.id,email,password:existing?.authUserId?'':temporaryPassword,permissions:entry.permissions}});
+ if(accountResult.error||accountResult.data?.error||!accountResult.data?.success){employees=previous;await persist();isSaving=false;$('employeeSave').disabled=false;$('employeeSave').textContent=editingId?'حفظ التعديلات':'حفظ البيانات';showEmployeeResult('تعذر إنشاء حساب الدخول',[accountResult.data?.error||accountResult.error?.message||'تعذر إنشاء حساب الدخول. لم يتم اعتماد التغييرات.'],false);return;}
+ entry.authUserId=accountResult.data.userId;entry.accountStatus='linked';employees=employees.map(e=>e.id===entry.id?entry:e);
+ const finalSaved=await persist();isSaving=false;$('employeeSave').disabled=false;$('employeeSave').textContent=editingId?'حفظ التعديلات':'حفظ البيانات';
+ if(!finalSaved){showEmployeeResult('تم إنشاء الحساب لكن تعذر تحديث حالة الربط',['الحساب أُنشئ، لكن تعذر حفظ معرّف الربط في سجل الموظفين. لا تحاول إنشاء حساب جديد قبل مراجعة الحالة.'],false);return;}
+ render();closeModal();showEmployeeResult(existing?'تم تحديث الموظف بنجاح':'تمت إضافة الموظف بنجاح',[existing?'تم تحديث البيانات والصلاحيات وحساب الدخول.':'تم حفظ البيانات الشخصية وإنشاء حساب الدخول وربط الصلاحيات بنجاح.'],true);
+ note(existing?'تم تحديث بيانات الموظف وصلاحياته وحساب الدخول.':'تم إنشاء الموظف وحساب الدخول وربط الصلاحيات بنجاح.');
 }
 
 async function removeEmployee(index) {
@@ -587,6 +586,7 @@ $('employeePhotoRemove').addEventListener('click', () => {
   formNote('');
 });
 $('employeeFirstName').addEventListener('input', updatePhotoPreview);
+['employeeFirstName','employeeSecondName','employeePhone','employeeEmail','employeePassword','employeeConfirmPassword'].forEach(id=>$(id).addEventListener('input',()=>{const f=$(id);f.style.borderColor='';f.style.boxShadow='';f.removeAttribute('aria-invalid');}));
 $('employeeSearch').addEventListener('input', render);
 $('employeePermissionMatrix').addEventListener('change', event => {
   const input = event.target.closest('input[data-permission-section][data-permission-action]');
