@@ -96,12 +96,24 @@ function applyEmployeeUi(session) {
 
   // Preserve the restored section when it is still allowed for this employee.
   // The inline dashboard script restores the saved section before this module finishes authorization.
-  const activeAllowed = document.querySelector('#nav button.active[data-view]:not([hidden])');
-  const savedView = (() => { try { return sessionStorage.getItem('luxwear-admin-current-view'); } catch (_) { return null; } })();
-  const savedAllowed = savedView ? document.querySelector('#nav button[data-view="'+savedView+'"]:not([hidden])') : null;
+  // Restore the employee's last section only after permissions have been applied.
+  // Prefer the persistent value, then the tab-scoped fallback; never restore a hidden/unauthorized section.
+  const savedView = (() => {
+    try { return localStorage.getItem('luxwear-admin-current-view') || sessionStorage.getItem('luxwear-admin-current-view'); }
+    catch (_) { try { return sessionStorage.getItem('luxwear-admin-current-view'); } catch (__) { return null; } }
+  })();
+  const savedButton = savedView
+    ? document.querySelector('#nav button[data-view="'+savedView+'"]:not([hidden])')
+    : null;
+  const savedPanel = savedView ? document.getElementById(savedView) : null;
+  const savedAllowed = savedButton && savedPanel && !savedPanel.hidden ? savedButton : null;
+  const activeButton = document.querySelector('#nav button.active[data-view]:not([hidden])');
+  const activePanel = activeButton ? document.getElementById(activeButton.dataset.view) : null;
+  const activeAllowed = activeButton && activePanel && !activePanel.hidden ? activeButton : null;
   const first = document.querySelector('#nav button[data-view]:not([hidden])');
-  const destination = activeAllowed || savedAllowed || first;
-  if (destination && !destination.classList.contains('active')) destination.click();
+  const destination = savedAllowed || activeAllowed || first;
+  const currentPanel = document.querySelector('.view.active[id]');
+  if (destination && (destination !== activeButton || !currentPanel || currentPanel.id !== destination.dataset.view)) destination.click();
 }
 
 export function requireLuxAdmin() {
