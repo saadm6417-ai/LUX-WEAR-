@@ -13,7 +13,7 @@ if(root){
  const photoNotice=$('profilePhotoNotice');
  const photoInput=$('profilePhotoInput');
  const avatarBtn=$('globalProfileAvatar');
- let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false,profileBaseline=null;
+ let user=null,avatarUrl='',avatarPath='',pendingPhotoFile=null,pendingPhotoDelete=false,profileBaseline=null,profileSaveInProgress=false;
  const profileValues=()=>({first:firstName?.value.trim()||'',last:lastName?.value.trim()||'',phone:phone?.value.trim()||'',email:email?.value.trim().toLowerCase()||''});
  const profileHasChanges=()=>!!profileBaseline&&(JSON.stringify(profileValues())!==JSON.stringify(profileBaseline)||!!pendingPhotoFile||pendingPhotoDelete);
  const updateSaveState=()=>{if(save){save.disabled=!profileHasChanges();save.setAttribute('aria-disabled',String(save.disabled));save.classList.toggle('is-disabled',save.disabled);}};
@@ -81,9 +81,12 @@ if(root){
  const showConfirm=()=>{confirmCard.classList.remove('success');const icon=confirmCard.querySelector('.profile-confirm-icon');icon.classList.remove('profile-confirm-success');icon.textContent='✦';icon.style.display='grid';confirmCard.querySelector('h3').textContent='تأكيد التعديلات';confirmMessage.textContent='هل أنت متأكد من حفظ التعديلات على بيانات الملف الشخصي؟';confirmActions.innerHTML='<button type="button" class="profile-confirm-yes">نعم، حفظ</button><button type="button" class="profile-confirm-no">إلغاء</button>';confirmOverlay.classList.add('open');};
  const showResult=(title,message)=>{confirmCard.classList.add('success');const icon=confirmCard.querySelector('.profile-confirm-icon');icon.classList.add('profile-confirm-success');icon.textContent='✓';confirmCard.querySelector('h3').textContent=title;confirmMessage.textContent=message;confirmActions.innerHTML='<button type="button" class="profile-confirm-ok">موافق</button>';confirmActions.querySelector('.profile-confirm-ok').addEventListener('click',closeConfirm);};
  confirmOverlay.addEventListener('click',e=>{if(e.target===confirmOverlay)closeConfirm();});
- confirmOverlay.addEventListener('click',e=>{if(e.target.closest('.profile-confirm-no'))closeConfirm();if(e.target.closest('.profile-confirm-yes'))saveProfile();});
+  confirmActions.addEventListener('click',e=>{const button=e.target instanceof Element?e.target.closest('button'):null;if(!button)return;if(button.classList.contains('profile-confirm-no')){e.preventDefault();closeConfirm();return;}if(button.classList.contains('profile-confirm-yes')){e.preventDefault();e.stopPropagation();saveProfile();}});
  async function saveProfile(){
-  if(!user||!profileHasChanges())return;
+  if(profileSaveInProgress||!user||!profileHasChanges())return;
+  profileSaveInProgress=true;
+  const confirmButton=confirmActions.querySelector('.profile-confirm-yes');
+  if(confirmButton){confirmButton.disabled=true;confirmButton.textContent='جاري الحفظ...';confirmButton.style.opacity='.65';confirmButton.style.cursor='wait';}
   const nextEmail=email?.value.trim().toLowerCase()||user.email||'';
   const emailChanged=nextEmail!==user.email;
   const first=firstNameValue(),last=lastName?.value.trim()||'',combined=[first,last].filter(Boolean).join(' ');
@@ -119,7 +122,7 @@ if(root){
   }catch(e){
    if(uploadedPath)await supabase.storage.from('profile-avatars').remove([uploadedPath]);
    showResult('تعذر حفظ البيانات','تعذر تحديث البيانات: '+(e?.message||'خطأ'));console.error(e);
-  }finally{updateSaveState();}
+  }finally{profileSaveInProgress=false;updateSaveState();}
 }
 save?.addEventListener('click',()=>{if(profileHasChanges())showConfirm();});
 function syncMenuAvatarPosition(){
