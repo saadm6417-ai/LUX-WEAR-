@@ -310,6 +310,15 @@ function installStyles() {
   document.head.appendChild(style);
 }
 
+function employeePhotoUrl(employee) {
+  if (employee?.authUserId) {
+    const path = employee.authUserId + '/avatar.jpg';
+    const url = supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
+    return url + '?v=' + encodeURIComponent(employee.photoUpdatedAt || employee.updatedAt || Date.now());
+  }
+  return employee?.photo || '';
+}
+
 function updatePhotoPreview() {
   const preview = $('employeePhotoPreview');
   if (!preview) return;
@@ -413,7 +422,7 @@ function openModal(employee = null) {
   const legacyParts = String(employee?.name || '').trim().split(/\s+/);
   $('employeeFirstName').value = employee?.firstName || legacyParts.shift() || '';
   $('employeeSecondName').value = employee?.secondName || legacyParts.join(' ');
-  draftPhoto = employee?.photo || '';
+  draftPhoto = employee ? employeePhotoUrl(employee) : '';
   updatePhotoPreview();
   $('employeePhone').value = employee?.phone || '';
   $('employeeEmail').value = employee?.email || '';
@@ -456,8 +465,9 @@ function render() {
     const permissionCount = countPermissions(normalizePermissions(employee.permissions));
     const linked = Boolean(employee.authUserId);
     const initial = esc((employee.firstName || employee.name || 'م').trim().charAt(0) || 'م');
-    const avatar = employee.photo && /^data:image\/(?:jpeg|png|webp);base64,/.test(employee.photo)
-      ? '<img src="' + esc(employee.photo) + '" alt="" loading="lazy">'
+    const photoUrl = employeePhotoUrl(employee);
+    const avatar = photoUrl
+      ? '<img src="' + esc(photoUrl) + '" alt="" loading="lazy" onerror="this.parentElement.textContent=\\'' + initial + '\\'">'
       : '<span>' + initial + '</span>';
     return '<tr class="emp-employee-row">' +
       '<td data-label="الموظف"><div class="emp-person"><span class="emp-avatar">' + avatar + '</span><div><strong>' + name + '</strong><small>' + esc(employee.role || employee.job || 'موظف') + '</small></div></div></td>' +
