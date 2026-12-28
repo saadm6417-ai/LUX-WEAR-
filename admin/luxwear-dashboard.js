@@ -317,6 +317,11 @@ if (session) {
       ?.addEventListener('click',startVisitorsAutoLoad);
     // Also cover a restored visitors view when the module finishes initializing.
     startVisitorsAutoLoad();
+    // The home performance summary uses the same monthly visitor data. Load it
+    // once on startup when Home is the active view; do not wait for the report tab.
+    if($('home')?.classList.contains('active')) {
+      loadVisitorAnalytics(range.start,range.end);
+    }
     button?.addEventListener('click',loadSelectedVisitorRange);
   }
 
