@@ -227,6 +227,43 @@ function installStyles() {
  #employees .emp-modal-foot .btn{flex:1}
 }
 `;
+  style.textContent += String.raw`\n#employees .emp-modal-card{max-height:min(92dvh,860px);max-height:min(92vh,860px)}
+#employees .emp-modal-head{align-items:center;flex:0 0 auto}
+#employees .emp-modal-x{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:11px;font-size:27px;font-weight:400;line-height:1;flex-shrink:0}
+#employees .emp-modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 18px;background:#151416;border-bottom:1px solid var(--emp-line);flex:0 0 auto}
+#employees .emp-modal-tab{min-height:44px;border:1px solid #594448;border-radius:10px;background:#211c1e;color:#d7c4be;font:700 12px Tahoma,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+#employees .emp-modal-tab.is-active{background:linear-gradient(135deg,#c99b91,#a97973);border-color:#dfb5aa;color:#171314;box-shadow:0 3px 12px rgba(201,155,145,.15)}
+#employees .emp-modal-tab:focus-visible,#employees .emp-modal-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#employees .emp-modal-body{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+#employees .emp-modal-panel[hidden]{display:none!important}
+#employees .emp-modal-panel{display:block}
+#employees .emp-modal-panel.is-active{display:block}
+#employees .emp-modal-panel .emp-permissions-head{margin-top:2px}
+#employees .emp-modal-notice{margin-bottom:2px}
+#employees .emp-modal-foot{flex:0 0 auto;position:relative;z-index:2;min-height:64px}
+#employees .emp-modal-foot>div{display:flex;gap:8px}
+#employees .emp-modal-foot .btn{min-height:40px;border-radius:9px;font-size:11px}
+@media(max-width:760px){
+ #employees .emp-modal{padding:8px;align-items:center}
+ #employees .emp-modal-card{width:100%;max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);border-radius:15px}
+ #employees .emp-modal-head{padding:13px 14px}
+ #employees .emp-modal-head h3{font-size:17px}
+ #employees .emp-modal-head p{font-size:10px}
+ #employees .emp-modal-x{width:40px;height:40px;min-width:40px}
+ #employees .emp-modal-tabs{padding:9px 12px;gap:7px}
+ #employees .emp-modal-tab{min-height:43px;font-size:11px}
+ #employees .emp-modal-body{padding:14px 13px}
+ #employees .emp-modal-foot{padding:10px 12px;gap:8px}
+ #employees .emp-modal-foot>span{max-width:44%;font-size:9px}
+ #employees .emp-modal-foot>div{flex:1}
+ #employees .emp-modal-foot .btn{flex:1;min-width:0;padding:0 8px}
+}
+@media(max-width:380px){
+ #employees .emp-modal-head p{max-width:245px}
+ #employees .emp-modal-foot{align-items:stretch;flex-direction:column}
+ #employees .emp-modal-foot>span{max-width:none}
+ #employees .emp-modal-foot>div{width:100%}
+}\n`;
   document.head.appendChild(style);
 }
 
@@ -313,6 +350,19 @@ function updatePermission(sectionId, actionId, enabled) {
   renderPermissionMatrix();
 }
 
+function setModalTab(tab) {
+  const info = tab === 'info';
+  $('employeeInfoTab').classList.toggle('is-active', info);
+  $('employeePermissionsTab').classList.toggle('is-active', !info);
+  $('employeeInfoTab').setAttribute('aria-selected', String(info));
+  $('employeePermissionsTab').setAttribute('aria-selected', String(!info));
+  $('employeeInfoPanel').classList.toggle('is-active', info);
+  $('employeePermissionsPanel').classList.toggle('is-active', !info);
+  $('employeeInfoPanel').hidden = !info;
+  $('employeePermissionsPanel').hidden = info;
+  $('employeeModalBody').scrollTop = 0;
+}
+
 function openModal(employee = null) {
   editingId = employee?.id || null;
   draftPermissions = normalizePermissions(employee?.permissions);
@@ -329,6 +379,7 @@ function openModal(employee = null) {
   $('employeeSave').textContent = employee ? 'حفظ التعديلات' : 'حفظ البيانات';
   formNote('');
   renderPermissionMatrix();
+  setModalTab('info');
   $('employeeModal').hidden = false;
   $('employeeModal').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -420,7 +471,10 @@ async function saveEmployee() {
   const email = $('employeeEmail').value.trim().toLowerCase();
   const job = $('employeeJob').value.trim();
   const role = $('employeeRole').value;
-  if (!firstName || !secondName) return formNote('اكتب الاسم الأول والاسم الثاني للموظف.');
+  if (!firstName || !secondName) {
+    setModalTab('info');
+    return formNote('اكتب الاسم الأول والاسم الثاني للموظف.');
+  }
   if (phone && !/^[+0-9\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
   const duplicate = employees.find(employee => employee.id !== editingId && (
@@ -489,6 +543,8 @@ installStyles();
 $('employeeAdd').addEventListener('click', () => openModal());
 $('employeeEmptyAdd').addEventListener('click', () => openModal());
 $('employeeModalClose').addEventListener('click', closeModal);
+$('employeeInfoTab').addEventListener('click', () => setModalTab('info'));
+$('employeePermissionsTab').addEventListener('click', () => setModalTab('permissions'));
 $('employeeCancel').addEventListener('click', closeModal);
 $('employeeModal').addEventListener('click', event => {
   if (event.target.matches('[data-employee-close]')) closeModal();
