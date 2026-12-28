@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 const access=await requireLuxAdmin();
 if(!access) throw new Error('Authenticated dashboard session required');
 const root=document.getElementById('profile');
