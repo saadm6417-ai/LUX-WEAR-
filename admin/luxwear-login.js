@@ -1,4 +1,4 @@
-import { supabase } from './luxwear-supabase.js';
+import { supabase } from './luxwear-supabase.js?v=employee-access-20261228b';
 
 const form=document.getElementById('form'),errorBox=document.getElementById('error'),emailField=document.getElementById('username'),passwordField=document.getElementById('password'),submit=form?.querySelector('.submit'),forgot=document.getElementById('forgotPassword'),recoveryBox=document.getElementById('recoveryBox');
 if(emailField){emailField.type='email';emailField.autocomplete='username';emailField.placeholder='أدخل البريد الإلكتروني';const label=document.querySelector('label[for="username"]');if(label)label.textContent='البريد الإلكتروني';}
