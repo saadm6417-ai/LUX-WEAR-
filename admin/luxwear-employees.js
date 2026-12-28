@@ -227,7 +227,8 @@ function installStyles() {
  #employees .emp-modal-foot .btn{flex:1}
 }
 `;
-  style.textContent += String.raw`\n#employees .emp-modal-card{max-height:min(92dvh,860px);max-height:min(92vh,860px)}
+  style.textContent += String.raw`
+#employees .emp-modal-card{max-height:min(92dvh,860px);max-height:min(92vh,860px)}
 #employees .emp-modal-head{align-items:center;flex:0 0 auto}
 #employees .emp-modal-x{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:11px;font-size:27px;font-weight:400;line-height:1;flex-shrink:0}
 #employees .emp-modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 18px;background:#151416;border-bottom:1px solid var(--emp-line);flex:0 0 auto}
