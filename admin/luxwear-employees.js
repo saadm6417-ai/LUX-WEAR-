@@ -591,18 +591,36 @@ async function saveEmployee() {
  note(existing?'تم تحديث بيانات الموظف وصلاحياته وحساب الدخول.':'تم إنشاء الموظف وحساب الدخول وربط الصلاحيات بنجاح.');
 }
 
+function confirmEmployeeDeletion(employee) {
+  return new Promise(resolve => {
+    const modal = document.createElement('div');
+    modal.id = 'employeeDeleteConfirm';
+    modal.className = 'emp-result-modal';
+    modal.innerHTML = '<section class="emp-result-box" role="alertdialog" aria-modal="true" aria-labelledby="employeeDeleteTitle"><button type="button" class="emp-result-close" data-delete-cancel aria-label="إغلاق">×</button><div class="emp-result-icon is-error">!</div><h3 id="employeeDeleteTitle">تأكيد حذف الموظف</h3><ul><li>هل أنت متأكد أنك تريد حذف الموظف <strong></strong>؟</li><li>سيتم حذف سجل الموظف وصلاحياته من لوحة الإدارة.</li></ul><div class="emp-result-actions"><button type="button" class="emp-result-ok" data-delete-confirm style="background:linear-gradient(110deg,#a90e1c,#df3342);border-color:#e34a55;color:#fff">نعم، احذف</button><button type="button" class="emp-result-ok" data-delete-cancel style="background:#292326;border-color:#654d50;color:#ead7d1">إلغاء</button></div></section>';
+    modal.querySelector('strong').textContent = employee.name || 'هذا الموظف';
+    document.body.appendChild(modal);
+    const finish = value => { modal.remove(); resolve(value); };
+    modal.querySelectorAll('[data-delete-cancel]').forEach(button => button.addEventListener('click', () => finish(false)));
+    modal.querySelector('[data-delete-confirm]').addEventListener('click', () => finish(true));
+    modal.addEventListener('click', event => { if (event.target === modal) finish(false); });
+  });
+}
+
 async function removeEmployee(index) {
   const employee = employees[index];
   if (!employee) return;
-  if (!confirm('هل تريد حذف سجل الموظف ' + employee.name + '؟')) return;
+  const employeeId = employee.id;
+  if (!await confirmEmployeeDeletion(employee)) return;
   const previous = structuredClone(employees);
-  employees = employees.filter((_, currentIndex) => currentIndex !== index);
+  employees = employees.filter(item => item.id !== employeeId);
   if (await persist()) {
     render();
-    note('تم حذف سجل الموظف.');
+    note('تم حذف سجل الموظف بنجاح.');
+    showEmployeeResult('تم حذف الموظف بنجاح', ['تم حذف سجل الموظف ' + (employee.name || '') + ' من لوحة الإدارة.'], true);
   } else {
     employees = previous;
     render();
+    showEmployeeResult('تعذر حذف الموظف', ['لم يتم حذف الموظف. لم يتم اعتماد التغيير، ويمكنك المحاولة مرة أخرى.'], false);
   }
 }
 
