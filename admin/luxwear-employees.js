@@ -314,7 +314,7 @@ function employeePhotoUrl(employee) {
   if (employee?.authUserId) {
     const path = employee.authUserId + '/avatar.jpg';
     const url = supabase.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
-    return url + '?v=' + encodeURIComponent(employee.photoUpdatedAt || employee.updatedAt || Date.now());
+    return url + '?v=' + Date.now();
   }
   return employee?.photo || '';
 }
