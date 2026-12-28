@@ -353,8 +353,8 @@ async function saveEmployee() {
   const job = $('employeeJob').value.trim();
   const role = $('employeeRole').value;
   if (!name) return formNote('اكتب اسم الموظف أولًا.');
-  if (phone && !/^[+0-9\\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
+  if (phone && !/^[+0-9\s()-]{7,30}$/.test(phone)) return formNote('رقم الهاتف غير صالح.');
+  if (email && !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return formNote('صيغة البريد الإلكتروني غير صحيحة.');
   const duplicate = employees.find(employee => employee.id !== editingId && (
     (phone && String(employee.phone || '').trim() === phone) ||
     (email && String(employee.email || '').trim().toLowerCase() === email)
