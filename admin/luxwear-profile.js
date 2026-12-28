@@ -47,8 +47,7 @@ if(root){
     try{
      const {data:oldPhoto,error:downloadError}=await supabase.storage.from('profile-avatars').download(avatarPath);
      if(!downloadError&&oldPhoto){
-      await supabase.storage.from('profile-avatars').remove([canonicalAvatarPath]);
-      const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(canonicalAvatarPath,oldPhoto,{upsert:false,contentType:oldPhoto.type||'image/jpeg',cacheControl:'0'});
+      const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(canonicalAvatarPath,oldPhoto,{upsert:true,contentType:oldPhoto.type||'image/jpeg',cacheControl:'0'});
       if(!uploadError){
        const canonicalUrl=supabase.storage.from('profile-avatars').getPublicUrl(canonicalAvatarPath).data.publicUrl;
        const {data:updatedUser,error:updateError}=await supabase.auth.updateUser({data:{...m,avatar_url:canonicalUrl,avatar_path:canonicalAvatarPath}});
@@ -96,8 +95,7 @@ if(root){
   try{
    if(pendingPhotoFile){
     uploadedPath=user.id+'/avatar.jpg';
-    if(avatarPath!==uploadedPath)await supabase.storage.from('profile-avatars').remove([uploadedPath]);
-    const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(uploadedPath,pendingPhotoFile,{upsert:false,contentType:pendingPhotoFile.type,cacheControl:'0'});
+    const {error:uploadError}=await supabase.storage.from('profile-avatars').upload(uploadedPath,pendingPhotoFile,{upsert:true,contentType:pendingPhotoFile.type,cacheControl:'0'});
     if(uploadError)throw uploadError;
     nextAvatarPath=uploadedPath;
     nextAvatarUrl=supabase.storage.from('profile-avatars').getPublicUrl(uploadedPath).data.publicUrl;
