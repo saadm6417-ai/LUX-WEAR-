@@ -2408,31 +2408,30 @@ document.addEventListener('pointerdown',event=>{
  box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;
 }
 </style>
-<style id="luxwear-remove-global-double-left-mark">.__lw-hidden-double-left-mark{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style>
+<style id="luxwear-remove-global-double-left-mark">.__lw-hidden-double-left-mark{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;overflow:hidden!important}</style>
 <script id="luxwear-remove-global-double-left-mark-script">
 (function(){
  const hidden='__lw-hidden-double-left-mark';
- function isMark(value){return /^\s*<\s*<\s*$/.test(String(value||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,''));}
- function hide(el){if(!el||el===document.body||el===document.documentElement)return;const target=el.closest?.('button,a,[role="button"]')||el;target.classList.add(hidden);target.setAttribute('aria-hidden','true');}
+ const variants=new Set(['<<','‹‹','««','❮❮','⟪⟪']);
+ function clean(v){return String(v||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();}
+ function isMark(v){let x=clean(v);if((x[0]==='"'&&x[x.length-1]==='"')||(x[0]==="'"&&x[x.length-1]==="'"))x=x.slice(1,-1).trim();return variants.has(x);}
+ function hide(el){if(!el||el===document.body||el===document.documentElement)return;const control=el.closest('button,a,[role="button"]')||el;control.classList.add(hidden);control.setAttribute('aria-hidden','true');}
  function scan(root){
-  if(!root)return;
-  const nodes=root.querySelectorAll?root.querySelectorAll('*'):[];
-  for(const el of nodes){
-   if(isMark(el.textContent)) {
-    const meaningful=[...el.children].some(c=>!isMark(c.textContent));
-    if(!meaningful)hide(el);
-   }
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode()))if(isMark(node.nodeValue))hide(node.parentElement);
+  const all=root.querySelectorAll?root.querySelectorAll('*'):[];
+  for(const el of all){
+   if(isMark(el.textContent))hide(el);
    for(const pseudo of ['::before','::after']){
-    try{const content=getComputedStyle(el,pseudo).content;if(content&&content!=='none'&&content!=='normal'&&isMark(content.replace(/^['"]|['"]$/g,'')))hide(el);}catch(_){}
+    try{if(isMark(getComputedStyle(el,pseudo).content))hide(el);}catch(_){}
    }
    if(el.shadowRoot)scan(el.shadowRoot);
   }
-  if(root.nodeType===1&&isMark(root.textContent))hide(root);
  }
  function run(){scan(document);}
  run();
- const observer=new MutationObserver(()=>run());
- observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+ new MutationObserver(run).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true});
 })();
 </script>
 </body></html>
