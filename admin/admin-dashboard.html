@@ -2408,4 +2408,36 @@ document.addEventListener('pointerdown',event=>{
  box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;
 }
 </style>
+<style id="luxwear-remove-global-double-left-mark">.__lw-hidden-double-left-mark{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+<script id="luxwear-remove-global-double-left-mark-script">
+(function(){
+  function removeDoubleLeftMark(root){
+    const scope=root&&root.nodeType===1?root:document;
+    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+    const matches=[];
+    let node;
+    while((node=walker.nextNode())){
+      if((node.nodeValue||'').trim()==='<<'){
+        const parent=node.parentElement;
+        if(parent && parent!==document.body && parent!==document.documentElement) matches.push(parent);
+      }
+    }
+    matches.forEach(el=>el.classList.add('__lw-hidden-double-left-mark'));
+  }
+  removeDoubleLeftMark(document);
+  const observer=new MutationObserver(records=>{
+    for(const record of records){
+      record.addedNodes.forEach(node=>{
+        if(node.nodeType===3){
+          if((node.nodeValue||'').trim()==='<<' && node.parentElement) node.parentElement.classList.add('__lw-hidden-double-left-mark');
+        }else if(node.nodeType===1){
+          if((node.textContent||'').trim()==='<<') node.classList.add('__lw-hidden-double-left-mark');
+          else removeDoubleLeftMark(node);
+        }
+      });
+    }
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
