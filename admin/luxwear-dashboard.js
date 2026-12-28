@@ -284,9 +284,10 @@ if (session) {
   }
   function initVisitorAnalytics() {
     const from=$('visitorFrom'),to=$('visitorTo'),button=$('visitorFilter'),visitorNotice=$('visitorsNotice');
-    const range=currentMonthRange();
-    if(from&&range)from.value=localDateInput(range.start);
-    if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
+    const now=new Date();
+    const range=currentMonthRange()||{start:new Date(now.getFullYear(),now.getMonth(),1),end:new Date(now.getFullYear(),now.getMonth()+1,1)};
+    if(from)from.value=localDateInput(range.start);
+    if(to)to.value=localDateInput(new Date(range.end.getTime()-86400000));
     // Load the selected month once when the report module starts; do not wait
     // for a manual click to populate the report cards and chart.
     if(range)loadVisitorAnalytics(range.start,range.end);
