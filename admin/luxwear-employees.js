@@ -382,6 +382,19 @@ function installStyles() {
  #employees .emp-row-actions button{width:auto!important;min-height:28px!important;padding:4px 7px!important;font-size:9px!important}
 }
 `;
+  style.textContent += \`
+#employeeDeleteConfirm.emp-result-modal{position:fixed!important;inset:0!important;z-index:20001!important;background:rgba(0,0,0,.76)!important;backdrop-filter:blur(5px);display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box}
+#employeeDeleteConfirm.emp-result-modal .emp-result-box{position:relative;width:min(360px,100%);margin:auto;background:linear-gradient(150deg,#292126,#17171a);border:1px solid rgba(205,165,126,.55);border-radius:14px;padding:25px 21px 21px;text-align:center;box-shadow:0 22px 65px #000b;color:#f2e9e5}
+#employeeDeleteConfirm .emp-result-close{position:absolute;top:0;left:0;width:34px;height:32px;padding:0;border:0;border-right:1px solid rgba(212,154,165,.42);border-bottom:1px solid rgba(212,154,165,.42);border-radius:0;background:rgba(212,154,165,.10);color:#e8c1cb;font:22px/1 Tahoma,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
+#employeeDeleteConfirm .emp-result-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#b50918;border:1px solid #e34a55;color:#fff;font-size:21px;font-weight:900}
+#employeeDeleteConfirm h3{margin:10px 0 12px;color:#ead0b0;font-size:17px}
+#employeeDeleteConfirm ul{margin:0 0 18px;padding:0 18px 0 0;text-align:right;color:#e5d9d5;font-size:13px;line-height:1.9}
+#employeeDeleteConfirm li{margin:5px 0}
+#employeeDeleteConfirm li strong{color:#e6c18f}
+#employeeDeleteConfirm .emp-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#employeeDeleteConfirm .emp-result-ok{min-height:39px;padding:8px 17px;border:1px solid rgba(205,165,126,.5);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+@media(max-width:420px){#employeeDeleteConfirm.emp-result-modal{padding:14px!important}#employeeDeleteConfirm.emp-result-modal .emp-result-box{width:100%;padding:23px 16px 17px}#employeeDeleteConfirm h3{font-size:15px}#employeeDeleteConfirm ul{font-size:12px}}
+\`;
   document.head.appendChild(style);
 }
 
