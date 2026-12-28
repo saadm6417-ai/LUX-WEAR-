@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
 window.__luxVisitorsModuleStarted=true;
 const visitorBootstrapNotice=document.getElementById('visitorsNotice');
 if(visitorBootstrapNotice)visitorBootstrapNotice.textContent='تم تشغيل لوحة الإدارة؛ جاري التحقق من الصلاحيات وتحميل التقرير...';
