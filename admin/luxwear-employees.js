@@ -341,7 +341,7 @@ function installStyles() {
  #employees .emp-activation-switch.is-on span{transform:translateX(-15px)}
 }
 `;
-  style.textContent += \`
+  style.textContent += `
 /* Keep all employee columns visible and restore edit/delete actions on narrow screens */
 #employees .emp-table-shell{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 #employees .emp-table{width:100%;min-width:900px;table-layout:fixed}
@@ -381,7 +381,7 @@ function installStyles() {
  #employees .emp-row-actions{flex-direction:row!important;gap:5px!important}
  #employees .emp-row-actions button{width:auto!important;min-height:28px!important;padding:4px 7px!important;font-size:9px!important}
 }
-\`;
+`;
   document.head.appendChild(style);
 }
 
