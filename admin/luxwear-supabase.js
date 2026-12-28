@@ -94,8 +94,14 @@ function applyEmployeeUi(session) {
     }
   }, true);
 
+  // Preserve the restored section when it is still allowed for this employee.
+  // The inline dashboard script restores the saved section before this module finishes authorization.
+  const activeAllowed = document.querySelector('#nav button.active[data-view]:not([hidden])');
+  const savedView = (() => { try { return sessionStorage.getItem('luxwear-admin-current-view'); } catch (_) { return null; } })();
+  const savedAllowed = savedView ? document.querySelector('#nav button[data-view="'+savedView+'"]:not([hidden])') : null;
   const first = document.querySelector('#nav button[data-view]:not([hidden])');
-  if (first) first.click();
+  const destination = activeAllowed || savedAllowed || first;
+  if (destination && !destination.classList.contains('active')) destination.click();
 }
 
 export function requireLuxAdmin() {
