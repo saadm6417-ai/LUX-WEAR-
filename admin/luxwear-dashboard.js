@@ -251,6 +251,7 @@ if (session) {
         while(true){
           let query=supabase.from('website_page_views')
             .select('visitor_id,session_id,page_path,created_at')
+            .order('created_at',{ascending:true})
             .range(offset,offset+pageSize-1);
           if(start)query=query.gte('created_at',start.toISOString());
           if(end)query=query.lt('created_at',end.toISOString());
