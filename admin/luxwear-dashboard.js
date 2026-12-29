@@ -31,11 +31,13 @@ if (session) {
   const to = $('surveyTo');
   if(from&&!from.value){const now=new Date();from.value=localDateInput(new Date(now.getFullYear(),now.getMonth(),1));}
   if(to&&!to.value){to.value=localDateInput(new Date());}
+  if(to)to.max=localDateInput(new Date());
+  if(from)from.max=localDateInput(new Date());
   const reviewFrom = $('reviewsFrom');
   const reviewTo = $('reviewsTo');
   const reviewApply = $('reviewsApply');
   const reviewDataStatus = $('reviewsDataStatus');
-  function setReviewReportDates(){const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);if(reviewFrom)reviewFrom.value=localDateInput(first);if(reviewTo)reviewTo.value=localDateInput(today);}
+  function setReviewReportDates(){const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1),todayValue=localDateInput(today);if(reviewFrom){reviewFrom.value=localDateInput(first);reviewFrom.max=todayValue;}if(reviewTo){reviewTo.value=todayValue;reviewTo.max=todayValue;}}
   function setReviewDataStatus(state){if(!reviewDataStatus)return;const config=state==='ok'?{icon:'✓',label:'اتصال بيانات التقييمات نشط',className:'is-ok'}:state==='error'?{icon:'×',label:'اتصال بيانات التقييمات متوقف',className:'is-error'}:{icon:'…',label:'جارٍ التحقق من بيانات التقييمات',className:'is-loading'};reviewDataStatus.className='reviews-data-status '+config.className;reviewDataStatus.innerHTML='<i class="status-icon" aria-hidden="true">'+config.icon+'</i><span>'+config.label+'</span>';}
   setReviewReportDates();
   setReviewDataStatus('loading');
@@ -207,7 +209,7 @@ if (session) {
   function renderVisitorsChart(rows,range) {
     const chart=$('visitorsChart'),labels=$('visitorsChartLabels'),note=$('visitorsChartNotice');
     if(!range)return;
-    const days=new Date(range.end.getFullYear(),range.end.getMonth(),0).getDate();
+    const days=new Date(range.start.getFullYear(),range.start.getMonth()+1,0).getDate();
     const counts=Array(days).fill(0);
     for(const row of rows){
       const date=new Date(row.created_at);
@@ -324,9 +326,9 @@ if (session) {
   function initVisitorAnalytics() {
     const from=$('visitorFrom'),to=$('visitorTo'),button=$('visitorFilter'),visitorNotice=$('visitorsNotice');
     const now=new Date();
-    const range=currentMonthRange()||{start:new Date(now.getFullYear(),now.getMonth(),1),end:new Date(now.getFullYear(),now.getMonth()+1,1)};
-    if(from)from.value=localDateInput(range.start);
-    if(to)to.value=localDateInput(new Date(range.end.getTime()-86400000));
+    const range={start:new Date(now.getFullYear(),now.getMonth(),1),end:new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)};
+    if(from){from.value=localDateInput(range.start);from.max=localDateInput(now);}
+    if(to){to.value=localDateInput(now);to.max=localDateInput(now);}
     const loadSelectedVisitorRange=()=>{
       if(!from?.value||!to?.value){if(visitorNotice)visitorNotice.textContent='حدد تاريخ البداية والنهاية أولاً.';return;}
       const start=new Date(from.value+'T00:00:00');
@@ -513,9 +515,9 @@ if (session) {
     const from=$('engagementFrom'),to=$('engagementTo');
     const apply=$('engagementApply'),refresh=$('engagementRefresh');
     const notice=$('engagementNotice');
-    const range=currentMonthRange();
-    if(from&&range)from.value=localDateInput(range.start);
-    if(to&&range)to.value=localDateInput(new Date(range.end.getTime()-86400000));
+    const today=new Date(),range={start:new Date(today.getFullYear(),today.getMonth(),1),end:new Date(today.getFullYear(),today.getMonth(),today.getDate()+1)};
+    if(from){from.value=localDateInput(range.start);from.max=localDateInput(today);}
+    if(to){to.value=localDateInput(today);to.max=localDateInput(today);}
     const fmt=n=>Number(n||0).toLocaleString('en-US');
     const safe=value=>esc(value);
     const pageNames={
@@ -701,7 +703,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const platformKey=r=>String(r?.platform||'').trim().toLowerCase();
     function periodRows(){
       const a=$('followersFrom')?.value,b=$('followersTo')?.value;
-      return autoRows.filter(r=>(!a||new Date(r.captured_at)>=new Date(a+'T00:00:00'))&&(!b||new Date(r.captured_at)<new Date(b+'T23:59:59.999')));
+      const end=b?new Date(b+'T00:00:00'):null;if(end)end.setDate(end.getDate()+1);
+      return autoRows.filter(r=>(!a||new Date(r.captured_at)>=new Date(a+'T00:00:00'))&&(!end||new Date(r.captured_at)<end));
     }
     function renderAutoFollowers(){
       const rows=periodRows().sort((a,b)=>new Date(a.captured_at)-new Date(b.captured_at));
