@@ -12,7 +12,6 @@ const ACTIONS = new Set(['visible','view','add','edit','delete']);
 function employeeCan(session, section, action) {
   if (session?.isLuxwearManager) return true;
   if (!session || !ACTIONS.has(action)) return false;
-  if (section === 'employees') return false;
   // Every employee can manage their own profile and password, not other employees.
   if (section === 'profile') return action === 'visible' || action === 'view' || action === 'edit';
   const p = session.luxwearPermissions?.[section];
@@ -46,11 +45,11 @@ function applyEmployeeUi(session) {
 
   document.querySelectorAll('#nav button[data-view]').forEach(button => {
     const section = button.dataset.view;
-    button.hidden = section === 'employees' || !can(section, 'view') || (section !== 'profile' && !can(section, 'visible'));
+    button.hidden = !can(section, 'view') || (section !== 'profile' && !can(section, 'visible'));
     button.setAttribute('aria-hidden', String(button.hidden));
   });
   document.querySelectorAll('.view[id]').forEach(view => {
-    view.hidden = view.id === 'employees' || !can(view.id, 'view');
+    view.hidden = !can(view.id, 'view') || (view.id !== 'profile' && !can(view.id, 'visible'));
     if (view.hidden) view.classList.remove('active');
   });
 
@@ -86,7 +85,7 @@ function applyEmployeeUi(session) {
     const button = event.target.closest('#nav button[data-view]');
     if (!button) return;
     const section = button.dataset.view;
-    if (section === 'employees' || !can(section, 'view') || (section !== 'profile' && !can(section, 'visible'))) {
+    if (!can(section, 'view') || (section !== 'profile' && !can(section, 'visible'))) {
       event.preventDefault();
       event.stopImmediatePropagation();
       const notice = document.getElementById('visitorsNotice');
