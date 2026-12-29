@@ -777,8 +777,8 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     const localDateValue=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
     function setFollowersMonthToDate(){
       const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
-      if(followersFromInput)followersFromInput.value=localDateValue(first);
-      if(followersToInput)followersToInput.value=localDateValue(today);
+      if(followersFromInput){followersFromInput.value=localDateValue(first);followersFromInput.max=localDateValue(today);}
+      if(followersToInput){followersToInput.value=localDateValue(today);followersToInput.max=localDateValue(today);}
     }
     setFollowersMonthToDate();
     document.querySelector('#nav button[data-view="followers"]')?.addEventListener('click',setFollowersMonthToDate);
@@ -822,9 +822,9 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
     function setUnfollowsMonthToDate(){
       const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
       const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      const from=$('unfollowsFrom'),to=$('unfollowsTo');
-      if(from&&!from.value)from.value=fmtDate(first);
-      if(to&&!to.value)to.value=fmtDate(today);
+      const from=$('unfollowsFrom'),to=$('unfollowsTo'),todayValue=fmtDate(today);
+      if(from){if(!from.value)from.value=fmtDate(first);from.max=todayValue;}
+      if(to){if(!to.value)to.value=todayValue;to.max=todayValue;}
     }
     let unfollowsLoadToken=0;
     async function loadUnfollowsReport(){
