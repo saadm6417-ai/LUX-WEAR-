@@ -1,4 +1,4 @@
-import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=employee-access-20261228b';
+import { supabase, requireLuxAdmin } from './luxwear-supabase.js?v=delegated-employee-admin-20261229a';
 
 const session = await requireLuxAdmin();
 const employeeAccess = window.luxwearAccess;
