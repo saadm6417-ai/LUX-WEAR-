@@ -2,6 +2,18 @@ import { supabase } from './luxwear-supabase.js?v=employee-access-20261228b';
 
 const form=document.getElementById('form'),errorBox=document.getElementById('error'),emailField=document.getElementById('username'),passwordField=document.getElementById('password'),submit=form?.querySelector('.submit'),forgot=document.getElementById('forgotPassword'),recoveryBox=document.getElementById('recoveryBox');
 if(emailField){emailField.type='email';emailField.autocomplete='username';emailField.placeholder='أدخل البريد الإلكتروني';const label=document.querySelector('label[for="username"]');if(label)label.textContent='البريد الإلكتروني';}
+
+// A successful fresh login must always start at the dashboard home.
+// Keep the saved view only for ordinary page refreshes within the same login.
+function prepareFreshDashboardLogin(){
+  for(const storage of [sessionStorage,localStorage]){
+    try{
+      storage.removeItem('luxwear-admin-current-view');
+      storage.removeItem('luxwear-admin-scroll-y');
+    }catch(_){}
+  }
+}
+
 const isRecovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
 const recoverySteps=document.getElementById('recoverySteps'),methodStep=document.getElementById('recoveryMethod'),emailStep=document.getElementById('emailRecoveryStep'),otpScreen=document.getElementById('emailOtpScreen'),phoneStep=document.getElementById('phoneRecovery'),overlay=document.getElementById('recoveryOverlay'),recoverError=document.getElementById('recoveryError');let recoveryStage=0, recoveryEmailSaved='';
 function maskEmail(email){const [name,domain]=email.split("@");if(!name||!domain)return email;return (name.length<=2?name[0]+"*":name.slice(0,2)+"***")+"@"+domain;}
@@ -29,15 +41,16 @@ form?.addEventListener('submit',async e=>{
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
   const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
-  if(!adminError&&admin){location.replace('admin-dashboard.html');return;}
+  if(!adminError&&admin){prepareFreshDashboardLogin();location.replace('admin-dashboard.html');return;}
   const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).maybeSingle();
   if(employeeError||!employee){await supabase.auth.signOut();throw new Error('هذا الحساب غير معتمد للدخول إلى لوحة الإدارة.');}
   if(employee.is_active!==true){await supabase.auth.signOut();throw new Error('حسابك غير مفعّل حاليًا. يرجى التواصل مع إدارة LUX WEAR.');}
+  prepareFreshDashboardLogin();
   location.replace('admin-dashboard.html');
  }catch(err){errorBox.textContent=err?.message==='Invalid login credentials'?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':(err?.message||'تعذر تسجيل الدخول.');}
  finally{submit.disabled=false;submit.textContent='تسجيل الدخول';}
 });
 
 const passkeyButtons=[...document.querySelectorAll('[data-passkey-mode]')];
-async function passkeyLogin(){passkeyButtons.forEach(b=>b.disabled=true);try{const {data,error}=await supabase.auth.signInWithPasskey();if(error)throw error;const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();if(!adminError&&admin){location.replace('admin-dashboard.html');return;}const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).maybeSingle();if(employeeError||!employee){await supabase.auth.signOut();throw new Error('Unauthorized account');}if(employee.is_active!==true){await supabase.auth.signOut();throw new Error('حسابك غير مفعّل حاليًا. يرجى التواصل مع إدارة LUX WEAR.');}location.replace('admin-dashboard.html');}catch(e){console.warn('Passkey sign-in failed:',e);}finally{passkeyButtons.forEach(b=>b.disabled=false);}}
+async function passkeyLogin(){passkeyButtons.forEach(b=>b.disabled=true);try{const {data,error}=await supabase.auth.signInWithPasskey();if(error)throw error;const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();if(!adminError&&admin){prepareFreshDashboardLogin();location.replace('admin-dashboard.html');return;}const {data:employee,error:employeeError}=await supabase.from('luxwear_employee_accounts').select('user_id,is_active').eq('user_id',data.user.id).maybeSingle();if(employeeError||!employee){await supabase.auth.signOut();throw new Error('Unauthorized account');}if(employee.is_active!==true){await supabase.auth.signOut();throw new Error('حسابك غير مفعّل حاليًا. يرجى التواصل مع إدارة LUX WEAR.');}prepareFreshDashboardLogin();location.replace('admin-dashboard.html');}catch(e){console.warn('Passkey sign-in failed:',e);}finally{passkeyButtons.forEach(b=>b.disabled=false);}}
 passkeyButtons.forEach(btn=>btn.addEventListener('click',passkeyLogin));
