@@ -8,8 +8,17 @@ document.addEventListener('click', async event => {
   const button=event.target.closest('#logoutBtn');
   if(!button)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();button.disabled=true;
+  // Prevent the pagehide refresh handler from restoring the section being left.
+  window.__luxwearLoggingOut=true;
   try{await supabase.auth.signOut({scope:'local'});}catch(err){console.warn('Logout error',err);}
-  try{sessionStorage.clear();localStorage.removeItem('luxwear-notifications-seen');}catch(_){}
+  try{
+    sessionStorage.removeItem('luxwear-admin-current-view');
+    sessionStorage.removeItem('luxwear-admin-scroll-y');
+    sessionStorage.removeItem('luxwear-notifications-seen');
+    localStorage.removeItem('luxwear-admin-current-view');
+    localStorage.removeItem('luxwear-admin-scroll-y');
+    localStorage.removeItem('luxwear-notifications-seen');
+  }catch(_){}
   location.replace('./admin-login.html?logout=1&v=20261129');
 },true);
 
