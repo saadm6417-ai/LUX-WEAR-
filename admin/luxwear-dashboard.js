@@ -234,52 +234,90 @@ if (session) {
       if(note)note.textContent='مشاهدات الصفحات يوميًا خلال '+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(range.start)+'.';
     }
   }
+  let visitorAnalyticsLoadSequence=0;
+  let visitorAnalyticsInFlight=null;
+  let visitorAnalyticsHasLoaded=false;
+  let visitorRealtimeRefreshTimer=null;
   async function loadVisitorAnalytics(start,end) {
     if(!canViewSection('visitors'))return;
+    const rangeKey=(start?start.toISOString():'')+'|'+(end?end.toISOString():'');
+    if(visitorAnalyticsInFlight?.key===rangeKey)return visitorAnalyticsInFlight.promise;
+    const requestId=++visitorAnalyticsLoadSequence;
     const notice=$('visitorsNotice');
-    if(notice)notice.textContent='جارٍ تحميل بيانات الزيارات الفعلية...';
-    setVisitorNumbers('—','—','—');
-    const rows=[];let offset=0;const pageSize=1000;let truncated=false;
-    try{
-      while(true){
-        let query=supabase.from('website_page_views')
-          .select('visitor_id,session_id,page_path,created_at')
-          .order('created_at',{ascending:true})
-          .range(offset,offset+pageSize-1);
-        if(start)query=query.gte('created_at',start.toISOString());
-        if(end)query=query.lt('created_at',end.toISOString());
-        const {data,error}=await query;
-        if(error)throw error;
-        const batch=data||[];rows.push(...batch);
-        if(batch.length<pageSize)break;
-        offset+=pageSize;
-        if(offset>=50000){truncated=true;break;}
+    if(notice&&!visitorAnalyticsHasLoaded)notice.textContent='جارٍ تحميل بيانات الزيارات الفعلية...';
+    const work=(async()=>{
+      const rows=[];let offset=0;const pageSize=1000;let truncated=false;
+      try{
+        while(true){
+          let query=supabase.from('website_page_views')
+            .select('visitor_id,session_id,page_path,created_at')
+            .range(offset,offset+pageSize-1);
+          if(start)query=query.gte('created_at',start.toISOString());
+          if(end)query=query.lt('created_at',end.toISOString());
+          const {data,error}=await query;
+          if(error)throw error;
+          const batch=data||[];rows.push(...batch);
+          if(batch.length<pageSize)break;
+          offset+=pageSize;
+          if(offset>=50000){truncated=true;break;}
+        }
+        if(requestId!==visitorAnalyticsLoadSequence)return;
+        const visitors=new Set(rows.map(r=>r.visitor_id).filter(Boolean)).size;
+        const sessionMap=new Map();
+        rows.forEach(r=>{
+          if(!r.session_id)return;
+          const t=new Date(r.created_at).getTime();
+          if(!Number.isFinite(t))return;
+          const prev=sessionMap.get(r.session_id);
+          if(!prev)sessionMap.set(r.session_id,{first:t,last:t});
+          else{prev.first=Math.min(prev.first,t);prev.last=Math.max(prev.last,t);}
+        });
+        const sessions=sessionMap.size;
+        const durations=[...sessionMap.values()].map(s=>Math.max(0,(s.last-s.first)/1000)).filter(n=>n>0);
+        const avgSeconds=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
+        const avgDuration=avgSeconds===null?'—':(avgSeconds>=60?Math.floor(avgSeconds/60)+' د '+(avgSeconds%60)+' ث':avgSeconds+' ث');
+        setVisitorNumbers(String(visitors),String(sessions),String(rows.length),avgDuration);
+        const homeVisitorStat=$('homeVisitorsTotal');if(homeVisitorStat)homeVisitorStat.textContent=String(visitors);
+        const monthRange=currentMonthRange();
+        if(monthRange&&start&&end&&start.getTime()===monthRange.start.getTime()&&end.getTime()===monthRange.end.getTime())
+          renderVisitorsChart(rows,monthRange);
+        else renderVisitorsChart(rows,{start:start||new Date(rows[0]?.created_at||Date.now()),end:end||new Date()});
+        visitorAnalyticsHasLoaded=true;
+        if(notice)notice.textContent=(truncated?'تم تحميل أول 50,000 سجل فقط؛ ضيّق الفترة لعرض تقرير كامل. ':'تم تحديث بيانات الزيارات بنجاح. ')+
+          'الزوار الفريدون يُحسبون بمعرّف مجهول، والجلسات بمعرّف جلسة، ومشاهدات الصفحات بعدد السجلات.';
+        if(truncated&&$('visitorsChartNotice'))$('visitorsChartNotice').textContent='الرسم مبني على أول 50,000 سجل فقط؛ ضيّق الفترة للحصول على إجمالي كامل.';
+      }catch(error){
+        if(requestId!==visitorAnalyticsLoadSequence)return;
+        console.error('LUX WEAR website analytics:',error);
+        const detail=error?.message||error?.details||error?.code||'خطأ غير معروف';
+        if(notice)notice.textContent=visitorAnalyticsHasLoaded
+          ?'تعذر تحديث بيانات الزيارات مؤقتًا؛ ما زلنا نعرض آخر بيانات ناجحة. '+detail
+          :'تعذر تحميل بيانات الزيارات: '+detail+'. راجع صلاحيات قراءة جدول الزيارات في Supabase.';
+        if(!visitorAnalyticsHasLoaded){
+          const visitorErrorText='تعذر تحميل بيانات الزيارات: '+detail+'. راجع صلاحيات قراءة جدول الزيارات في Supabase.';
+          if($('visitorsChartNotice'))$('visitorsChartNotice').textContent='لا توجد بيانات متاحة للرسم حتى ينجح الاتصال بجدول الزيارات.';
+          if($('homeVisitorsChartNotice'))$('homeVisitorsChartNotice').textContent=visitorErrorText;
+        }
       }
-      const visitors=new Set(rows.map(r=>r.visitor_id).filter(Boolean)).size;
-      const sessionMap=new Map();
-      rows.forEach(r=>{if(!r.session_id)return;const t=new Date(r.created_at).getTime();if(!Number.isFinite(t))return;const prev=sessionMap.get(r.session_id);if(!prev)sessionMap.set(r.session_id,{first:t,last:t});else{prev.first=Math.min(prev.first,t);prev.last=Math.max(prev.last,t);}});
-      const sessions=sessionMap.size;
-      const durations=[...sessionMap.values()].map(s=>Math.max(0,(s.last-s.first)/1000)).filter(n=>n>0);
-      const avgSeconds=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
-      const avgDuration=avgSeconds===null?'—':(avgSeconds>=60?Math.floor(avgSeconds/60)+' د '+(avgSeconds%60)+' ث':avgSeconds+' ث');
-      setVisitorNumbers(String(visitors),String(sessions),String(rows.length),avgDuration);
-      const homeVisitorStat=$('homeVisitorsTotal');if(homeVisitorStat)homeVisitorStat.textContent=String(visitors);
-      const monthRange=currentMonthRange();
-      if(monthRange&&start&&end&&start.getTime()===monthRange.start.getTime()&&end.getTime()===monthRange.end.getTime())
-        renderVisitorsChart(rows,monthRange);
-      else renderVisitorsChart(rows,{start:start||new Date(rows[0]?.created_at||Date.now()),end:end||new Date()});
-      if(notice)notice.textContent=(truncated?'تم تحميل أول 50,000 سجل فقط؛ ضيّق الفترة لعرض تقرير كامل. ':'تم تحميل البيانات بنجاح. ')+
-        'الزوار الفريدون يُحسبون بمعرّف مجهول، والجلسات بمعرّف جلسة، ومشاهدات الصفحات بعدد السجلات.';
-      if(truncated&&$('visitorsChartNotice'))$('visitorsChartNotice').textContent='الرسم مبني على أول 50,000 سجل فقط؛ ضيّق الفترة للحصول على إجمالي كامل.';
-    }catch(error){
-      console.error('LUX WEAR website analytics:',error);
-      setVisitorNumbers('—','—','—');
-      if(notice)notice.textContent='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
-      if($('visitorsChart'))$('visitorsChart').replaceChildren();
-      if($('visitorsChartLabels'))$('visitorsChartLabels').replaceChildren();
-      const visitorErrorText='تعذر تحميل بيانات الزيارات: '+(error?.message||error?.details||error?.code||'خطأ غير معروف')+'. راجع إعداد جدول website_page_views وصلاحيات القراءة في Supabase.';
-      if($('visitorsChartNotice'))$('visitorsChartNotice').textContent='لا توجد بيانات متاحة للرسم حتى ينجح الاتصال بجدول الزيارات.';
-      if($('homeVisitorsChartNotice'))$('homeVisitorsChartNotice').textContent=visitorErrorText;
+    })();
+    visitorAnalyticsInFlight={key:rangeKey,promise:work};
+    try{return await work;}
+    finally{if(visitorAnalyticsInFlight?.promise===work)visitorAnalyticsInFlight=null;}
+  }
+  function refreshVisitorAnalyticsForActiveView(){
+    if(document.hidden||!canViewSection('visitors'))return;
+    const visitorsPanel=$('visitors');
+    if(visitorsPanel?.classList.contains('active')){
+      const from=$('visitorFrom')?.value,to=$('visitorTo')?.value;
+      if(!from||!to)return;
+      const start=new Date(from+'T00:00:00');
+      const end=new Date(to+'T00:00:00');end.setDate(end.getDate()+1);
+      if(end>start)loadVisitorAnalytics(start,end);
+      return;
+    }
+    if($('home')?.classList.contains('active')){
+      const range=currentMonthRange();
+      if(range)loadVisitorAnalytics(range.start,range.end);
     }
   }
   function initVisitorAnalytics() {
@@ -323,6 +361,21 @@ if (session) {
       loadVisitorAnalytics(range.start,range.end);
     }
     button?.addEventListener('click',loadSelectedVisitorRange);
+
+    // Live visitor updates plus a light fallback refresh if Realtime disconnects.
+    supabase.channel('luxwear-website-page-views-live')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'website_page_views'},()=>{
+        clearTimeout(visitorRealtimeRefreshTimer);
+        visitorRealtimeRefreshTimer=setTimeout(refreshVisitorAnalyticsForActiveView,900);
+      })
+      .subscribe(status=>{
+        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('LUX WEAR visitor realtime status:',status);
+      });
+    setInterval(refreshVisitorAnalyticsForActiveView,60000);
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)refreshVisitorAnalyticsForActiveView();
+    });
+    window.addEventListener('focus',refreshVisitorAnalyticsForActiveView);
   }
 
   
