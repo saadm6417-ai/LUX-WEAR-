@@ -1282,7 +1282,7 @@ state.textContent=words[language][isOpen?'open':'closed'];
 if(isOpen){const closeMinute=closeAt%1440;next.textContent=`${words[language].closing} ${formatTime(closeMinute)}`;}
 else{next.textContent=`${words[language].opening} ${formatTime(weeklyHours[nextOpenDay].open)}`;}
 }
-function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
+function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const copyright=document.querySelector('.copyright'),year=String(new Date().getFullYear());if(copyright){copyright.dataset.ar=(copyright.dataset.ar||'').replace(/20\\d{2}/g,year);copyright.dataset.en=(copyright.dataset.en||'').replace(/20\\d{2}/g,year);}const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
 toggle.addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));setLanguage(language);updateHours();setInterval(updateHours,30000);
 })();</script></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
