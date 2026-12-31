@@ -49,7 +49,7 @@
    if(footer.thankYouAr||footer.thankYouEn)applyText(thank,footer.thankYouAr,footer.thankYouEn);
    if(footer.serviceAr||footer.serviceEn)applyText(service,footer.serviceAr,footer.serviceEn);
    if(footer.tagline&&tagline)tagline.textContent=footer.tagline;
-   if(footer.copyrightAr||footer.copyrightEn)applyText(copyright,footer.copyrightAr,footer.copyrightEn);if(copyright){const year=String(new Date().getFullYear());copyright.dataset.ar=(copyright.dataset.ar||'').replace(/20\\d{2}/g,year);copyright.dataset.en=(copyright.dataset.en||'').replace(/20\\d{2}/g,year);copyright.textContent=document.documentElement.lang==='en'?(copyright.dataset.en||copyright.dataset.ar):(copyright.dataset.ar||copyright.dataset.en);}
+   if(footer.copyrightAr||footer.copyrightEn)applyText(copyright,footer.copyrightAr,footer.copyrightEn);if(copyright){const year=String(new Date().getFullYear());copyright.dataset.ar=(copyright.dataset.ar||'').replace(/20\d{2}/g,year);copyright.dataset.en=(copyright.dataset.en||'').replace(/20\d{2}/g,year);copyright.textContent=document.documentElement.lang==='en'?(copyright.dataset.en||copyright.dataset.ar):(copyright.dataset.ar||copyright.dataset.en);}
   }
   const root=document.getElementById('policy');
   if(root&&config.policy){
