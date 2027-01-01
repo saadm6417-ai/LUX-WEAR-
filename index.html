@@ -1266,24 +1266,43 @@ html[dir="ltr"] .grid > a.action-card.hours-card .hours-live small {
     </section><footer class="footer"><div class="brand">LUX WEAR</div><p><span data-ar="شكراً لاختيارك" data-en="Thank you for choosing us">شكراً لاختيارك</span><span data-ar="نسعد بخدمتك دائماً" data-en="We are always happy to serve you">نسعد بخدمتك دائماً</span></p><nav class="legal-links" data-cms-section="legal" aria-label="Legal information"><a href="./terms.html" data-cms-link="terms" data-ar="شروط الاستخدام" data-en="Terms of Service">شروط الاستخدام</a><span aria-hidden="true">|</span><a href="./privacy.html" data-cms-link="privacy" data-ar="سياسة الخصوصية" data-en="Privacy Policy">سياسة الخصوصية</a></nav><div class="small">ELEGANCE IN EVERY DETAIL</div><div class="copyright" data-ar="جميع الحقوق محفوظة © 2026 LUX WEAR" data-en="© 2026 LUX WEAR. All Rights Reserved.">جميع الحقوق محفوظة © 2026 LUX WEAR</div></footer><script>(()=>{
 const root=document.documentElement,toggle=document.getElementById('languageToggle');
 let language=localStorage.getItem('luxwear_language')||(((navigator.language||'ar').toLowerCase().startsWith('ar'))?'ar':'en');
-const weeklyHours={0:{open:720,close:30},1:{open:720,close:30},2:{open:720,close:30},3:{open:720,close:30},4:{open:720,close:30},5:{open:780,close:90},6:{open:720,close:30}};
+let weeklyHours={},advancedHours=null,prayerRuntime=null,loaded=false;
 const dayNames={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
-const words={ar:{open:'مفتوح الآن',closed:'مغلق',closing:'يغلق عند الساعة',opening:'يفتح عند الساعة'},en:{open:'OPEN',closed:'CLOSED',closing:'Closes at',opening:'Opens at'}};
+const words={ar:{open:'مفتوح الآن',closed:'مغلق',closing:'يغلق عند الساعة',opening:'يفتح عند الساعة',prayer:'مغلق للصلاة',temporary:'مغلق مؤقتًا'},en:{open:'OPEN',closed:'CLOSED',closing:'Closes at',opening:'Opens at',prayer:'Closed for prayer',temporary:'Temporarily closed'}};
 function cairoNow(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const v={};for(const p of parts)v[p.type]=p.value;return {day:dayNames[v.weekday],minute:Number(v.hour)*60+Number(v.minute)}}
 function formatTime(total){const n=((total%1440)+1440)%1440,h=Math.floor(n/60),m=n%60,hh=h%12||12;const suffix=language==='ar'?(h<12?'ص':'م'):(h<12?'AM':'PM');return `${hh}:${String(m).padStart(2,'0')} ${suffix}`}
-function updateHours(){const {day,minute}=cairoNow(),today=weeklyHours[day],prevDay=(day+6)%7,prev=weeklyHours[prevDay];let isOpen=false,closeAt=0,nextOpenDay=day;
-if(minute>=today.open){isOpen=true;closeAt=today.close+1440;}
-else if(minute<prev.close){isOpen=true;closeAt=prev.close;}
-else{nextOpenDay=minute<today.open?day:(day+1)%7;}
-const state=document.getElementById('hoursState'),next=document.getElementById('hoursNext'),live=document.getElementById('hoursLive');
-if(!state||!next||!live)return;
-live.classList.toggle('open',isOpen);live.classList.toggle('closed',!isOpen);const card=live.closest('.hours-card');if(card){card.classList.toggle('open',isOpen);card.classList.toggle('closed',!isOpen);}
+function minutes(v){if(!v)return 0;const p=String(v).slice(0,5).split(':').map(Number);return (p[0]||0)*60+(p[1]||0)}
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function specialFor(d){return advancedHours?.specials?.find(x=>dateKey(d)>=x.from&&dateKey(d)<=x.to)||null}
+function periodsFor(d){const special=specialFor(d);if(special?.type==='closed')return [];if(special?.type==='custom'&&special.open&&special.close)return [{from:special.open,to:special.close}];const day=advancedHours?.weekly?.[d.getDay()];if(day)return day.closed?[]:(day.periods||[]);const row=weeklyHours[d.getDay()];return row&&!row.is_closed?[{from:row.open_time,to:row.close_time}]:[]}
+function scheduleState(now){const day=now.getDay(),minute=now.getHours()*60+now.getMinutes();for(const p of periodsFor(now)){const o=minutes(p.from),c=minutes(p.to);if(c>o&&minute>=o&&minute<c)return {open:true,until:c-minute};if(c<=o&&advancedHours?.settings?.handleOvernight!==false&&minute>=o)return {open:true,until:1440-minute+c}}if(advancedHours?.settings?.handleOvernight!==false){const prev=new Date(now);prev.setDate(prev.getDate()-1);for(const p of periodsFor(prev)){const o=minutes(p.from),c=minutes(p.to);if(c<=o&&minute<c)return {open:true,until:c-minute}}}return {open:false,until:0}}
+function updateHours(){const state=document.getElementById('hoursState'),next=document.getElementById('hoursNext'),live=document.getElementById('hoursLive');if(!state||!next||!live)return;
+const now=new Date(),manualFrom=advancedHours?.manualCloseFrom?new Date(advancedHours.manualCloseFrom):null,manualTo=advancedHours?.manualCloseTo?new Date(advancedHours.manualCloseTo):null;
+const manual=!!advancedHours?.manualClosed&&(!manualFrom||now>=manualFrom)&&(!manualTo||now<=manualTo);
+const prayerStart=prayerRuntime?.startAt?new Date(prayerRuntime.startAt):null,prayerEnd=prayerRuntime?.endAt?new Date(prayerRuntime.endAt):null;
+const prayer=!manual&&prayerRuntime?.active===true&&prayerStart&&prayerEnd&&now>=prayerStart&&now<prayerEnd;
+let result=loaded?scheduleState(now):{open:false,until:0};if(manual||prayer)result={open:false,until:0};
+const todaySpecial=specialFor(now),specialClosed=todaySpecial?.type==='closed';
+const isOpen=result.open&&!manual&&!prayer&&!specialClosed;
+live.classList.toggle('open',isOpen);live.classList.toggle('closed',!isOpen);const card=live.closest('.hours-card');if(card){card.classList.toggle('open',isOpen);card.classList.toggle('closed',!isOpen)}
 state.textContent=words[language][isOpen?'open':'closed'];
-if(isOpen){const closeMinute=closeAt%1440;next.textContent=`${words[language].closing} ${formatTime(closeMinute)}`;}
-else{next.textContent=`${words[language].opening} ${formatTime(weeklyHours[nextOpenDay].open)}`;}
+if(prayer){next.textContent=words[language].prayer}
+else if(manual){next.textContent=words[language].temporary}
+else if(isOpen){const m=now.getHours()*60+now.getMinutes()+result.until;next.textContent=`${words[language].closing} ${formatTime(m)}`}
+else{let found=null;for(let i=0;i<8&&!found;i++){const d=new Date(now);d.setDate(d.getDate()+i);for(const p of periodsFor(d)){const open=minutes(p.from);if(i>0||open>now.getHours()*60+now.getMinutes()){found={day:d,minute:open};break}}}next.textContent=found?`${words[language].opening} ${formatTime(found.minute)}`:words[language].closed}
 }
-function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const copyright=document.querySelector('.copyright'),year=String(new Date().getFullYear());if(copyright){copyright.dataset.ar=(copyright.dataset.ar||'').replace(/20\d{2}/g,year);copyright.dataset.en=(copyright.dataset.en||'').replace(/20\d{2}/g,year);}const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
-toggle.addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));setLanguage(language);updateHours();setInterval(updateHours,30000);
+async function loadHours(){try{for(let i=0;i<80&&!window.luxwearSupabase;i++)await new Promise(r=>setTimeout(r,100));if(!window.luxwearSupabase)throw new Error('Supabase client unavailable');
+const db=window.luxwearSupabase;
+const [hours,advanced,prayer]=await Promise.all([db.from('store_hours').select('day_of_week,is_closed,open_time,close_time'),db.from('site_settings').select('setting_value').eq('setting_key','store_hours_advanced').maybeSingle(),db.from('site_settings').select('setting_value').eq('setting_key','store_hours_prayer_runtime').maybeSingle()]);
+if(hours.error)throw hours.error;weeklyHours={};for(const row of hours.data||[])weeklyHours[Number(row.day_of_week)]=row;if(Object.keys(weeklyHours).length!==7)throw new Error('Incomplete business hours');
+const parse=v=>typeof v==='string'?JSON.parse(v):v;
+advancedHours=!advanced.error&&advanced.data?.setting_value?parse(advanced.data.setting_value):null;
+prayerRuntime=!prayer.error&&prayer.data?.setting_value?parse(prayer.data.setting_value):null;
+loaded=true;updateHours();
+}catch(error){console.warn('Homepage live business status unavailable:',error);loaded=false;const state=document.getElementById('hoursState'),next=document.getElementById('hoursNext'),live=document.getElementById('hoursLive');if(state)state.textContent=words[language].closed;if(next)next.textContent=language==='ar'?'تعذر التحقق من الحالة':'Status unavailable';if(live){live.classList.remove('open');live.classList.add('closed');const card=live.closest('.hours-card');if(card){card.classList.remove('open');card.classList.add('closed')}}}}
+async function refreshPrayer(){if(!window.luxwearSupabase)return;try{const {data,error}=await window.luxwearSupabase.from('site_settings').select('setting_value').eq('setting_key','store_hours_prayer_runtime').maybeSingle();if(error)throw error;prayerRuntime=data?.setting_value?(typeof data.setting_value==='string'?JSON.parse(data.setting_value):data.setting_value):null;updateHours()}catch(e){console.warn('Prayer status refresh unavailable:',e)}}
+function setLanguage(next){language=next;localStorage.setItem('luxwear_language',language);const copyright=document.querySelector('.copyright'),year=String(new Date().getFullYear());if(copyright){copyright.dataset.ar=(copyright.dataset.ar||'').replace(/20\\d{2}/g,year);copyright.dataset.en=(copyright.dataset.en||'').replace(/20\\d{2}/g,year);}const ar=language==='ar';root.lang=language;root.dir=ar?'rtl':'ltr';document.title=ar?'LUX WEAR | الصفحة الرئيسية':'LUX WEAR | Home';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[language]);toggle.textContent=ar?'English':'العربية';toggle.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية');updateHours()}
+toggle.addEventListener('click',()=>setLanguage(language==='ar'?'en':'ar'));setLanguage(language);loadHours();setInterval(()=>{if(loaded)updateHours()},15000);setInterval(refreshPrayer,30000);setInterval(loadHours,300000);
 })();</script></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script src="./supabase-config.js?v=20261129"></script>
 <script src="./page-content-public.js?v=content-footer-manager-20261227a"></script>
